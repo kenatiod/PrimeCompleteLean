@@ -12,6 +12,8 @@ i.e. exactly the first `r` primes.
 The Mathlib Størmer dependency is from unmerged PR #42040, pinned in lakefile.
 -/
 
+open scoped BigOperators
+
 namespace PrimeComplete
 
 /-- The first `r` primes, with `primeSupport 0 = ∅`. -/
