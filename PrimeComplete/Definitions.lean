@@ -1,4 +1,4 @@
-import Mathlib.NumberTheory.Stormer
+import PrimeComplete.External.Stormer
 import Mathlib.Data.Nat.Prime.Nth
 import Mathlib.Data.Nat.PrimeFin
 
@@ -9,7 +9,7 @@ This project uses OEIS indexing beginning at 1. The prime support for order
 `r` consists of all primes *below* the 0-indexed `Nat.nth Nat.Prime r`,
 i.e. exactly the first `r` primes.
 
-The Mathlib Størmer dependency is from unmerged PR #42040, pinned in lakefile.
+The attributed Størmer source is vendored under PrimeComplete/External. Mathlib is pinned to the PR's common ancestor.
 -/
 
 open scoped BigOperators
