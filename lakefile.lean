@@ -3,11 +3,11 @@ open Lake DSL
 
 package PrimeCompleteLean where
 
--- Mathlib PR #42040, which contains the proposed Størmer formalization.
--- Pin to the exact PR commit; this theorem is NOT merged in Mathlib main.
+-- The pre-PR Mathlib commit compatible with our attributed local Størmer copy.
+-- Pin the PR's master merge-base; Størmer.lean is vendored separately.
 require mathlib from git
   "https://github.com/leanprover-community/mathlib4" @
-  "4fa662b836fcb34933306d69b4842b6a7673542f"
+  "6c5a9081e9b704f0d366214e1fd5e68e1538a4b2"
 
 @[default_target]
 lean_lib PrimeComplete where
