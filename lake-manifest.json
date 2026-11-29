@@ -103,10 +103,10 @@
       "type": "git",
       "subDir": null,
       "scope": "",
-      "rev": "4fa662b836fcb34933306d69b4842b6a7673542f",
+      "rev": "6c5a9081e9b704f0d366214e1fd5e68e1538a4b2",
       "name": "mathlib",
       "manifestFile": "lake-manifest.json",
-      "inputRev": "4fa662b836fcb34933306d69b4842b6a7673542f",
+      "inputRev": "6c5a9081e9b704f0d366214e1fd5e68e1538a4b2",
       "inherited": false,
       "configFile": "lakefile.lean"
     }
