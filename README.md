@@ -73,7 +73,7 @@ upper bound** from which several related Diophantine problems can be reduced
 to exact finite checks.
 
 The following implications were investigated in Ken's earlier work,
-including a March 2024 submission (an archival link is not yet included here)
+including a March 2025 submission to *INTEGERS* (an archival link is not yet included here)
 and subsequent Substack articles. **They are conditional arguments, not
 unconditional solutions to the classical conjectures.** The terminal-value
 hypothesis itself remains open.
@@ -220,8 +220,38 @@ base case remains our immediate priority.
 
 These connections arose in Ken's longer investigation of factorial equations
 and prime-complete products, previously developed with other LLM
-collaborators and now pursued with ChatGPT in Lean 4. Public discussions
-include:
+collaborators and now pursued with ChatGPT in Lean 4.
+
+### March 2025 INTEGERS submission and the unresolved induction
+
+Ken submitted a manuscript to *INTEGERS* in **March 2025**, not March 2024.
+It was rejected after refereeing for several reasons. The principal
+mathematical objection concerned an attempted induction: the argument did
+**not** establish that, after prime-complete consecutive products of
+order `ω = 8`, increasing the number of distinct prime factors could never
+produce a further prime-complete consecutive product. The required
+no-reentry implication remains unproved.
+
+This is **not a resolved technicality** and must not be cited as a theorem.
+Revisiting it is an open direction in **Track 2**, which will require a
+new mathematical argument. Lean can test the soundness of proposed steps,
+but formalization cannot repair a missing induction step by itself.
+
+The submission also raised a terminology issue. Ken originally proposed
+the designation **"pi-complete"**, which was not accepted; subsequent
+work has used **"prime-complete"** while developing clearer definitions
+and mathematical context. Ken considered resubmitting the conditional
+consequences separately, but wanted the terminology and underlying
+prime-completeness framework clarified first.
+
+The Brocard, primorial, and Surányi discussions above should therefore
+be read as **explicitly conditional reductions**, not as a retroactive
+validation of the rejected induction argument. The original referee
+reports and submission are not reproduced here.
+
+### Public research notes
+
+Public discussions include:
 
 - [Beyond Binary Claims, Part 4 (November 2024)](https://kenclements.substack.com/p/beyond-binary-claims-mathematical-3d0) — factorial products, prime-factor support and consecutive blocks
 - [Beyond Binary Claims, Part 10 (May 2025)](https://kenclements.substack.com/p/beyond-binary-claims-mathematical-3f9) — polynomial generators and the perfect-power exception
