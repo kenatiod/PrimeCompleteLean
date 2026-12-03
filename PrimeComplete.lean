@@ -4,3 +4,4 @@ import PrimeComplete.ExponentCodes
 import PrimeComplete.WallConjecture
 import PrimeComplete.Brocard
 import PrimeComplete.PrimorialPairs
+import PrimeComplete.Track0.ForcedExtension
