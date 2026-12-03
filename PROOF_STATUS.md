@@ -15,6 +15,9 @@ Updated December 3, 2026.
 | If the terminal bound holds, Brocard factorial indices are at most 15 | **Lean-checked conditional theorem** `Brocard.brocard_factorial_index_le_fifteen` |
 | Exact Brocard check for indices 0 to 15 | **Lean-checked finite arithmetic** `Brocard.brocard_finite_audit` |
 | Erdős Problem #398, conditional on the terminal pair bound | **Lean-checked conditional theorem** `Brocard.erdos_398_of_terminal`; CI passed December 3, 2026 |
+| Lagarias–Soundararajan XYZ with some `κ>1` implies its X1Z specialization | **Lean-checked conditional theorem** `Track1.x1z_of_xyz` in independently pinned `Track1XYZ/` |
+| X1Z (`κ>1`, finitely many exceptions) implies A141399 is finite | **Lean-checked conditional theorem** `Track1.finite_of_x1z`; non-effective |
+| XYZ implies A141399 is finite | **Lean-checked conditional theorem** `Track1.finite_of_xyz`; independent CI passed Dec 3, 2026; **does not prove terminal value** |
 | Formal equivalence of `Brocard.PairPrimeComplete` with the existing indexed `primeComplete` predicate | **Future interoperability lemma**; both are intended to capture prime-complete products but the equivalence has not yet been mechanized |
 
 **No claim of a completed proof of the wall or of termination is made.**
@@ -43,3 +46,22 @@ and use Lean `v4.33.0-rc1`.
 The file `PrimeComplete/External/Stormer.lean` is reproduced from the upstream
 PR with original copyright and author notices intact. Definitions, wrappers,
 and targets elsewhere in this repository are our project code.
+
+## Track 1 conditional finiteness (xyz)
+
+[Track 1 CI pass, December 3, 2026](https://github.com/kenatiod/PrimeCompleteLean/actions/runs/47127818613) compiles
+[`Track1XYZ/PrimeCompleteX1Z.lean`](https://github.com/kenatiod/PrimeCompleteLean/blob/58edab44c0c16e53bfa3145c456ba6c61da02396/Track1XYZ/PrimeCompleteX1Z.lean)
+using Lean `v4.36.0-rc2` and Mathlib commit `a151a9c`, in its
+own pinned Lake package. The original Størmer/Brocard package remains
+on Lean `v4.33.0-rc1`.
+
+The original source, from Ken's November 2026 Track 1 work, uses no
+`sorry` for its proof theorems; `#print axioms` reports only
+`propext`, `Classical.choice`, and `Quot.sound`.
+
+The statement accepts `Track1.XYZ` explicitly, an **unproved**
+finiteness-half conjecture with a smoothness exponent strictly
+greater than one. The conclusion is *finiteness* of prime-complete
+consecutive pairs, with no explicit bound on their terminal value.
+A direct formal equivalence with the order-indexed predicate
+`PrimeComplete.primeComplete` remains to be added.
