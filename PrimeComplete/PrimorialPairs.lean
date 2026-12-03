@@ -69,41 +69,112 @@ theorem primorial_index_below_37 (terminal : Brocard.TerminalPairBound)
   rw [h37] at hmono
   omega
 
-/-- Exact finite check: for upper bounds `n < 37`, if `4*n# + 1`
-is a square, then `n# ≤ 17# = 510510`. This covers all such primorials,
-without searching over 633555 candidate starting values.
+/-! ## Exhaustive finite primorial audit
 
-The check is kernel-decided over the 37 possible natural upper bounds. -/
-theorem finite_primorial_square_audit (n : ℕ) (hn : n < 37) :
-    (Nat.sqrt (4 * _root_.primorial n + 1)) ^ 2 =
-      4 * _root_.primorial n + 1 →
-    _root_.primorial n ≤ 510510 := by
+For n < 37, the entire primorial range consists of twelve distinct values.
+We verify this by reduction in 37 closed natural-number cases. To exclude
+those greater than 510510 we use explicit gaps between consecutive products;
+no `Nat.sqrt`, floating-point arithmetic, untrusted external search or
+unproved certificate is needed.
+-/
+
+/-- The twelve possible primorial values whose upper bound is less than 37.
+The proof evaluates the 37 individual finite cases in Lean's kernel. -/
+theorem finite_primorial_value_audit (n : ℕ) (hn : n < 37) :
+    _root_.primorial n = 1 ∨
+    _root_.primorial n = 2 ∨
+    _root_.primorial n = 6 ∨
+    _root_.primorial n = 30 ∨
+    _root_.primorial n = 210 ∨
+    _root_.primorial n = 2310 ∨
+    _root_.primorial n = 30030 ∨
+    _root_.primorial n = 510510 ∨
+    _root_.primorial n = 9699690 ∨
+    _root_.primorial n = 223092870 ∨
+    _root_.primorial n = 6469693230 ∨
+    _root_.primorial n = 200560490130 := by
   interval_cases n <;> decide
+
+/-- If a consecutive product is at most 510510, its starting value is
+at most 714. -/
+private theorem start_le_714_of_small_product {m : ℕ}
+    (h : m * (m + 1) ≤ 510510) : m ≤ 714 := by
+  by_contra hnot
+  have hbig : 715 ≤ m := by omega
+  have hlarge : 715 * 716 ≤ m * (m + 1) :=
+    Nat.mul_le_mul hbig (Nat.add_le_add_right hbig 1)
+  omega
+
+/-- No integer consecutive product lies strictly between
+`k(k+1)` and `(k+1)(k+2)`. -/
+private theorem no_pair_between {m k q : ℕ}
+    (hlo : k * (k + 1) < q)
+    (hhi : q < (k + 1) * (k + 2))
+    (h : m * (m + 1) = q) : False := by
+  by_cases hm : m ≤ k
+  · have hprod : m * (m + 1) ≤ k * (k + 1) :=
+      Nat.mul_le_mul hm (Nat.add_le_add_right hm 1)
+    rw [h] at hprod
+    omega
+  · have hbig : k + 1 ≤ m := by omega
+    have hprod : (k + 1) * (k + 2) ≤ m * (m + 1) :=
+      Nat.mul_le_mul hbig (by omega)
+    rw [h] at hprod
+    omega
+
+/-- Exact finite exclusion: among all primorials whose bound is below 37,
+no consecutive primorial product has starting value greater than 714.
+The six larger primorials are each strictly between two consecutive products. -/
+theorem finite_primorial_pair_audit {m n : ℕ}
+    (hn : n < 37) (h : m * (m + 1) = _root_.primorial n) :
+    m ≤ 714 := by
+  rcases finite_primorial_value_audit n hn with hP | hP | hP | hP | hP | hP | hP | hP | hP | hP | hP | hP
+  · apply start_le_714_of_small_product
+    rw [h, hP]
+    norm_num
+  · apply start_le_714_of_small_product
+    rw [h, hP]
+    norm_num
+  · apply start_le_714_of_small_product
+    rw [h, hP]
+    norm_num
+  · apply start_le_714_of_small_product
+    rw [h, hP]
+    norm_num
+  · apply start_le_714_of_small_product
+    rw [h, hP]
+    norm_num
+  · apply start_le_714_of_small_product
+    rw [h, hP]
+    norm_num
+  · apply start_le_714_of_small_product
+    rw [h, hP]
+    norm_num
+  · apply start_le_714_of_small_product
+    rw [h, hP]
+    norm_num
+  · exfalso
+    exact no_pair_between (m := m) (k := 3113) (q := 9699690)
+      (by norm_num) (by norm_num) (by simpa only [hP] using h)
+  · exfalso
+    exact no_pair_between (m := m) (k := 14935) (q := 223092870)
+      (by norm_num) (by norm_num) (by simpa only [hP] using h)
+  · exfalso
+    exact no_pair_between (m := m) (k := 80433) (q := 6469693230)
+      (by norm_num) (by norm_num) (by simpa only [hP] using h)
+  · exfalso
+    exact no_pair_between (m := m) (k := 447839) (q := 200560490130)
+      (by norm_num) (by norm_num) (by simpa only [hP] using h)
 
 /-- The conditional numerical bound on every positive solution to
 `m(m+1) = n#`. This uses the terminal hypothesis only to make the
-finite check exhaustive. -/
+finite arithmetic audit exhaustive. -/
 theorem pair_start_le_714 (terminal : Brocard.TerminalPairBound)
     {m n : ℕ} (hm : 0 < m)
     (h : m * (m + 1) = _root_.primorial n) :
     m ≤ 714 := by
   have hn : n < 37 := primorial_index_below_37 terminal hm h
-  have hsquare : 4 * _root_.primorial n + 1 = (2 * m + 1) ^ 2 := by
-    rw [← h]
-    ring
-  have hsqrt : (Nat.sqrt (4 * _root_.primorial n + 1)) ^ 2 =
-      4 * _root_.primorial n + 1 :=
-    (Nat.exists_mul_self' _).mp
-      ⟨2 * m + 1, by simpa only [pow_two] using hsquare.symm⟩
-  have hP : _root_.primorial n ≤ 510510 :=
-    finite_primorial_square_audit n hn hsqrt
-  rw [← h] at hP
-  by_contra hnot
-  have hbig : 715 ≤ m := by omega
-  have hlarge : 715 * 716 ≤ m * (m + 1) :=
-    Nat.mul_le_mul hbig (by omega)
-  norm_num at hlarge
-  omega
+  exact finite_primorial_pair_audit hn h
 
 /-- **Conditional maximum theorem.**
 If 633555 is the last prime-complete consecutive-pair starting value,
