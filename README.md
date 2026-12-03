@@ -111,6 +111,20 @@ Thus the stated terminal bound, together with a short finite calculation,
 Finiteness of A141399 *without a usable numerical bound* would not by itself
 supply this particular finite audit.
 
+**Lean formalization of this conditional implication:** The draft branch's
+[`PrimeComplete/Brocard.lean`](https://github.com/kenatiod/PrimeCompleteLean/blob/bootstrap/stormer-foundation/PrimeComplete/Brocard.lean)
+now contains the **machine-checked** theorem
+`PrimeComplete.Brocard.erdos_398_of_terminal`. Given an explicit
+`TerminalPairBound` hypothesis that no prime-complete consecutive
+product starts above 633555, it proves
+`{a : ℕ | ∃ x : ℕ, a.factorial + 1 = x^2} = {4, 5, 7}`.
+Separate lemmas establish the reduction to `m ≤ 633555` and
+`a ≤ 15`, followed by a Lean-checked finite arithmetic audit.
+[CI passed on December 3, 2026](https://github.com/kenatiod/PrimeCompleteLean/actions/runs/47120633355).
+**The terminal hypothesis itself remains open.** This checked result
+resides in [draft PR #1](https://github.com/kenatiod/PrimeCompleteLean/pull/1),
+not yet in the `main` branch.
+
 ### Last consecutive pair whose product is a primorial
 
 Consider the equation
