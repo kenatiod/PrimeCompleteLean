@@ -98,11 +98,20 @@ theorem pair_classification (terminal : Brocard.TerminalPairBound)
       exact hm n h
     exact (cert n hn hb).mpr h
 
+/-- Native finite computation, separate from the unproved terminal bound.
+This uses Lean's compiled decision procedure; it is not a kernel-only
+certificate. Audit its axioms and runtime separately. -/
+set_option maxRecDepth 4096 in
+set_option maxHeartbeats 0 in
+theorem finite_pair_catalogue : PairCatalogueCertificate := by
+  apply catalogue_of_check
+  native_decide
+
 theorem triple_filter :
-    ∀ n : Fin 795, (W n.val ∈ pairStarts ↔ n.val ∈ tripleStarts) := by decide
+    ∀ n : Fin 795, (W n.val ∈ pairStarts ↔ n.val ∈ tripleStarts) := by native_decide
 
 theorem quadruple_filter :
-    ∀ n : Fin 1125, (V n.val ∈ pairStarts ↔ n.val ∈ quadrupleStarts) := by decide
+    ∀ n : Fin 1125, (V n.val ∈ pairStarts ↔ n.val ∈ quadrupleStarts) := by native_decide
 
 theorem triple_classification (terminal : Brocard.TerminalPairBound)
     (cert : PairCatalogueCertificate) {n : ℕ} (hn : 0 < n) :
