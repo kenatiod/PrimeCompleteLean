@@ -55,7 +55,7 @@ theorem factorial_pair_prime_complete {a k : ℕ}
         have hp_le : p ≤ 2 := Nat.le_of_dvd (by norm_num) htwo
         exact Nat.le_antisymm hp_le hp.two_le
       subst p
-      exact (even_mul_succ_self k).two_dvd
+      exact (Nat.even_mul_succ_self k).two_dvd
     · exact hpair
 
 /-- Brocard's square must arise from a consecutive product:
@@ -125,7 +125,8 @@ theorem brocard_finite_audit :
     ∀ a : Fin 16,
       (a.val.factorial + 1).sqrt ^ 2 = a.val.factorial + 1 →
         a.val = 4 ∨ a.val = 5 ∨ a.val = 7 := by
-  decide
+  intro a h
+  fin_cases a <;> norm_num at h ⊢
 
 /-- Erdős Problem #398, *conditional on* the explicitly supplied
 terminal-pair hypothesis. This is the same mathematical set equality as
@@ -133,7 +134,7 @@ terminal-pair hypothesis. This is the same mathematical set equality as
 theorem erdos_398_of_terminal (terminal : TerminalPairBound) :
     {a : ℕ | ∃ x : ℕ, a.factorial + 1 = x ^ 2} = {4, 5, 7} := by
   ext a
-  simp only [Set.mem_setOf_eq, Set.mem_insert_iff, Set.mem_singleton_iff]
+  simp only [Set.mem_ofPred_eq, Set.mem_insert_iff, Set.mem_singleton_iff]
   constructor
   · rintro ⟨x, h⟩
     have ha16 : a < 16 := by
