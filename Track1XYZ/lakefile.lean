@@ -8,4 +8,4 @@ require mathlib from git
   "a151a9c425dad802e4e1578282116f26004739b8"
 
 @[default_target]
-lean_lib PrimeCompleteTrack1 where
+lean_lib PrimeCompleteX1Z where
