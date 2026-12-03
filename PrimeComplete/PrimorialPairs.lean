@@ -185,3 +185,5 @@ theorem greatest_consecutive_primorial_of_terminal
     exact pair_start_le_714 terminal hpos hpair
 
 end PrimeComplete.PrimorialPairs
+
+#print axioms PrimeComplete.PrimorialPairs.greatest_consecutive_primorial_of_terminal
