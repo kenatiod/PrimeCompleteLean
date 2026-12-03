@@ -1,7 +1,7 @@
 # Track 1: finiteness of A141399, conditional on xyz
 
-The module [`Track1XYZ/PrimeCompleteX1Z.lean`](Track1XYZ/PrimeCompleteX1Z.lean) imports Ken
-Clements's earlier `PrimeCompleteX1Z.lean`, described in
+The module [`Track1XYZ/PrimeCompleteX1Z.lean`](Track1XYZ/PrimeCompleteX1Z.lean) preserves Ken
+Clements's earlier Lean source, described in
 `Track1_v40.tex` (November 2026). This is a **qualitative finiteness**
 result. It does **not** assert that 633555 is the terminal value of A141399.
 
@@ -71,7 +71,7 @@ A separate equivalence lemma connecting it to the order-indexed
 ## Prospective OEIS comment
 
 After a successful CI check, link to a permanent commit URL for
-`PrimeComplete/XYZ.lean` with wording such as:
+`Track1XYZ/PrimeCompleteX1Z.lean` with wording such as:
 
 > Conditional on the finiteness half of the Lagarias–Soundararajan
 > xyz conjecture with a smoothness exponent greater than 1, OEIS
