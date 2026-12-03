@@ -372,7 +372,7 @@ example : run 1330 1361 2 = 1983 := by native_decide
 
 /-- Full statement of the numerical counterexample to universal one-step exclusion. -/
 theorem nextPrime_1330 : NextPrime 1330 1361 := by
-  refine ⟨by decide, by decide, ?_⟩
+  refine ⟨by native_decide, by decide, ?_⟩
   intro p hp hnp
   by_contra h
   have hc : ∀ k : Fin 1361, 1330 < k.val → ¬ k.val.Prime := by native_decide
@@ -381,7 +381,7 @@ theorem nextPrime_1330 : NextPrime 1330 1361 := by
 theorem not_universal_one_step :
     ¬ (∀ n q, Eligible n q → q ≤ R n (G n (n+4))) := by
   intro h
-  have he : Eligible 1330 1361 := ⟨⟨by decide,by decide⟩,nextPrime_1330,by decide⟩
+  have he : Eligible 1330 1361 := ⟨⟨by decide,by native_decide⟩,nextPrime_1330,by decide⟩
   have hbad : ¬ 1361 ≤ R 1330 (G 1330 (1330+4)) := by native_decide
   exact hbad (h 1330 1361 he)
 
