@@ -112,8 +112,11 @@ def W (n : ℕ) : ℕ := n * (n + 2)
 def V (n : ℕ) : ℕ := n * (n + 3) / 2
 
 theorem block_two (n : ℕ) : block n 2 = n * (n + 1) := by
-  simp [block_succ, block]
-  <;> ring
+  change block n (1+1) = _
+  rw [block_succ]
+  change block n (0+1) * (n+1) = _
+  rw [block_succ]
+  simp [block]
 
 theorem block_three (n : ℕ) : block n 3 = n * (n + 1) * (n + 2) := by
   rw [show (3 : ℕ) = 2 + 1 by decide, block_succ, block_two]
