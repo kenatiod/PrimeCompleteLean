@@ -79,7 +79,8 @@ theorem finite_primorial_square_audit :
       (Nat.sqrt (4 * _root_.primorial n.val + 1)) ^ 2 =
         4 * _root_.primorial n.val + 1 →
       _root_.primorial n.val ≤ 510510 := by
-  decide
+  intro n h
+  fin_cases n <;> norm_num [_root_.primorial] at h <;> norm_num [_root_.primorial]
 
 /-- The conditional numerical bound on every positive solution to
 `m(m+1) = n#`. This uses the terminal hypothesis only to make the
@@ -95,7 +96,7 @@ theorem pair_start_le_714 (terminal : Brocard.TerminalPairBound)
   have hsqrt : (Nat.sqrt (4 * _root_.primorial n + 1)) ^ 2 =
       4 * _root_.primorial n + 1 :=
     (Nat.exists_mul_self' _).mp
-      ⟨2 * m + 1, by simpa only [pow_two] using hsquare⟩
+      ⟨2 * m + 1, by simpa only [pow_two] using hsquare.symm⟩
   have hP : _root_.primorial n ≤ 510510 :=
     finite_primorial_square_audit ⟨n, hn⟩ hsqrt
   rw [← h] at hP
