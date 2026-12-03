@@ -2,7 +2,7 @@ name: Lean build
 
 on:
   push:
-    branches: [main, "bootstrap/**", "track1/**"]
+    branches: [main, "bootstrap/**"]
   pull_request:
     branches: [main]
   workflow_dispatch:
