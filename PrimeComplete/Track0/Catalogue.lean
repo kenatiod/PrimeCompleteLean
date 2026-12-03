@@ -1,0 +1,149 @@
+import PrimeComplete.Track0.Support
+
+/-!
+# Finite catalogue and conditional classifications
+
+The catalogue certificate is kept separate from the terminal bound.
+The executable check factors n and n+1 separately, not their product.
+-/
+namespace PrimeComplete.Track0
+
+def pairStarts : Finset ℕ :=
+  {1,2,3,5,8,9,14,15,20,24,35,80,125,224,384,440,539,714,
+    1715,2079,2400,3024,4374,9800,12375,123200,194480,633555}
+
+def tripleStarts : Finset ℕ := {1,2,3,4,5,8,14,20,48,54,98,350,440}
+def quadrupleStarts : Finset ℕ := {1,2,3,4,5,7,63}
+
+def pairSupport (n : ℕ) : Finset ℕ := n.primeFactors ∪ (n+1).primeFactors
+
+def supportCheck (s : Finset ℕ) : Bool :=
+  decide (2 ≤ s.sup id ∧
+    s = (Finset.range (s.sup id + 1)).filter Nat.Prime)
+
+theorem supportCheck_spec {s : Finset ℕ} {N : ℕ}
+    (hs : ∀ p : ℕ, p ∈ s ↔ p.Prime ∧ p ∣ N) :
+    supportCheck s = true ↔ PC N := by
+  simp only [supportCheck, decide_eq_true_eq]
+  constructor
+  · rintro ⟨hb, he⟩
+    refine ⟨s.sup id, hb, ?_⟩
+    intro p hp
+    have hm : p ∈ s ↔ p ≤ s.sup id := by
+      calc
+        p ∈ s ↔ p ∈ (Finset.range (s.sup id + 1)).filter Nat.Prime :=
+          Iff.of_eq (congrArg (fun t : Finset ℕ => p ∈ t) he)
+        _ ↔ p ≤ s.sup id := by simp [hp]; omega
+    exact ⟨fun hd => hm.mp ((hs p).mpr ⟨hp,hd⟩),
+      fun h => ((hs p).mp (hm.mpr h)).2⟩
+  · rintro ⟨b, hb, h⟩
+    have hle : s.sup id ≤ b := by
+      apply Finset.sup_le
+      intro p hp
+      obtain ⟨hprime, hd⟩ := (hs p).mp hp
+      exact (h p hprime).mp hd
+    have htwo : 2 ∈ s := (hs 2).mpr ⟨by decide, (h 2 (by decide)).mpr hb⟩
+    refine ⟨Finset.le_sup (f := id) htwo, ?_⟩
+    ext p
+    simp only [Finset.mem_filter, Finset.mem_range]
+    constructor
+    · intro hp
+      exact ⟨by have hh := Finset.le_sup (f := id) hp; omega, ((hs p).mp hp).1⟩
+    · rintro ⟨hp, hprime⟩
+      exact (hs p).mpr ⟨hprime, (h p hprime).mpr (by omega)⟩
+
+theorem pairSupport_spec {n p : ℕ} (hn : 0 < n) :
+    p ∈ pairSupport n ↔ p.Prime ∧ p ∣ n * (n+1) := by
+  simp only [pairSupport, Finset.mem_union, Nat.mem_primeFactors_of_ne_zero (show n ≠ 0 by omega),
+    Nat.mem_primeFactors_of_ne_zero (show n+1 ≠ 0 by omega)]
+  constructor
+  · rintro (⟨hp, hd⟩ | ⟨hp, hd⟩)
+    · exact ⟨hp, (hp.dvd_mul).mpr (Or.inl hd)⟩
+    · exact ⟨hp, (hp.dvd_mul).mpr (Or.inr hd)⟩
+  · rintro ⟨hp, hd⟩
+    rcases (hp.dvd_mul).mp hd with hd | hd
+    · exact Or.inl ⟨hp,hd⟩
+    · exact Or.inr ⟨hp,hd⟩
+
+def pairCheck (n : ℕ) : Bool := supportCheck (pairSupport n)
+
+theorem pairCheck_spec {n : ℕ} (hn : 0 < n) :
+    pairCheck n = true ↔ Brocard.PairPrimeComplete n :=
+  supportCheck_spec (fun _ => pairSupport_spec hn)
+
+/-- Exact finite statement, not a tail assumption. -/
+def PairCatalogueCertificate : Prop :=
+  ∀ n : ℕ, 0 < n → n ≤ 633555 →
+    (Brocard.PairPrimeComplete n ↔ n ∈ pairStarts)
+
+theorem catalogue_of_check
+    (h : ∀ n : Fin 633556, 0 < n.val →
+      (pairCheck n.val = true ↔ n.val ∈ pairStarts)) :
+    PairCatalogueCertificate := by
+  intro n hn hb
+  exact (pairCheck_spec hn).symm.trans (h ⟨n, by omega⟩ hn)
+
+theorem pair_classification (terminal : Brocard.TerminalPairBound)
+    (cert : PairCatalogueCertificate) {n : ℕ} (hn : 0 < n) :
+    Brocard.PairPrimeComplete n ↔ n ∈ pairStarts := by
+  constructor
+  · intro h
+    have hb : n ≤ 633555 := by
+      by_contra hnot
+      exact terminal n (by omega) h
+    exact (cert n hn hb).mp h
+  · intro h
+    have hb : n ≤ 633555 := by
+      have hm : ∀ m ∈ pairStarts, m ≤ 633555 := by decide
+      exact hm n h
+    exact (cert n hn hb).mpr h
+
+theorem triple_filter :
+    ∀ n : Fin 795, (W n.val ∈ pairStarts ↔ n.val ∈ tripleStarts) := by decide
+
+theorem quadruple_filter :
+    ∀ n : Fin 1125, (V n.val ∈ pairStarts ↔ n.val ∈ quadrupleStarts) := by decide
+
+theorem triple_classification (terminal : Brocard.TerminalPairBound)
+    (cert : PairCatalogueCertificate) {n : ℕ} (hn : 0 < n) :
+    PC (block n 3) ↔ n ∈ tripleStarts := by
+  have hw : 0 < W n := by unfold W; positivity
+  constructor
+  · intro h
+    have hb := m3_bound terminal h
+    have hm := (pair_classification terminal cert hw).mp ((m3_map n).mp h)
+    exact (triple_filter ⟨n, by omega⟩).mp hm
+  · intro h
+    have hb : n < 795 := (show ∀ m ∈ tripleStarts, m < 795 by decide) n h
+    have hm := (triple_filter ⟨n, hb⟩).mpr h
+    exact (m3_map n).mpr ((pair_classification terminal cert hw).mpr hm)
+
+theorem quadruple_classification (terminal : Brocard.TerminalPairBound)
+    (cert : PairCatalogueCertificate) {n : ℕ} (hn : 0 < n) :
+    PC (block n 4) ↔ n ∈ quadrupleStarts := by
+  have hv : 0 < V n := by
+    have h := two_mul_V n
+    have hp : 0 < n * (n+3) := by positivity
+    omega
+  constructor
+  · intro h
+    have hb := m4_bound terminal h
+    have hm := (pair_classification terminal cert hv).mp ((m4_map n).mp h)
+    exact (quadruple_filter ⟨n, by omega⟩).mp hm
+  · intro h
+    have hb : n < 1125 := (show ∀ m ∈ quadrupleStarts, m < 1125 by decide) n h
+    have hm := (quadruple_filter ⟨n, hb⟩).mpr h
+    exact (m4_map n).mpr ((pair_classification terminal cert hv).mpr hm)
+
+theorem symmetric_classification (terminal : Brocard.TerminalPairBound)
+    (cert : PairCatalogueCertificate) {n : ℕ} (hn : 1 < n) :
+    PC ((n-1)*(n+1)) ↔ ∃ m ∈ pairStarts, n = 2*m+1 := by
+  constructor
+  · intro h
+    obtain ⟨m, hm, hp⟩ := symmetric_to_pair h
+    exact ⟨m, (pair_classification terminal cert (by omega)).mp hp, hm⟩
+  · rintro ⟨m, hm, rfl⟩
+    have hpos : 0 < m := (show ∀ m ∈ pairStarts, 0 < m by decide) m hm
+    exact (symmetric_odd_map m).mpr ((pair_classification terminal cert hpos).mpr hm)
+
+end PrimeComplete.Track0
