@@ -70,12 +70,9 @@ theorem stationary_of_same_G {n q x : ℕ} (hx : x < q)
     advance n q (advance n q x) = advance n q x := by
   have hR : R n (G n x) ≤ advance n q x := by
     simp [advance, if_neg (show ¬ q ≤ x by omega)]
-  rw [show advance n q (advance n q x) =
-      max (advance n q x) (R n (G n (advance n q x))) by
-        unfold advance at 1
-        rw [if_neg (show ¬ q ≤ advance n q x by omega)]]
-  rw [hG]
-  exact max_eq_left hR
+  change (if q ≤ advance n q x then advance n q x
+    else max (advance n q x) (R n (G n (advance n q x)))) = advance n q x
+  rw [if_neg (show ¬ q ≤ advance n q x by omega), hG, max_eq_left hR]
 
 /-- Permanent prime-completeness beyond the doubling endpoint. -/
 theorem permanent_pc {n x : ℕ} (hn : 2 ≤ n) (hx : 2*n-2 ≤ x) :
@@ -105,8 +102,10 @@ theorem cofactor_criterion {n x p : ℕ} (hn : 1 ≤ n) (hp : p.Prime) :
       have ha0 : a = 0 := by omega
       simp [ha0] at ha
       omega
-    · simpa [mul_comm, ← ha] using hj
-    · simpa [mul_comm, ← ha] using hx
+    · rw [ha] at hj
+      simpa only [Nat.mul_comm p a] using hj
+    · rw [ha] at hx
+      simpa only [Nat.mul_comm p a] using hx
   · rintro ⟨a,ha,han,hax⟩
     exact ⟨a*p, han, hax, ⟨a,by ring⟩⟩
 
