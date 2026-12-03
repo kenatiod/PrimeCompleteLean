@@ -2,3 +2,4 @@ import PrimeComplete.Definitions
 import PrimeComplete.StormerBridge
 import PrimeComplete.ExponentCodes
 import PrimeComplete.WallConjecture
+import PrimeComplete.Brocard
