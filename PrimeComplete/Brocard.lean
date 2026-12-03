@@ -126,7 +126,7 @@ theorem brocard_finite_audit :
       (a.val.factorial + 1).sqrt ^ 2 = a.val.factorial + 1 →
         a.val = 4 ∨ a.val = 5 ∨ a.val = 7 := by
   intro a h
-  fin_cases a <;> norm_num at h ⊢
+  fin_cases a <;> norm_num at h <;> norm_num
 
 /-- Erdős Problem #398, *conditional on* the explicitly supplied
 terminal-pair hypothesis. This is the same mathematical set equality as
