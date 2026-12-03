@@ -33,7 +33,7 @@ theorem supportCheckCore_spec {s : Finset ℕ} {N : ℕ}
       calc
         p ∈ s ↔ p ∈ (Finset.range (s.sup id + 1)).filter Nat.Prime :=
           Iff.of_eq (congrArg (fun t : Finset ℕ => p ∈ t) he)
-        _ ↔ p ≤ s.sup id := by simp [hp]; omega
+        _ ↔ p ≤ s.sup id := by simp [hp]
     exact ⟨fun hd => hm.mp ((hs p).mpr ⟨hp,hd⟩),
       fun h => ((hs p).mp (hm.mpr h)).2⟩
   · rintro ⟨b, hb, h⟩
@@ -48,7 +48,7 @@ theorem supportCheckCore_spec {s : Finset ℕ} {N : ℕ}
     simp only [Finset.mem_filter, Finset.mem_range]
     constructor
     · intro hp
-      exact ⟨by have hh := Finset.le_sup (f := id) hp; omega, ((hs p).mp hp).1⟩
+      exact ⟨Nat.lt_succ_of_le (show p ≤ s.sup id from Finset.le_sup (f := id) hp), ((hs p).mp hp).1⟩
     · rintro ⟨hp, hprime⟩
       exact (hs p).mpr ⟨hprime, (h p hprime).mpr (by omega)⟩
 
@@ -129,7 +129,7 @@ theorem pair_classification (terminal : Brocard.TerminalPairBound)
       exact hm n h
     exact (cert n hn hb).mpr h
 
-/-- Native finite computation, separate from the unproved terminal bound.
+/- Native finite computation, separate from the unproved terminal bound.
 This uses Lean's compiled decision procedure; it is not a kernel-only
 certificate. Audit its axioms and runtime separately. -/
 set_option maxRecDepth 4096 in
