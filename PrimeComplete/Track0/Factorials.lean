@@ -128,8 +128,10 @@ theorem suranyi_of_exclusion (terminal : Brocard.TerminalPairBound)
   have hkn : 2 ≤ k := by dsimp [k]; omega
   have hn : 0 < n := by dsimp [n]; omega
   have hcancel : block n k = a.factorial := by
-    apply cancel_largest_factorial (as := [a]) (by omega)
-    simpa [List.map_cons, List.prod_cons, mul_comm] using he.symm
+    have he' : c.factorial = ((b :: [a]).map Nat.factorial).prod := by
+      simpa [List.map_cons, List.prod_cons, mul_comm] using he.symm
+    have hh := cancel_largest_factorial (by omega : b ≤ c) he'
+    simpa [n,k] using hh
   have hthrough : through n c = block n k := by
     unfold through n k
     congr 1
@@ -227,7 +229,7 @@ theorem hickerson_of_exclusion (terminal : Brocard.TerminalPairBound)
     dsimp [n,k] at hn hk
     exact Or.inr (Or.inr (Or.inr ⟨by omega,by omega,he⟩))
 
-example : (6 : ℕ).factorial * 7.factorial = 10.factorial := by decide
+example : (6 : ℕ).factorial * (7 : ℕ).factorial = (10 : ℕ).factorial := by decide
 example : (9 : ℕ).factorial = ([7,3,3,2].map Nat.factorial).prod := by decide
 example : (10 : ℕ).factorial = ([7,5,3].map Nat.factorial).prod := by decide
 example : (16 : ℕ).factorial = ([14,5,2].map Nat.factorial).prod := by decide
