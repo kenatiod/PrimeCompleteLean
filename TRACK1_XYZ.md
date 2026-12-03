@@ -1,6 +1,6 @@
 # Track 1: finiteness of A141399, conditional on xyz
 
-The module [`PrimeComplete/XYZ.lean`](PrimeComplete/XYZ.lean) imports Ken
+The module [`Track1XYZ/PrimeCompleteX1Z.lean`](Track1XYZ/PrimeCompleteX1Z.lean) imports Ken
 Clements's earlier `PrimeCompleteX1Z.lean`, described in
 `Track1_v40.tex` (November 2026). This is a **qualitative finiteness**
 result. It does **not** assert that 633555 is the terminal value of A141399.
@@ -56,10 +56,11 @@ A separate equivalence lemma connecting it to the order-indexed
   `r>13` follows from this proof as stated.
 - A plain `abc` hypothesis is not substituted for XYZ: the proof
   specifically needs a smoothness exponent strictly greater than 1.
-- The archived file was reported as compiled against Lean
-  `v4.36.0-rc2` and Mathlib commit `a151a9c`. Our project uses
-  a different, pinned Lean/Mathlib version; GitHub Actions results on
-  this branch determine the current build status.
+- Track 1 has its **own Lean package** in `Track1XYZ/`, pinned to Lean
+  `v4.36.0-rc2` and Mathlib commit `a151a9c425dad802e4e1578282116f26004739b8`,
+  which match the archived source. The separate workflow
+  `.github/workflows/track1-xyz.yml` checks this package; the existing
+  Størmer/Brocard package remains pinned to Lean `v4.33.0-rc1`.
 - Mathematical source: Jeffrey C. Lagarias and Kannan Soundararajan,
   [*Smooth solutions to the abc equation: the xyz conjecture*](https://jtnb.centre-mersenne.org/item/JTNB_2011__23_1_209_0/)
   (Journal de Théorie des Nombres de Bordeaux 23, 2011).
