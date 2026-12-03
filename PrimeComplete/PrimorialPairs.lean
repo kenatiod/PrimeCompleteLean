@@ -74,13 +74,11 @@ is a square, then `n# ≤ 17# = 510510`. This covers all such primorials,
 without searching over 633555 candidate starting values.
 
 The check is kernel-decided over the 37 possible natural upper bounds. -/
-theorem finite_primorial_square_audit :
-    ∀ n : Fin 37,
-      (Nat.sqrt (4 * _root_.primorial n.val + 1)) ^ 2 =
-        4 * _root_.primorial n.val + 1 →
-      _root_.primorial n.val ≤ 510510 := by
-  intro n
-  fin_cases n <;> decide
+theorem finite_primorial_square_audit (n : ℕ) (hn : n < 37) :
+    (Nat.sqrt (4 * _root_.primorial n + 1)) ^ 2 =
+      4 * _root_.primorial n + 1 →
+    _root_.primorial n ≤ 510510 := by
+  interval_cases n <;> decide
 
 /-- The conditional numerical bound on every positive solution to
 `m(m+1) = n#`. This uses the terminal hypothesis only to make the
@@ -98,7 +96,7 @@ theorem pair_start_le_714 (terminal : Brocard.TerminalPairBound)
     (Nat.exists_mul_self' _).mp
       ⟨2 * m + 1, by simpa only [pow_two] using hsquare.symm⟩
   have hP : _root_.primorial n ≤ 510510 :=
-    finite_primorial_square_audit ⟨n, hn⟩ hsqrt
+    finite_primorial_square_audit n hn hsqrt
   rw [← h] at hP
   by_contra hnot
   have hbig : 715 ≤ m := by omega
