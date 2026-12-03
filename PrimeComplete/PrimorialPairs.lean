@@ -130,21 +130,28 @@ theorem finite_primorial_pair_audit {m n : ℕ}
     m ≤ 714 := by
   rcases finite_primorial_value_audit n hn with hP | hP | hP | hP | hP | hP | hP | hP | hP | hP | hP | hP
   · apply start_le_714_of_small_product
-    rw [h, hP] <;> norm_num
+    rw [h, hP]
+    norm_num
   · apply start_le_714_of_small_product
-    rw [h, hP] <;> norm_num
+    rw [h, hP]
+    norm_num
   · apply start_le_714_of_small_product
-    rw [h, hP] <;> norm_num
+    rw [h, hP]
+    norm_num
   · apply start_le_714_of_small_product
-    rw [h, hP] <;> norm_num
+    rw [h, hP]
+    norm_num
   · apply start_le_714_of_small_product
-    rw [h, hP] <;> norm_num
+    rw [h, hP]
+    norm_num
   · apply start_le_714_of_small_product
-    rw [h, hP] <;> norm_num
+    rw [h, hP]
+    norm_num
   · apply start_le_714_of_small_product
-    rw [h, hP] <;> norm_num
+    rw [h, hP]
+    norm_num
   · apply start_le_714_of_small_product
-    rw [h, hP] <;> norm_num
+    rw [h, hP]
   · exfalso
     exact no_pair_between (m := m) (k := 3113) (q := 9699690)
       (by norm_num) (by norm_num) (by simpa only [hP] using h)
