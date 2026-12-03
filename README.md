@@ -200,6 +200,19 @@ The **last** such product is therefore, *conditional on the terminal bound*,
 This conclusion concerns products *equal* to a primorial, not merely
 prime-complete products (whose factors may occur to higher powers).
 
+**Lean-verified conditional maximum:** The theorem
+`PrimeComplete.PrimorialPairs.greatest_consecutive_primorial_of_terminal`
+in [`PrimeComplete/PrimorialPairs.lean`](https://github.com/kenatiod/PrimeCompleteLean/blob/dc71057d57db2e9dea0f4d3ebdd63d2e93a1c099/PrimeComplete/PrimorialPairs.lean)
+proves that `714` is the greatest positive starting value `m` for which
+`m(m+1)` equals a primorial. It takes exactly the same explicit
+**unproved** `Brocard.TerminalPairBound` hypothesis as the conditional
+Brocard theorem. The finite part checks the twelve primorial values with
+upper bound below `37` and uses exact adjacent-product gaps, with no
+external computational oracle or `sorry`.
+[GitHub Actions CI passed on December 3, 2026](https://github.com/kenatiod/PrimeCompleteLean/actions/runs/47160080595).
+The source is in [draft PR #3](https://github.com/kenatiod/PrimeCompleteLean/pull/3),
+not yet merged into `main`.
+
 ### Surányi's factorial-product equation (Erdős Problem #373)
 
 For a nontrivial solution of
