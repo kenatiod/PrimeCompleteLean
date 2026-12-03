@@ -73,7 +73,7 @@ theorem primorial_index_below_37 (terminal : Brocard.TerminalPairBound)
 
 For n < 37, the entire primorial range consists of twelve distinct values.
 We verify this by reduction in 37 closed natural-number cases. To exclude
-those greater than 510510 we use explicit gaps between consecutive products;
+the four values greater than 510510 we use explicit gaps between consecutive products;
 no `Nat.sqrt`, floating-point arithmetic, untrusted external search or
 unproved certificate is needed.
 -/
@@ -124,35 +124,27 @@ private theorem no_pair_between {m k q : ℕ}
 
 /-- Exact finite exclusion: among all primorials whose bound is below 37,
 no consecutive primorial product has starting value greater than 714.
-The six larger primorials are each strictly between two consecutive products. -/
+The four primorials greater than 510510 are each strictly between two consecutive products. -/
 theorem finite_primorial_pair_audit {m n : ℕ}
     (hn : n < 37) (h : m * (m + 1) = _root_.primorial n) :
     m ≤ 714 := by
   rcases finite_primorial_value_audit n hn with hP | hP | hP | hP | hP | hP | hP | hP | hP | hP | hP | hP
   · apply start_le_714_of_small_product
-    rw [h, hP]
-    norm_num
+    rw [h, hP] <;> norm_num
   · apply start_le_714_of_small_product
-    rw [h, hP]
-    norm_num
+    rw [h, hP] <;> norm_num
   · apply start_le_714_of_small_product
-    rw [h, hP]
-    norm_num
+    rw [h, hP] <;> norm_num
   · apply start_le_714_of_small_product
-    rw [h, hP]
-    norm_num
+    rw [h, hP] <;> norm_num
   · apply start_le_714_of_small_product
-    rw [h, hP]
-    norm_num
+    rw [h, hP] <;> norm_num
   · apply start_le_714_of_small_product
-    rw [h, hP]
-    norm_num
+    rw [h, hP] <;> norm_num
   · apply start_le_714_of_small_product
-    rw [h, hP]
-    norm_num
+    rw [h, hP] <;> norm_num
   · apply start_le_714_of_small_product
-    rw [h, hP]
-    norm_num
+    rw [h, hP] <;> norm_num
   · exfalso
     exact no_pair_between (m := m) (k := 3113) (q := 9699690)
       (by norm_num) (by norm_num) (by simpa only [hP] using h)
