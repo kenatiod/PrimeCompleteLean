@@ -46,15 +46,18 @@ The qualitative xyz-finiteness result alone does not establish that bound.
 | `PrimeComplete/Track0/Multisets.lean` | Bounded sorted factorial-representation enumeration, completeness proof and finite Hickerson audit |
 | `PrimeComplete/Track0/Structural.lean` | GPF, floor threshold, cofactor criteria/cascade, permanent PC, FEF-to-PC, selected historical proof obligations |
 
-The source files contain proof scripts, not promises of successful
-elaboration. In particular, this is a **draft** development; consult the
-Actions run for the exact head before using any new result as machine checked.
-The symbolic core's axiom audit in run 47170381756 reported only
+**Verified milestone:** [CI run 47171017181](https://github.com/kenatiod/PrimeCompleteLean/actions/runs/47171017181)
+at commit `e73c3255db4a7178f35ef7fcc3b4cfff0c53e27a` passed the default
+build, including Support, ForcedExtension, Catalogue, Structural and
+Factorials. The 28-element finite pair catalogue and the short single-factorial
+audit compiled successfully. The axiom audit reported only
 `propext`, `Classical.choice`, and `Quot.sound` for
 `required_extension`, `forced_dichotomy`,
 `forced_iff_composite_exclusion`, and `R_ge_iff_threshold`.
-That run failed on separate numerical/catalogue declarations; a successful
-axiom print is not a claim that the entire module compiled.
+This is a **draft** development; the Multisets module was added after that
+verified commit and requires its own successful build. Consult Actions for
+the exact head; do not infer validation of later declarations from the
+earlier run.
 
 ## Finite certificates and limitations
 
