@@ -17,14 +17,14 @@ def quadrupleStarts : Finset ℕ := {1,2,3,4,5,7,63}
 
 def pairSupport (n : ℕ) : Finset ℕ := n.primeFactors ∪ (n+1).primeFactors
 
-def supportCheck (s : Finset ℕ) : Bool :=
+def supportCheckCore (s : Finset ℕ) : Bool :=
   decide (2 ≤ s.sup id ∧
     s = (Finset.range (s.sup id + 1)).filter Nat.Prime)
 
-theorem supportCheck_spec {s : Finset ℕ} {N : ℕ}
+theorem supportCheckCore_spec {s : Finset ℕ} {N : ℕ}
     (hs : ∀ p : ℕ, p ∈ s ↔ p.Prime ∧ p ∣ N) :
-    supportCheck s = true ↔ PC N := by
-  simp only [supportCheck, decide_eq_true_eq]
+    supportCheckCore s = true ↔ PC N := by
+  simp only [supportCheckCore, decide_eq_true_eq]
   constructor
   · rintro ⟨hb, he⟩
     refine ⟨s.sup id, hb, ?_⟩
@@ -51,6 +51,37 @@ theorem supportCheck_spec {s : Finset ℕ} {N : ℕ}
       exact ⟨by have hh := Finset.le_sup (f := id) hp; omega, ((hs p).mp hp).1⟩
     · rintro ⟨hp, hprime⟩
       exact (hs p).mpr ⟨hprime, (h p hprime).mpr (by omega)⟩
+
+/-- Cheap necessary test before constructing all primes through the
+ceiling. This prevents very large intermediate prime ranges in the audit. -/
+def smallPrimes : Finset ℕ := {2,3,5,7,11,13,17,19,23,29,31,37,41}
+
+def supportCheck (s : Finset ℕ) : Bool :=
+  if ∀ p ∈ smallPrimes, p ≤ s.sup id → p ∈ s
+  then supportCheckCore s else false
+
+theorem supportCheck_spec {s : Finset ℕ} {N : ℕ}
+    (hs : ∀ p : ℕ, p ∈ s ↔ p.Prime ∧ p ∣ N) :
+    supportCheck s = true ↔ PC N := by
+  have smallPrime : ∀ p ∈ smallPrimes, Nat.Prime p := by decide
+  have necessary : PC N → ∀ p ∈ smallPrimes, p ≤ s.sup id → p ∈ s := by
+    rintro ⟨b,hb,h⟩ p hp hle
+    have hsup : s.sup id ≤ b := by
+      apply Finset.sup_le
+      intro j hj
+      obtain ⟨hprime,hd⟩ := (hs j).mp hj
+      exact (h j hprime).mp hd
+    have hprime := smallPrime p hp
+    exact (hs p).mpr ⟨hprime,(h p hprime).mpr (le_trans hle hsup)⟩
+  unfold supportCheck
+  split
+  · exact supportCheckCore_spec hs
+  · rename_i h
+    constructor
+    · intro hfalse
+      contradiction
+    · intro hpc
+      exact False.elim (h (necessary hpc))
 
 theorem pairSupport_spec {n p : ℕ} (hn : 0 < n) :
     p ∈ pairSupport n ↔ p.Prime ∧ p ∣ n * (n+1) := by
