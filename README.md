@@ -64,6 +64,51 @@ A related sequence,
 while **[A141399](https://oeis.org/A141399)** records prime-complete
 consecutive-pair starting values.
 
+## Track 1: a conditional finiteness theorem from xyz
+
+We have a **machine-checked conditional proof** that A141399 is finite,
+assuming the required finiteness half of the
+[Lagarias–Soundararajan xyz conjecture](https://jtnb.centre-mersenne.org/item/JTNB_2011__23_1_209_0/),
+with some smoothness exponent `κ > 1`. This is **qualitative finiteness,
+not a proof that 633555 is the last term**.
+
+The key specialization (`X1Z`) asserts that for some real `κ > 1`,
+there are only finitely many positive integers `m` with
+
+```text
+P⁺(m(m+1)) < (log(m+1))^κ,
+```
+
+where `P⁺` denotes the greatest prime factor. For a prime-complete
+product, a primorial divisibility argument and a Mathlib Chebyshev bound
+give
+
+```text
+P⁺(m(m+1)) ≤ (4 / log 2) × log(m+1)
+```
+
+once the greatest prime factor is sufficiently large. Since `κ > 1`,
+the powers of the logarithm eventually grow faster than this bound.
+Thus all sufficiently large prime-complete products would be among the
+finitely many `X1Z` exceptions. The full `XYZ` hypothesis implies
+`X1Z` by taking the primitive triple `(m,1,m+1)`.
+
+**Lean 4 result:** `Track1.finite_of_xyz (h : XYZ)` proves
+`{m : ℕ | Track1.PrimeComplete (m*(m+1))}.Finite`, with `XYZ`
+passed as an explicit, unproved hypothesis.
+The [source file](https://github.com/kenatiod/PrimeCompleteLean/blob/58edab44c0c16e53bfa3145c456ba6c61da02396/Track1XYZ/PrimeCompleteX1Z.lean)
+is in [draft PR #2](https://github.com/kenatiod/PrimeCompleteLean/pull/2).
+[Dedicated CI passed on December 3, 2026](https://github.com/kenatiod/PrimeCompleteLean/actions/runs/47127818613);
+`#print axioms` reported only standard Lean/Mathlib axioms, not
+`sorryAx`.
+
+This Track 1 package is independently pinned to **Lean v4.36.0-rc2** and
+Mathlib commit `a151a9c`, matching the previously checked source from
+Ken's November 2026 `Track1_v40.tex`. It does not change the pinned
+Størmer/Brocard toolchain. See
+[TRACK1_XYZ.md](https://github.com/kenatiod/PrimeCompleteLean/blob/track1/xyz-finiteness/TRACK1_XYZ.md)
+for the assumptions, derivation, and limits.
+
 ## Why the terminal value matters
 
 The **direct terminal-value conjecture** is that `633555` is the largest
