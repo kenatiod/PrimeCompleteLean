@@ -79,8 +79,8 @@ theorem finite_primorial_square_audit :
       (Nat.sqrt (4 * _root_.primorial n.val + 1)) ^ 2 =
         4 * _root_.primorial n.val + 1 →
       _root_.primorial n.val ≤ 510510 := by
-  intro n h
-  fin_cases n <;> norm_num [_root_.primorial] at h <;> norm_num [_root_.primorial]
+  intro n
+  fin_cases n <;> decide
 
 /-- The conditional numerical bound on every positive solution to
 `m(m+1) = n#`. This uses the terminal hypothesis only to make the
