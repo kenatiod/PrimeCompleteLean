@@ -1,0 +1,17 @@
+name: Track 1 xyz proof
+
+on:
+  push:
+    branches: [main, "bootstrap/**", "track1/**"]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+jobs:
+  track1-xyz:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: leanprover/lean-action@v1
+        with:
+          lake-package-directory: Track1XYZ
