@@ -305,6 +305,7 @@ theorem threshold_gt_remaining {n q : ℕ} (hn : 1 ≤ n) (hq : NextPrime n q) :
   obtain ⟨ht, _⟩ := threshold_spec hn hq
   have hlt := landing_lt_add (n := n) ht.1.pos
   have := ht.2
+  have := hq.2.1
   omega
 
 theorem R_ge_iff_threshold {n q P : ℕ} (hn : 1 ≤ n) (hq : NextPrime n q) :
@@ -368,5 +369,25 @@ example : G 1330 1353 = 673 := by native_decide
 example : R 1330 673 = 1983 := by native_decide
 example : run 1330 1361 1 = 1353 := by native_decide
 example : run 1330 1361 2 = 1983 := by native_decide
+
+/-- Full statement of the numerical counterexample to universal one-step exclusion. -/
+theorem nextPrime_1330 : NextPrime 1330 1361 := by
+  refine ⟨by decide, by decide, ?_⟩
+  intro p hp hnp
+  by_contra h
+  have hc : ∀ k : Fin 1361, 1330 < k.val → ¬ k.val.Prime := by native_decide
+  exact hc ⟨p,by omega⟩ hnp hp
+
+theorem not_universal_one_step :
+    ¬ (∀ n q, Eligible n q → q ≤ R n (G n (n+4))) := by
+  intro h
+  have he : Eligible 1330 1361 := ⟨⟨by decide,by decide⟩,nextPrime_1330,by decide⟩
+  have hbad : ¬ 1361 ≤ R 1330 (G 1330 (1330+4)) := by native_decide
+  exact hbad (h 1330 1361 he)
+
+#print axioms required_extension
+#print axioms forced_dichotomy
+#print axioms forced_iff_composite_exclusion
+#print axioms R_ge_iff_threshold
 
 end PrimeComplete.Track0
