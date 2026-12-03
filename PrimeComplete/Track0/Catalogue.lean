@@ -135,8 +135,20 @@ certificate. Audit its axioms and runtime separately. -/
 set_option maxRecDepth 4096 in
 set_option maxHeartbeats 0 in
 theorem finite_pair_catalogue : PairCatalogueCertificate := by
-  apply catalogue_of_check
-  native_decide
+  have h : ∀ i : Fin 634, ∀ j : Fin 1000,
+      let n := 1000*i.val+j.val
+      0 < n → n ≤ 633555 → (pairCheck n = true ↔ n ∈ pairStarts) := by
+    native_decide
+  intro n hn hb
+  let i : Fin 634 := ⟨n/1000, by omega⟩
+  let j : Fin 1000 := ⟨n%1000, by omega⟩
+  have he : 1000*i.val+j.val = n := by
+    dsimp [i,j]
+    omega
+  have hc := h i j
+  dsimp only at hc
+  rw [he] at hc
+  exact (pairCheck_spec hn).symm.trans (hc hn hb)
 
 theorem triple_filter :
     ∀ n : Fin 795, (W n.val ∈ pairStarts ↔ n.val ∈ tripleStarts) := by native_decide
