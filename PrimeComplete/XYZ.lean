@@ -3,10 +3,7 @@ Copyright (c) 2026 Ken Clements. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Ken Clements
 -/
-import Mathlib.NumberTheory.Chebyshev
-import Mathlib.Data.Nat.MaxPrimeFac
-import Mathlib.NumberTheory.Primorial
-import Mathlib.Analysis.SpecialFunctions.Pow.Asymptotics
+import Mathlib
 
 /-!
 # Track 1: the xyz conjecture implies A141399 is finite
