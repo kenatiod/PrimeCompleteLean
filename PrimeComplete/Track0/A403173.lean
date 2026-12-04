@@ -58,7 +58,7 @@ theorem gapMax_zero_iff {p q : ℕ} :
     have hl := gapMax_le_iff.mp (le_of_eq h) n x hn hnx hx hpc
     omega
   · intro h
-    apply Nat.eq_zero_of_le_zero
+    apply Nat.le_antisymm · (Nat.zero_le _)
     apply gapMax_le_iff.mpr
     intro n x hn hnx hx hpc
     exact False.elim (h ⟨n,x,hn,hnx,hx,hpc⟩)
@@ -103,7 +103,9 @@ theorem composite_in_indexed_gap {n q : ℕ} (hn : Composite n)
   have hlt : n < Nat.nth Nat.Prime (r-1) := by
     by_contra h
     have he : n = Nat.nth Nat.Prime (r-1) := by omega
-    exact hn.2 (he ▸ hprime)
+    apply hn.2
+    rw [he]
+    exact hprime
   have hle := hq.2.2 _ hprime hlt
   have hstrict := (Nat.nth_strictMono primes_infinite)
     (show r-1 < r by omega)
