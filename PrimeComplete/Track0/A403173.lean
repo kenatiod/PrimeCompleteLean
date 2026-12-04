@@ -58,7 +58,7 @@ theorem gapMax_zero_iff {p q : ℕ} :
     have hl := gapMax_le_iff.mp (le_of_eq h) n x hn hnx hx hpc
     omega
   · intro h
-    apply Nat.le_antisymm · (Nat.zero_le _)
+    apply le_antisymm _ (Nat.zero_le _)
     apply gapMax_le_iff.mpr
     intro n x hn hnx hx hpc
     exact False.elim (h ⟨n,x,hn,hnx,hx,hpc⟩)
