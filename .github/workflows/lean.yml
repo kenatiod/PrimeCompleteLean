@@ -13,3 +13,19 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - uses: leanprover/lean-action@v1
+      - name: Test axiom checker
+        run: python3 -m unittest discover -s scripts -p 'test_check_axioms.py'
+      - name: Enforce transitive axiom policy
+        shell: bash
+        run: |
+          set -euo pipefail
+          lake env lean PrimeComplete/AxiomAudit.lean 2>&1 | tee axiom-root.log
+          python3 scripts/check_axioms.py root axiom-root.log --report axiom-root.json
+      - name: Upload axiom audit
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: axiom-audit-root
+          path: |
+            axiom-root.log
+            axiom-root.json

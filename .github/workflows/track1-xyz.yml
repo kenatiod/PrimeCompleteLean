@@ -15,3 +15,20 @@ jobs:
       - uses: leanprover/lean-action@v1
         with:
           lake-package-directory: Track1XYZ
+      - name: Test axiom checker
+        run: python3 -m unittest discover -s scripts -p 'test_check_axioms.py'
+      - name: Enforce transitive axiom policy
+        working-directory: Track1XYZ
+        shell: bash
+        run: |
+          set -euo pipefail
+          lake env lean AxiomAudit.lean 2>&1 | tee axiom-xyz.log
+          python3 ../scripts/check_axioms.py xyz axiom-xyz.log --report axiom-xyz.json
+      - name: Upload axiom audit
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: axiom-audit-xyz
+          path: |
+            Track1XYZ/axiom-xyz.log
+            Track1XYZ/axiom-xyz.json

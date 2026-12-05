@@ -1,0 +1,100 @@
+import PrimeComplete
+
+/-!
+# Headline theorem axiom audit
+Keep this list and scripts/axiom_policy.json in sync. This is a standalone CI
+entry point, not a mathematical import of the main library.
+-/
+
+set_option pp.fullNames true
+
+#print axioms Nat.Stormer.pell_smooth_x_unique
+#print axioms Nat.Stormer.consecutive_eq_of_consecutiveCode_eq
+#print axioms Nat.Stormer.consecutiveCode_admissible
+#print axioms Nat.Stormer.finite_consecutiveFactoredNumbers
+#print axioms Nat.Stormer.ncard_consecutiveFactoredNumbers_le_sub
+#print axioms PrimeComplete.smoothPairs_finite
+#print axioms PrimeComplete.primeComplete_finite
+#print axioms PrimeComplete.Brocard.factorial_pair_prime_complete
+#print axioms PrimeComplete.Brocard.brocard_to_consecutive_pair
+#print axioms PrimeComplete.Brocard.brocard_pair_bounded
+#print axioms PrimeComplete.Brocard.brocard_factorial_index_le_fifteen
+#print axioms PrimeComplete.Brocard.brocard_finite_audit
+#print axioms PrimeComplete.Brocard.erdos_398_of_terminal
+#print axioms PrimeComplete.PrimorialPairs.pair_complete_of_primorial
+#print axioms PrimeComplete.PrimorialPairs.finite_primorial_value_audit
+#print axioms PrimeComplete.PrimorialPairs.finite_primorial_pair_audit
+#print axioms PrimeComplete.PrimorialPairs.greatest_consecutive_primorial_of_terminal
+#print axioms PrimeComplete.Track0.pair_pc_iff
+#print axioms PrimeComplete.Track0.pc_factorial
+#print axioms PrimeComplete.Track0.pc_factorial_list
+#print axioms PrimeComplete.Track0.m3_map
+#print axioms PrimeComplete.Track0.m4_map
+#print axioms PrimeComplete.Track0.symmetric_odd_map
+#print axioms PrimeComplete.Track0.symmetric_bound
+#print axioms PrimeComplete.Track0.required_extension
+#print axioms PrimeComplete.Track0.pc_iff_required_le
+#print axioms PrimeComplete.Track0.run_terminates
+#print axioms PrimeComplete.Track0.forced_dichotomy
+#print axioms PrimeComplete.Track0.crossing_iff_no_candidate
+#print axioms PrimeComplete.Track0.R_ge_iff_threshold
+#print axioms PrimeComplete.Track0.forced_iff_composite_exclusion
+#print axioms PrimeComplete.Track0.two_step_implies_forced
+#print axioms PrimeComplete.Track0.permanent_pc
+#print axioms PrimeComplete.Track0.cofactor_cascade
+#print axioms PrimeComplete.Track0.fef_implies_pc
+#print axioms PrimeComplete.Track0.block_eq_ascFactorial
+#print axioms PrimeComplete.Track0.block_eq_factorial_mul_choose
+#print axioms PrimeComplete.Track0.large_prime_divides_choose
+#print axioms PrimeComplete.Track0.factorial_factorization_antitone
+#print axioms PrimeComplete.Track0.factorial_factorization_eq_one
+#print axioms PrimeComplete.Track0.factorial_fef
+#print axioms PrimeComplete.Track0.factorialFEF_proved
+#print axioms PrimeComplete.Track0.composite_interval_endpoint_lt_double
+#print axioms PrimeComplete.Track0.composite_block_length_bound
+#print axioms PrimeComplete.Track0.prime_dvd_composite_through_twice_le
+#print axioms PrimeComplete.Track0.composite_interval_twice_G_le
+#print axioms PrimeComplete.Track0.sylvester_schur_iff_binomial
+#print axioms PrimeComplete.Track0.large_G_of_sylvester_schur
+#print axioms PrimeComplete.Track0.basic_composite_restrictions_of_sylvester_schur
+#print axioms PrimeComplete.Track0.A403173_le_four_iff_forcedExclusion
+#print axioms PrimeComplete.Track0.conditional_A403173_iff_terminal_bridge
+#print axioms PrimeComplete.Track0.pairCheck_spec
+#print axioms PrimeComplete.Track0.pair_classification
+#print axioms PrimeComplete.Track0.symmetric_classification
+#print axioms PrimeComplete.Track0.factorialReps_complete
+#print axioms PrimeComplete.Track0.hickerson_of_exclusion
+#print axioms PrimeComplete.Track0.finite_pair_catalogue
+#print axioms PrimeComplete.Track0.triple_filter
+#print axioms PrimeComplete.Track0.quadruple_filter
+#print axioms PrimeComplete.Track0.triple_classification
+#print axioms PrimeComplete.Track0.quadruple_classification
+#print axioms PrimeComplete.Track0.short_single_audit
+#print axioms PrimeComplete.Track0.short_start_mem
+#print axioms PrimeComplete.Track0.suranyi_of_exclusion
+#print axioms PrimeComplete.Track0.suranyi_of_forced_exclusion
+#print axioms PrimeComplete.Track0.multiset_check
+#print axioms PrimeComplete.Track0.finite_multiset_certificate
+#print axioms PrimeComplete.Track0.hickerson_of_forced_exclusion
+#print axioms PrimeComplete.Track0.nextPrime_1330
+#print axioms PrimeComplete.Track0.not_universal_one_step
+#print axioms PrimeComplete.Track2.square_discriminant_iff
+#print axioms PrimeComplete.Track2.sqrt_squeeze_iff
+#print axioms PrimeComplete.Track2.log_sqrt_squeeze_iff
+#print axioms PrimeComplete.Track2.log_mean_gap_divisor_bound
+#print axioms PrimeComplete.Track2.exponent_lattice_squeeze_iff
+#print axioms PrimeComplete.Track2.normalizedGap_ge_sqrt_three
+#print axioms PrimeComplete.Track2.logarithmic_unit_gap_iff
+#print axioms PrimeComplete.Track2.log_energy_unit_gap_iff
+#print axioms PrimeComplete.Track1.LatticeCounting.generating_function
+#print axioms PrimeComplete.Track1.LatticeCounting.mass_region_finite
+#print axioms PrimeComplete.Track1.LatticeCounting.rankin_inequality
+#print axioms PrimeComplete.Track1.LatticeCounting.rankin_optimized
+#print axioms PrimeComplete.Track1.LatticeCounting.prime_generating_function
+#print axioms PrimeComplete.Track1.LatticeCounting.prime_rankin
+#print axioms PrimeComplete.Track1.LatticeCounting.dimensional_recurrence
+#print axioms PrimeComplete.Track1.LatticeCounting.targetBudget_strict_decrease
+#print axioms PrimeComplete.Track1.LatticeCounting.targetBudget_superexponential
+#print axioms PrimeComplete.Track1.LatticeCounting.log_targetBudget_bounds
+#print axioms PrimeComplete.Track1.LatticeCounting.primorialLog_asymptotic
+#print axioms PrimeComplete.Track1.LatticeCounting.targetBudget_log_asymptotic
