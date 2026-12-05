@@ -154,7 +154,7 @@ theorem targetBudget_superexponential {b : ℝ} (hb : 0 < b) :
   apply tendsto_of_tendsto_of_tendsto_of_le_of_le
     (g := fun _ : ℕ => (0:ℝ)) tendsto_const_nhds hgeom
   · intro n
-    positivity
+    exact mul_nonneg (targetBudget_pos _).le (by positivity)
   · intro n
     have h := mul_le_mul_of_nonneg_right (hN n) (show 0 ≤ b^(N+n) by positivity)
     rw [pow_add] at h
@@ -163,7 +163,7 @@ theorem targetBudget_superexponential {b : ℝ} (hb : 0 < b) :
       rw [← hcb, mul_pow]
       ring
     rw [he] at h
-    simpa [Nat.add_comm] using h
+    simpa [Nat.add_comm, pow_add] using h
 
 /-- Logarithmic primorial mass. -/
 noncomputable def primorialLog (r : ℕ) : ℝ :=
@@ -215,12 +215,12 @@ theorem log_targetBudget_bounds (r : ℕ) :
   constructor
   · calc
       _ = ∑ i : Fin r, -Real.log (Nat.nth Nat.Prime i : ℝ)/2 := by
-        rw [Finset.sum_div, Finset.sum_neg_distrib]
+        rw [← Finset.sum_neg_distrib, Finset.sum_div]
       _ ≤ _ := Finset.sum_le_sum (fun i _ => (log_multiplier_bounds i).1)
   · calc
       _ ≤ ∑ i : Fin r, (-Real.log (Nat.nth Nat.Prime i : ℝ)/2+Real.log 8) :=
         Finset.sum_le_sum (fun i _ => (log_multiplier_bounds i).2)
-      _ = _ := by rw [Finset.sum_add_distrib, Finset.sum_div, Finset.sum_neg_distrib]; simp
+      _ = _ := by rw [Finset.sum_add_distrib, ← Finset.sum_div, Finset.sum_neg_distrib]; simp
 
 #print axioms dimensional_recurrence
 #print axioms targetBudget_strict_decrease
