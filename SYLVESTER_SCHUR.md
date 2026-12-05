@@ -1,6 +1,8 @@
 # External Sylvester–Schur formalization
 
-**Experimental integration; not yet a verified main-branch dependency.**
+**Verified on the integration branch; combined hardened-CI verification required before merging.**
+
+[Compatibility build #47564867998](https://github.com/kenatiod/PrimeCompleteLean/actions/runs/47564867998) at `b427ec2` passed all 8,722 Lake jobs. The external theorem and all three local bridge theorems report only `propext`, `Classical.choice`, `Quot.sound`. They are now included in the centralized audit policy with no native-computation exceptions.
 
 We reproduce the 18 source files submitted by Adam Kiezun (copyright Meta
 Platforms, Inc., Apache-2.0) in [Mathlib PR #39251](https://github.com/leanprover-community/mathlib4/pull/39251).
@@ -27,6 +29,6 @@ The local interface is PrimeComplete/Track0/SylvesterSchur.lean:
 - basic_composite_restrictions_proved
 
 These discharge the classical formalization dependency in Structural.lean
-if the external proof checks, not the open long-composite-block exclusion
+using the verified external proof, not the open long-composite-block exclusion
 or terminal-pair conjecture. When Mathlib incorporates an official theorem,
 prefer replacing the vendored proof with that import and repeating the audits.

@@ -1,0 +1,153 @@
+{
+  "standard_axioms": [
+    "propext",
+    "Classical.choice",
+    "Quot.sound"
+  ],
+  "packages": {
+    "root": {
+      "Nat.Stormer.pell_smooth_x_unique": [],
+      "Nat.Stormer.consecutive_eq_of_consecutiveCode_eq": [],
+      "Nat.Stormer.consecutiveCode_admissible": [],
+      "Nat.Stormer.finite_consecutiveFactoredNumbers": [],
+      "Nat.Stormer.ncard_consecutiveFactoredNumbers_le_sub": [],
+      "PrimeComplete.smoothPairs_finite": [],
+      "PrimeComplete.primeComplete_finite": [],
+      "PrimeComplete.Brocard.factorial_pair_prime_complete": [],
+      "PrimeComplete.Brocard.brocard_to_consecutive_pair": [],
+      "PrimeComplete.Brocard.brocard_pair_bounded": [],
+      "PrimeComplete.Brocard.brocard_factorial_index_le_fifteen": [],
+      "PrimeComplete.Brocard.brocard_finite_audit": [],
+      "PrimeComplete.Brocard.erdos_398_of_terminal": [],
+      "PrimeComplete.PrimorialPairs.pair_complete_of_primorial": [],
+      "PrimeComplete.PrimorialPairs.finite_primorial_value_audit": [],
+      "PrimeComplete.PrimorialPairs.finite_primorial_pair_audit": [],
+      "PrimeComplete.PrimorialPairs.greatest_consecutive_primorial_of_terminal": [],
+      "PrimeComplete.Track0.pair_pc_iff": [],
+      "PrimeComplete.Track0.pc_factorial": [],
+      "PrimeComplete.Track0.pc_factorial_list": [],
+      "PrimeComplete.Track0.m3_map": [],
+      "PrimeComplete.Track0.m4_map": [],
+      "PrimeComplete.Track0.symmetric_odd_map": [],
+      "PrimeComplete.Track0.symmetric_bound": [],
+      "PrimeComplete.Track0.required_extension": [],
+      "PrimeComplete.Track0.pc_iff_required_le": [],
+      "PrimeComplete.Track0.run_terminates": [],
+      "PrimeComplete.Track0.forced_dichotomy": [],
+      "PrimeComplete.Track0.crossing_iff_no_candidate": [],
+      "PrimeComplete.Track0.R_ge_iff_threshold": [],
+      "PrimeComplete.Track0.forced_iff_composite_exclusion": [],
+      "PrimeComplete.Track0.two_step_implies_forced": [],
+      "PrimeComplete.Track0.permanent_pc": [],
+      "PrimeComplete.Track0.cofactor_cascade": [],
+      "PrimeComplete.Track0.fef_implies_pc": [],
+      "PrimeComplete.Track0.block_eq_ascFactorial": [],
+      "PrimeComplete.Track0.block_eq_factorial_mul_choose": [],
+      "PrimeComplete.Track0.large_prime_divides_choose": [],
+      "PrimeComplete.Track0.factorial_factorization_antitone": [],
+      "PrimeComplete.Track0.factorial_factorization_eq_one": [],
+      "PrimeComplete.Track0.factorial_fef": [],
+      "PrimeComplete.Track0.factorialFEF_proved": [],
+      "PrimeComplete.Track0.composite_interval_endpoint_lt_double": [],
+      "PrimeComplete.Track0.composite_block_length_bound": [],
+      "PrimeComplete.Track0.prime_dvd_composite_through_twice_le": [],
+      "PrimeComplete.Track0.composite_interval_twice_G_le": [],
+      "PrimeComplete.Track0.sylvester_schur_iff_binomial": [],
+      "PrimeComplete.Track0.large_G_of_sylvester_schur": [],
+      "PrimeComplete.Track0.basic_composite_restrictions_of_sylvester_schur": [],
+      "PrimeComplete.Track0.A403173_le_four_iff_forcedExclusion": [],
+      "PrimeComplete.Track0.conditional_A403173_iff_terminal_bridge": [],
+      "PrimeComplete.Track0.pairCheck_spec": [],
+      "PrimeComplete.Track0.pair_classification": [],
+      "PrimeComplete.Track0.symmetric_classification": [],
+      "PrimeComplete.Track0.factorialReps_complete": [],
+      "PrimeComplete.Track0.hickerson_of_exclusion": [
+        "PrimeComplete.Track0.triple_filter",
+        "PrimeComplete.Track0.quadruple_filter"
+      ],
+      "PrimeComplete.Track0.finite_pair_catalogue": [
+        "PrimeComplete.Track0.finite_pair_catalogue"
+      ],
+      "PrimeComplete.Track0.triple_filter": [
+        "PrimeComplete.Track0.triple_filter"
+      ],
+      "PrimeComplete.Track0.quadruple_filter": [
+        "PrimeComplete.Track0.quadruple_filter"
+      ],
+      "PrimeComplete.Track0.triple_classification": [
+        "PrimeComplete.Track0.triple_filter"
+      ],
+      "PrimeComplete.Track0.quadruple_classification": [
+        "PrimeComplete.Track0.quadruple_filter"
+      ],
+      "PrimeComplete.Track0.short_single_audit": [
+        "PrimeComplete.Track0.short_single_audit"
+      ],
+      "PrimeComplete.Track0.short_start_mem": [
+        "PrimeComplete.Track0.triple_filter",
+        "PrimeComplete.Track0.quadruple_filter"
+      ],
+      "PrimeComplete.Track0.suranyi_of_exclusion": [
+        "PrimeComplete.Track0.triple_filter",
+        "PrimeComplete.Track0.quadruple_filter",
+        "PrimeComplete.Track0.short_single_audit"
+      ],
+      "PrimeComplete.Track0.suranyi_of_forced_exclusion": [
+        "PrimeComplete.Track0.triple_filter",
+        "PrimeComplete.Track0.quadruple_filter",
+        "PrimeComplete.Track0.short_single_audit"
+      ],
+      "PrimeComplete.Track0.multiset_check": [
+        "PrimeComplete.Track0.multiset_check"
+      ],
+      "PrimeComplete.Track0.finite_multiset_certificate": [
+        "PrimeComplete.Track0.multiset_check"
+      ],
+      "PrimeComplete.Track0.hickerson_of_forced_exclusion": [
+        "PrimeComplete.Track0.triple_filter",
+        "PrimeComplete.Track0.quadruple_filter",
+        "PrimeComplete.Track0.multiset_check"
+      ],
+      "PrimeComplete.Track0.nextPrime_1330": [
+        "PrimeComplete.Track0.nextPrime_1330"
+      ],
+      "PrimeComplete.Track0.not_universal_one_step": [
+        "PrimeComplete.Track0.nextPrime_1330",
+        "PrimeComplete.Track0.not_universal_one_step"
+      ],
+      "PrimeComplete.Track2.square_discriminant_iff": [],
+      "PrimeComplete.Track2.sqrt_squeeze_iff": [],
+      "PrimeComplete.Track2.log_sqrt_squeeze_iff": [],
+      "PrimeComplete.Track2.log_mean_gap_divisor_bound": [],
+      "PrimeComplete.Track2.exponent_lattice_squeeze_iff": [],
+      "PrimeComplete.Track2.normalizedGap_ge_sqrt_three": [],
+      "PrimeComplete.Track2.logarithmic_unit_gap_iff": [],
+      "PrimeComplete.Track2.log_energy_unit_gap_iff": [],
+      "PrimeComplete.Track1.LatticeCounting.generating_function": [],
+      "PrimeComplete.Track1.LatticeCounting.mass_region_finite": [],
+      "PrimeComplete.Track1.LatticeCounting.rankin_inequality": [],
+      "PrimeComplete.Track1.LatticeCounting.rankin_optimized": [],
+      "PrimeComplete.Track1.LatticeCounting.prime_generating_function": [],
+      "PrimeComplete.Track1.LatticeCounting.prime_rankin": [],
+      "PrimeComplete.Track1.LatticeCounting.dimensional_recurrence": [],
+      "PrimeComplete.Track1.LatticeCounting.targetBudget_strict_decrease": [],
+      "PrimeComplete.Track1.LatticeCounting.targetBudget_superexponential": [],
+      "PrimeComplete.Track1.LatticeCounting.log_targetBudget_bounds": [],
+      "PrimeComplete.Track1.LatticeCounting.primorialLog_asymptotic": [],
+      "PrimeComplete.Track1.LatticeCounting.targetBudget_log_asymptotic": [],
+      "Nat.exists_prime_gt_and_dvd_ascFactorial": [],
+      "PrimeComplete.Track0.sylvester_schur_proved": [],
+      "PrimeComplete.Track0.sylvester_schur_binomial_proved": [],
+      "PrimeComplete.Track0.basic_composite_restrictions_proved": []
+    },
+    "xyz": {
+      "Track1.x1z_of_xyz": [],
+      "Track1.primorial_maxPrimeFac_dvd": [],
+      "Track1.theta_maxPrimeFac_le": [],
+      "Track1.eventually_theta_ge": [],
+      "Track1.maxPrimeFac_le_log": [],
+      "Track1.finite_of_x1z": [],
+      "Track1.finite_of_xyz": []
+    }
+  }
+}
