@@ -265,10 +265,115 @@ def UniversalFEFPoint : Prop :=
 def EventualFEF : Prop :=
   ∀ n : ℕ, 2 ≤ n → ∃ t : ℕ, ∀ x : ℕ, t ≤ x → FEF (through n x)
 
+/-- Bertrand applied to n-1 excludes an all-composite interval
+reaching 2*n-2. This is stronger than merely excluding length n. -/
+theorem composite_interval_endpoint_lt_double {n x : ℕ}
+    (hnx : n ≤ x) (hc : CompositeInterval n x) : x < 2*n-2 := by
+  have hn := (hc n le_rfl hnx).1
+  obtain ⟨p, hp, hlo, hhi⟩ :=
+    Nat.exists_prime_lt_and_le_two_mul (n-1) (by omega)
+  by_contra h
+  exact (hc p (by omega) (by omega)).2 hp
+
+/-- A nonempty all-composite block has length at most n-2. -/
+theorem composite_block_length_bound {n k : ℕ} (hk : 0 < k)
+    (hc : CompositeInterval n (n+k-1)) : k+2 ≤ n := by
+  have h := composite_interval_endpoint_lt_double
+    (show n ≤ n+k-1 by omega) hc
+  omega
+
+/-- Every prime dividing a composite block divides a composite member
+with cofactor at least two. No prime-completeness assumption is needed. -/
+theorem prime_dvd_composite_through_twice_le {n x p : ℕ}
+    (hc : CompositeInterval n x) (hp : p.Prime)
+    (hd : p ∣ through n x) : 2*p ≤ x := by
+  obtain ⟨j, hj, hjx, ⟨a, ha⟩⟩ := (prime_dvd_through_iff hp).mp hd
+  have hjc := hc j hj hjx
+  have ha2 : 2 ≤ a := by
+    by_contra h
+    have ha01 : a = 0 ∨ a = 1 := by omega
+    rcases ha01 with rfl | rfl
+    · simp at ha
+      have := hjc.1
+      omega
+    · simp at ha
+      rw [ha] at hjc
+      exact hjc.2 hp
+  calc
+    2*p = p*2 := Nat.mul_comm _ _
+    _ ≤ p*a := Nat.mul_le_mul_left p ha2
+    _ = j := ha.symm
+    _ ≤ x := hjx
+
+/-- In particular, the largest prime factor of an all-composite
+interval is at most half the endpoint. The empty interval also satisfies
+this inequality with G = 0. -/
+theorem composite_interval_twice_G_le {n x : ℕ}
+    (hc : CompositeInterval n x) : 2*G n x ≤ x := by
+  have h : G n x ≤ x/2 := by
+    apply G_le
+    intro p hp hd
+    have := prime_dvd_composite_through_twice_le hc hp hd
+    omega
+  omega
+
+/-- Sylvester–Schur's classical theorem (external formalization target,
+not a new mathematical conjecture or an axiom). Every block of k
+consecutive positive integers all greater than k has a prime divisor
+greater than k. The k = 1 case is immediate from prime factorization. -/
+def SylvesterSchur : Prop :=
+  ∀ n k : ℕ, 0 < k → k < n →
+    ∃ p : ℕ, p.Prime ∧ k < p ∧ p ∣ block n k
+
+/-- The equivalent binomial-coefficient form of Sylvester–Schur. -/
+def SylvesterSchurBinomial : Prop :=
+  ∀ n k : ℕ, 0 < k → k < n →
+    ∃ p : ℕ, p.Prime ∧ k < p ∧ p ∣ (n+k-1).choose k
+
+theorem sylvester_schur_iff_binomial :
+    SylvesterSchur ↔ SylvesterSchurBinomial := by
+  constructor
+  · intro h n k hk hkn
+    obtain ⟨p, hp, hpk, hd⟩ := h n k hk hkn
+    exact ⟨p, hp, hpk, large_prime_divides_choose hp hpk hd⟩
+  · intro h n k hk hkn
+    obtain ⟨p, hp, hpk, hd⟩ := h n k hk hkn
+    refine ⟨p, hp, hpk, ?_⟩
+    rw [block_eq_factorial_mul_choose]
+    exact dvd_mul_of_dvd_right hd _
+
+/-- The sole remaining imported mathematical input needed for the
+middle restriction is the classical Sylvester–Schur theorem. -/
+theorem large_G_of_sylvester_schur (ss : SylvesterSchur)
+    {n k : ℕ} (hk : 0 < k) (hkn : k < n) :
+    k < G n (n+k-1) := by
+  obtain ⟨p, hp, hpk, hd⟩ := ss n k hk hkn
+  have he : through n (n+k-1) = block n k := by
+    unfold through
+    rw [show n+k-1+1-n = k by omega]
+  rw [← he] at hd
+  exact hpk.trans_le (le_G_of_dvd (by omega) hp hd)
+
+/-- Original memo statement, retained as a proposition for compatibility.
+The first and third conjuncts are unconditional; the middle conjunct
+has the classical Sylvester–Schur theorem as its formalization dependency. -/
 def BasicCompositeRestrictions : Prop :=
   ∀ n k : ℕ, 5 ≤ k → CompositeInterval n (n+k-1) →
     k < n ∧ k < G n (n+k-1) ∧ 2*G n (n+k-1) ≤ n+k-1
 
+theorem basic_composite_restrictions_of_sylvester_schur
+    (ss : SylvesterSchur) : BasicCompositeRestrictions := by
+  intro n k hk hc
+  have hlen := composite_block_length_bound (show 0 < k by omega) hc
+  exact ⟨by omega, large_G_of_sylvester_schur ss (by omega) (by omega),
+    composite_interval_twice_G_le hc⟩
+
+#print axioms composite_interval_endpoint_lt_double
+#print axioms composite_block_length_bound
+#print axioms prime_dvd_composite_through_twice_le
+#print axioms composite_interval_twice_G_le
+#print axioms sylvester_schur_iff_binomial
+#print axioms basic_composite_restrictions_of_sylvester_schur
 #print axioms factorial_factorization_antitone
 #print axioms factorial_factorization_eq_one
 #print axioms factorial_fef
