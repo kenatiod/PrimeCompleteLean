@@ -21,7 +21,7 @@ The integrated source milestone passed [CI #47471134607](https://github.com/kena
 | Finite set of primorial values with natural upper bound below 37 | **Lean-checked exact enumeration** `PrimorialPairs.finite_primorial_value_audit` |
 | No primorial consecutive-pair start larger than 714, conditional on terminal bound | **Lean-checked conditional theorem** `PrimorialPairs.pair_start_le_714` |
 | `714 × 715 = 510510 = P₇` is the greatest consecutive primorial product, conditional on terminal bound | **Lean-checked conditional theorem** `PrimorialPairs.greatest_consecutive_primorial_of_terminal`; CI passed December 3, 2026 |
-| Lagarias–Soundararajan XYZ with some `κ>1` implies its X1Z specialization | **Lean-checked conditional theorem** `Track1.x1z_of_xyz` in independently pinned `Track1XYZ/` |
+| Lagarias–Soundararajan XYZ with some `κ>1` implies its X1Z specialization | **Lean-checked conditional theorem** `Track1.x1z_of_xyz` in both packages |
 | X1Z (`κ>1`, finitely many exceptions) implies A141399 is finite | **Lean-checked conditional theorem** `Track1.finite_of_x1z`; non-effective |
 | XYZ implies A141399 is finite | **Lean-checked conditional theorem** `Track1.finite_of_xyz`; independent CI passed Dec 3, 2026; **does not prove terminal value** |
 | Exact pair catalogue for 1 through 633555 | **Checked finite certificate** `Track0.finite_pair_catalogue` (compiled decision procedure) |
@@ -131,3 +131,7 @@ At `2c01894`, [root CI #47572576312](https://github.com/kenatiod/PrimeCompleteLe
 ## Full-support code bound (merged PR #8)
 
 At `f977418`, [root #47574169914](https://github.com/kenatiod/PrimeCompleteLean/actions/runs/47574169914) passed 126/126 audits and [xyz #47574169946](https://github.com/kenatiod/PrimeCompleteLean/actions/runs/47574169946) passed 7/7. All eight new declarations use standard axioms only; merged as `eb091ed`. The cardinality bound is unconditional but is not global finiteness or a proof that unused codes cannot occur.
+
+## Track 1 interoperability (merged PR #9)
+
+At `c7a2b1e`, [root #47576032151](https://github.com/kenatiod/PrimeCompleteLean/actions/runs/47576032151) passed 148/148 audits and [xyz #47576032096](https://github.com/kenatiod/PrimeCompleteLean/actions/runs/47576032096) passed 7/7. All 22 new declarations use standard axioms only; merged as `8abce30`. The main import graph now includes `PrimeComplete.Track1.X1Z` with a project-local greatest-prime-factor interface, general predicate equivalence, unique-order characterization, and the weaker logarithmic separation sufficient condition. The independent package remains a reference; its toolchain is unchanged.

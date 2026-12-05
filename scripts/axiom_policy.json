@@ -192,7 +192,21 @@
       "Track1.logSeparation_of_x1z": [],
       "Track1.finite_of_logSeparation": [],
       "Track1.finite_of_logSeparationNat": [],
-      "Track1.finite_pairs_of_xyz": []
+      "Track1.finite_pairs_of_xyz": [],
+      "PrimeComplete.PellCertificate.smoothPell_y_dvd": [],
+      "PrimeComplete.PellCertificate.smoothPell_y_dvd_cap": [],
+      "PrimeComplete.PellCertificate.rowValid_bounds_smooth_solution": [],
+      "PrimeComplete.PellCertificate.actual_parameter_mem": [],
+      "PrimeComplete.PellCertificate.cutoff_check": [],
+      "PrimeComplete.PellCertificate.smallSupport_eq": [],
+      "PrimeComplete.PellCertificate.orderBound_of_rows": [],
+      "PrimeComplete.PellCertificate.smallOrderCertificate_of_rows": [],
+      "PrimeComplete.PellCertificate.pilot_check": [
+        "PrimeComplete.PellCertificate.pilot_check"
+      ],
+      "PrimeComplete.PellCertificate.orderBound_six": [
+        "PrimeComplete.PellCertificate.pilot_check"
+      ]
     },
     "xyz": {
       "Track1.x1z_of_xyz": [],
