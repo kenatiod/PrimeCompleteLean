@@ -72,7 +72,9 @@ theorem eventual_log_nthPrime_upper {ε : ℝ} (hε : 0 < ε) :
   change (p*Real.log 2-Real.log (p+1))/Real.log p ≤ ((n+1:ℕ):ℝ) at hcheb
   push_cast at hcheb
   have hcheb' := (div_le_iff₀ hlp).1 hcheb
-  have hmain : p*c ≤ ((n:ℝ)+1)*Real.log p := by dsimp [c]; linarith
+  have hmain : p*c ≤ ((n:ℝ)+1)*Real.log p := by
+    dsimp [c] at hlogadd ⊢
+    nlinarith [hcheb']
   have hpbound : p ≤ (((n:ℝ)+1)*Real.log p)*(1/c) := by
     rw [mul_one_div]
     exact (le_div_iff₀ hc).2 hmain
@@ -95,8 +97,10 @@ theorem primorialLog_lower {r : ℕ} (hr : 0 < r) :
   have hfac : Real.log (r.factorial : ℝ) ≤ primorialLog r := by
     unfold primorialLog
     rw [Nat.factorial_eq_prod_range_add_one, Nat.cast_prod,
-      Real.log_prod (fun i _ => by positivity : ∀ i ∈ Finset.range r, ((i+1:ℕ):ℝ) ≠ 0),
-      Fin.sum_univ_eq_sum_range]
+      Real.log_prod (fun i _ => by positivity : ∀ i ∈ Finset.range r, ((i+1:ℕ):ℝ) ≠ 0)]
+    rw [show (∑ i : Fin r, Real.log (Nat.nth Nat.Prime i : ℝ)) =
+        ∑ i ∈ Finset.range r, Real.log (Nat.nth Nat.Prime i : ℝ) from
+      Fin.sum_univ_eq_sum_range (fun i : ℕ => Real.log (Nat.nth Nat.Prime i : ℝ)) r]
     apply Finset.sum_le_sum
     intro i hi
     apply Real.log_le_log (by positivity)
@@ -105,7 +109,7 @@ theorem primorialLog_lower {r : ℕ} (hr : 0 < r) :
   have hs := Stirling.le_log_factorial_stirling hr.ne'
   have hlogr : 0 ≤ Real.log (r:ℝ) := Real.log_nonneg (by exact_mod_cast hr)
   have hlogpi : 0 ≤ Real.log (2*Real.pi) := Real.log_nonneg (by
-    linarith [Real.pi_gt_three])
+    linarith [Real.two_le_pi])
   linarith
 
 theorem primorialLog_upper {ε : ℝ} (hε : 0 < ε) :
@@ -147,6 +151,7 @@ theorem primorialLog_asymptotic :
   have hlogpos : 0 < Real.log (r:ℝ) := Real.log_pos (by linarith)
   have hden : 0 < (r:ℝ)*Real.log r := by positivity
   have hlo := primorialLog_lower (show 0 < r by omega)
+  change 2/ε ≤ Real.log (r:ℝ) at hlog
   have hεlog := (div_le_iff₀ hε).1 hlog
   have hεr := mul_le_mul_of_nonneg_left hεlog (show 0 ≤ (r:ℝ) by positivity)
   have hlow : 1-ε/2 ≤ primorialLog r / ((r:ℝ)*Real.log r) := by
@@ -174,6 +179,7 @@ theorem targetBudget_log_asymptotic :
   have hb := log_targetBudget_bounds r
   have hlo := (lt_div_iff₀ hden).1 (show 1-ε < primorialLog r / ((r:ℝ)*Real.log r) by linarith [hm.1])
   have hhi := (div_lt_iff₀ hden).1 (show primorialLog r / ((r:ℝ)*Real.log r) < 1+ε by linarith [hm.2])
+  change 4*Real.log 8/ε ≤ Real.log (r:ℝ) at hlog
   have hlog' := (div_le_iff₀ hε).1 hlog
   have hcorr := mul_le_mul_of_nonneg_left hlog' (show 0 ≤ (r:ℝ) by positivity)
   have hl : (-1/2-ε:ℝ) < Real.log (targetBudget r)/((r:ℝ)*Real.log r) := by
