@@ -1,6 +1,7 @@
 # Proof status
 
-Updated December 3, 2026.
+Updated December 4, 2026. All four development PRs have been merged into `main`.
+The integrated source milestone passed [CI #47471134607](https://github.com/kenatiod/PrimeCompleteLean/actions/runs/47471134607) at `9e09a6b`; the independent xyz package passed [CI #47127818613](https://github.com/kenatiod/PrimeCompleteLean/actions/runs/47127818613). See Actions for verification of the combined main commit.
 
 | Claim | Current status |
 | --- | --- |
@@ -20,6 +21,27 @@ Updated December 3, 2026.
 | Finite set of primorial values with natural upper bound below 37 | **Lean-checked exact enumeration** `PrimorialPairs.finite_primorial_value_audit` |
 | No primorial consecutive-pair start larger than 714, conditional on terminal bound | **Lean-checked conditional theorem** `PrimorialPairs.pair_start_le_714` |
 | `714 × 715 = 510510 = P₇` is the greatest consecutive primorial product, conditional on terminal bound | **Lean-checked conditional theorem** `PrimorialPairs.greatest_consecutive_primorial_of_terminal`; CI passed December 3, 2026 |
+| Lagarias–Soundararajan XYZ with some `κ>1` implies its X1Z specialization | **Lean-checked conditional theorem** `Track1.x1z_of_xyz` in independently pinned `Track1XYZ/` |
+| X1Z (`κ>1`, finitely many exceptions) implies A141399 is finite | **Lean-checked conditional theorem** `Track1.finite_of_x1z`; non-effective |
+| XYZ implies A141399 is finite | **Lean-checked conditional theorem** `Track1.finite_of_xyz`; independent CI passed Dec 3, 2026; **does not prove terminal value** |
+| Exact pair catalogue for 1 through 633555 | **Checked finite certificate** `Track0.finite_pair_catalogue` (compiled decision procedure) |
+| Triple/quadruple and symmetric-product classifications | **Checked conditional theorems**, terminal bound plus finite catalogue |
+| Forced extension and least-endpoint/crossing dichotomy | **Checked** `required_extension`, `forced_dichotomy`, `crossing_iff_no_candidate` |
+| Universal forced crossing iff long composite-block exclusion | **Checked equivalence**, `forced_iff_composite_exclusion`; neither side proved universally |
+| Universal one-step exclusion | **Disproved** by start 1330, next prime 1361 |
+| Universal two-step or forced exclusion | **Open** `TwoStepExclusion`, `ForcedExclusion` |
+| A403173(r) ≤ 4 for all positive r iff forced exclusion | **Checked equivalence** `A403173_le_four_iff_forcedExclusion` |
+| Terminal pair bound implies forced exclusion | **Open** `TerminalImpliesForcedExclusion`; equivalence with conditional A403173 bound checked |
+| Surányi and Hickerson short-block finite audits | **Checked** `short_single_audit`, `finite_multiset_certificate` (compiled decision procedures) |
+| Surányi and Hickerson global classifications | **Checked conditional theorems** `suranyi_of_forced_exclusion`, `hickerson_of_forced_exclusion`; terminal and forced exclusion required |
+| Arithmetic and logarithmic Square Root Squeeze | **Checked** `sqrt_squeeze_iff`, `log_sqrt_squeeze_iff`, `log_mean_gap_divisor_bound` |
+| Positive exponent lattice squeeze and normalized unit-gap equivalence | **Checked** `exponent_lattice_squeeze_iff`, `logarithmic_unit_gap_iff`, `log_energy_unit_gap_iff` |
+| Convergent lattice generating function, finite region, Rankin bounds | **Checked** `generating_function`, `mass_region_finite`, `rankin_inequality`, `rankin_optimized`, `prime_rankin` |
+| Dimensional recurrence and strict decrease from prime 11 | **Checked** `dimensional_recurrence`, `targetBudget_strict_decrease` |
+| Aggregate Red Queen super-exponential decay and logarithmic budget bounds | **Checked** `targetBudget_superexponential`, `log_targetBudget_bounds` |
+| log P_r ~ r log r, log W_r / (r log r) → −1/2 | **Checked** `primorialLog_asymptotic`, `targetBudget_log_asymptotic` |
+| Uniform arithmetic lattice exclusion / no reentry | **Open**; the aggregate width budget is not a deterministic hit count |
+| Polynomial-generator generalization | **Open mathematical conjecture** |
 | Formal equivalence of `Brocard.PairPrimeComplete` with the existing indexed `primeComplete` predicate | **Future interoperability lemma**; both are intended to capture prime-complete products but the equivalence has not yet been mechanized |
 
 **No claim of a completed proof of the wall or of termination is made.**
@@ -68,7 +90,30 @@ each strictly between two consecutive products, so cannot equal
 Finally `714×715=17#=510510` supplies the witness.
 
 [Verified GitHub Actions run, December 3, 2026](https://github.com/kenatiod/PrimeCompleteLean/actions/runs/47160080595).
-The proof is developed in [draft PR #3](https://github.com/kenatiod/PrimeCompleteLean/pull/3).
+The proof was developed in [merged PR #3](https://github.com/kenatiod/PrimeCompleteLean/pull/3).
 This is **not** an unconditional classification of all primorial pairs or
 a proof that 633555 terminates A141399. No `sorry` occurs in the module.
 
+
+## Track 1 conditional finiteness (xyz)
+
+[Track 1 CI pass, December 3, 2026](https://github.com/kenatiod/PrimeCompleteLean/actions/runs/47127818613) compiles
+[`Track1XYZ/PrimeCompleteX1Z.lean`](https://github.com/kenatiod/PrimeCompleteLean/blob/58edab44c0c16e53bfa3145c456ba6c61da02396/Track1XYZ/PrimeCompleteX1Z.lean)
+using Lean `v4.36.0-rc2` and Mathlib commit `a151a9c`, in its
+own pinned Lake package. The original Størmer/Brocard package remains
+on Lean `v4.33.0-rc1`.
+
+The original source, from Ken's November 2026 Track 1 work, uses no
+`sorry` for its proof theorems; `#print axioms` reports only
+`propext`, `Classical.choice`, and `Quot.sound`.
+
+The statement accepts `Track1.XYZ` explicitly, an **unproved**
+finiteness-half conjecture with a smoothness exponent strictly
+greater than one. The conclusion is *finiteness* of prime-complete
+consecutive pairs, with no explicit bound on their terminal value.
+A direct formal equivalence with the order-indexed predicate
+`PrimeComplete.primeComplete` remains to be added.
+
+## Integrated verification and trust
+
+The [latest verified integrated source build](https://github.com/kenatiod/PrimeCompleteLean/actions/runs/47471134607) completed 8,704 Lake jobs, including all Track 0 modules, Squeeze, LatticeCounting, LatticeDecay and PrimorialGrowth. Principal symbolic axiom audits list only `propext`, `Classical.choice`, and `Quot.sound`; no `sorryAx`. The finite certificates using `native_decide` have additional compiled computation trust dependencies. Consult their own audits. The independent xyz package retains its own toolchain and CI. Both packages are now present on main; they do not yet share a Lean import graph.
