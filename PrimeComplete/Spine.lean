@@ -154,7 +154,7 @@ theorem admissible_nonempty (r : ℕ) : {m : ℕ | admissible r m}.Nonempty :=
   ⟨primorial r, primorial_order_pos r, dvd_mul_right _ _⟩
 
 theorem A118478_is_admissible (r : ℕ) : admissible r (A118478 r) := by
-  exact Nat.csInf_mem (admissible_nonempty r)
+  exact csInf_mem (admissible_nonempty r)
 
 theorem A118478_le_of_admissible {r m : ℕ} (h : admissible r m) :
     A118478 r ≤ m :=
