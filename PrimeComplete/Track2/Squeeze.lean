@@ -187,6 +187,22 @@ theorem log_exponent_product {ι : Type*} (s : Finset ι)
   rw [Real.log_prod (fun i hi => pow_ne_zero _ (by exact_mod_cast (hp i hi).ne'))]
   exact Finset.sum_congr rfl (fun i _ => Real.log_pow _ _)
 
+/-- Exact positive exponent-lattice target. No prime assumption is needed
+for this arithmetic equivalence; the prime-complete specialization uses
+the first r primes and strictly positive exponents. -/
+theorem exponent_lattice_squeeze_iff {ι : Type*} (s : Finset ι)
+    (p e : ι → ℕ) (hp : ∀ i ∈ s, 0 < p i) {k : ℕ} (hk : 0 < k) :
+    (∏ i ∈ s, p i ^ e i) = k*(k+1) ↔
+      Real.log ((k : ℝ)+1/2-1/(8*(k : ℝ))) <
+        (∑ i ∈ s, (e i : ℝ)*Real.log (p i : ℝ))/2 ∧
+      (∑ i ∈ s, (e i : ℝ)*Real.log (p i : ℝ))/2 <
+        Real.log ((k : ℝ)+1/2) := by
+  have hm : 0 < ∏ i ∈ s, p i ^ e i :=
+    Finset.prod_pos (fun i hi => pow_pos (hp i hi) _)
+  rw [log_sqrt_squeeze_iff hm hk]
+  push_cast
+  rw [log_exponent_product s p e hp]
+
 /-- Upper log bound sharper than log x < x-1. -/
 theorem log_lt_half_sub_inv {x : ℝ} (hx : 1 < x) :
     Real.log x < (x-x⁻¹)/2 := by
@@ -208,7 +224,7 @@ theorem log_lt_half_sub_inv {x : ℝ} (hx : 1 < x) :
         field_simp
         <;> ring
       rw [he]
-      positivity
+      exact div_pos (pow_pos (sub_pos.mpr ht') 2) (by positivity)
   have h := hmono (show (1:ℝ) ∈ Set.Ici 1 by simp)
     (show x ∈ Set.Ici 1 from hx.le) hx
   have hf : f 1 = 0 := by norm_num [f]
@@ -245,9 +261,12 @@ theorem normalizedGap_upper {a b : ℝ} (ha : 0 < a) (hab : a < b) :
     rw [← hratio, Real.log_pow]
     norm_num
   have hprod : s*(x-x⁻¹) = b-a := by
+    have hxi : x⁻¹ = s/b := by dsimp [x]; rw [inv_div]
+    rw [hxi]
     dsimp [x]
-    field_simp
-    nlinarith
+    calc
+      s*(b/s-s/b) = b-s^2/b := by field_simp <;> ring
+      _ = b-a := by rw [hsq]; field_simp
   have h := mul_lt_mul_of_pos_left (log_lt_half_sub_inv hx) (show 0 < 2*s by positivity)
   change s * Real.log (b/a) < b-a
   rw [hlog, ← hprod]
