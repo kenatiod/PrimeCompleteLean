@@ -23,8 +23,11 @@ noncomputable def gapBlocks (p q : ℕ) : Finset (ℕ × ℕ) := by
 theorem mem_gapBlocks {p q n x : ℕ} :
     (n,x) ∈ gapBlocks p q ↔ p < n ∧ n ≤ x ∧ x < q ∧ PC (through n x) := by
   classical
-  simp only [gapBlocks, Finset.mem_filter, Finset.mem_product,
-    Finset.mem_range]
+  rw [gapBlocks, Finset.mem_filter]
+  change ((n,x) ∈ (Finset.range q).product (Finset.range q) ∧
+    p < n ∧ n ≤ x ∧ PC (through n x)) ↔ _
+  rw [Finset.mem_product]
+  simp only [Finset.mem_range]
   constructor
   · rintro ⟨⟨hn,hx⟩,hp,hnx,hpc⟩
     exact ⟨hp,hnx,hx,hpc⟩
