@@ -12,3 +12,4 @@ import PrimeComplete.Track0.A403173
 import PrimeComplete.Track2.Squeeze
 import PrimeComplete.Track1.LatticeCounting
 import PrimeComplete.Track1.LatticeDecay
+import PrimeComplete.Track1.PrimorialGrowth
