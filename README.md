@@ -18,14 +18,15 @@ ChatGPT working alone.
 at commit [`9e09a6b`](https://github.com/kenatiod/PrimeCompleteLean/commit/9e09a6b3666b6d155f75b0569cb5e89a205c43f3).
 Lake completed 8,704 build jobs, including the new Track 0, logarithmic
 squeeze, lattice-counting, dimensional-decay and asymptotic modules.
-The source is in [draft PR #4](https://github.com/kenatiod/PrimeCompleteLean/pull/4), stacked
+The source was developed in [merged PR #4](https://github.com/kenatiod/PrimeCompleteLean/pull/4), stacked
 on PRs #3 and #1. The independent conditional xyz package remains in PR #2.
 
 **This is not a proof of termination of A141399.** The new results quantify
 the shrinking-target mechanism rigorously; exclusion of actual full-support
-lattice points uniformly in order remains open. The `main` branch is the
-public documentation entry point; the proof sources are still in the
-linked, unmerged draft branches. See the verification table below.
+lattice points uniformly in order remains open. All four development pull requests are now merged into `main`, with
+both independently pinned packages and CI workflows. The verified source
+commit above remains a reproducible milestone; see Actions for combined
+main verification.
 
 ## The mathematical problem
 
@@ -113,7 +114,7 @@ finitely many `X1Z` exceptions. The full `XYZ` hypothesis implies
 `{m : ℕ | Track1.PrimeComplete (m*(m+1))}.Finite`, with `XYZ`
 passed as an explicit, unproved hypothesis.
 The [source file](https://github.com/kenatiod/PrimeCompleteLean/blob/58edab44c0c16e53bfa3145c456ba6c61da02396/Track1XYZ/PrimeCompleteX1Z.lean)
-is in [draft PR #2](https://github.com/kenatiod/PrimeCompleteLean/pull/2).
+is in [merged PR #2](https://github.com/kenatiod/PrimeCompleteLean/pull/2).
 [Dedicated CI passed on December 3, 2026](https://github.com/kenatiod/PrimeCompleteLean/actions/runs/47127818613);
 `#print axioms` reported only standard Lean/Mathlib axioms, not
 `sorryAx`.
@@ -378,8 +379,8 @@ Separate lemmas establish the reduction to `m ≤ 633555` and
 `a ≤ 15`, followed by a Lean-checked finite arithmetic audit.
 [CI passed on December 3, 2026](https://github.com/kenatiod/PrimeCompleteLean/actions/runs/47120633355).
 **The terminal hypothesis itself remains open.** This checked result
-resides in [draft PR #1](https://github.com/kenatiod/PrimeCompleteLean/pull/1),
-not yet in the `main` branch.
+resides in [merged PR #1](https://github.com/kenatiod/PrimeCompleteLean/pull/1),
+now merged into `main`.
 
 ### Last consecutive pair whose product is a primorial
 
@@ -421,8 +422,8 @@ Brocard theorem. The finite part checks the twelve primorial values with
 upper bound below `37` and uses exact adjacent-product gaps, with no
 external computational oracle or `sorry`.
 [GitHub Actions CI passed on December 3, 2026](https://github.com/kenatiod/PrimeCompleteLean/actions/runs/47160080595).
-The source is in [draft PR #3](https://github.com/kenatiod/PrimeCompleteLean/pull/3),
-not yet merged into `main`.
+The source is in [merged PR #3](https://github.com/kenatiod/PrimeCompleteLean/pull/3),
+now merged into `main`.
 
 ### Surányi's factorial-product equation (Erdős Problem #373)
 
@@ -651,7 +652,8 @@ and polynomial-generator generalization remain open.**
 
 ### Verification record
 
-All four pull requests remain drafts, not merged into `main`.
+All four pull requests are merged into `main` in dependency order
+(#1, #3, #4, #2), preserving merge ancestry.
 The integrated branch uses Lean v4.33.0-rc1 and Mathlib
 `6c5a9081e9b704f0d366214e1fd5e68e1538a4b2`; the xyz package
 has its independent pin described above.
@@ -685,9 +687,21 @@ lake exe cache get
 lake build
 ```
 
-The branch's [PROOF_STATUS.md](https://github.com/kenatiod/PrimeCompleteLean/blob/9e09a6b3666b6d155f75b0569cb5e89a205c43f3/PROOF_STATUS.md) and
-[TRACK0.md](https://github.com/kenatiod/PrimeCompleteLean/blob/9e09a6b3666b6d155f75b0569cb5e89a205c43f3/TRACK0.md) describe earlier milestones; their historical
-status notes predate the integrated build and this README update.
+To build both packages on the merged main branch, use separate toolchain
+contexts:
+
+```sh
+git checkout main
+lake exe cache get
+lake build
+cd Track1XYZ
+lake exe cache get
+lake build
+```
+
+The consolidated [PROOF_STATUS.md](PROOF_STATUS.md), [TRACK0.md](TRACK0.md)
+and [TRACK1_XYZ.md](TRACK1_XYZ.md) record the results and outstanding
+obligations.
 A GitHub Actions build is useful evidence of successful elaboration,
 but not a substitute for examining the statements, imported axioms,
 or mathematical interpretation of definitions.
