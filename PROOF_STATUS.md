@@ -34,6 +34,8 @@ The integrated source milestone passed [CI #47471134607](https://github.com/kena
 | Terminal pair bound implies forced exclusion | **Open** `TerminalImpliesForcedExclusion`; equivalence with conditional A403173 bound checked |
 | Surányi and Hickerson short-block finite audits | **Checked** `short_single_audit`, `finite_multiset_certificate` (compiled decision procedures) |
 | Surányi and Hickerson global classifications | **Checked conditional theorems** `suranyi_of_forced_exclusion`, `hickerson_of_forced_exclusion`; terminal and forced exclusion required |
+| Block binomial factorization and primes greater than block length | **Checked** `Track0.block_eq_factorial_mul_choose`, `Track0.large_prime_divides_choose`; [CI #47562727980](https://github.com/kenatiod/PrimeCompleteLean/actions/runs/47562727980) |
+| Every factorial of index at least two is FEF | Proof submitted at `8070cee` using Legendre and Bertrand (`factorial_factorization_antitone`, `factorial_factorization_eq_one`, `factorial_fef`, `factorialFEF_proved`); see [CI #47563062566](https://github.com/kenatiod/PrimeCompleteLean/actions/runs/47563062566) for machine verification |
 | Arithmetic and logarithmic Square Root Squeeze | **Checked** `sqrt_squeeze_iff`, `log_sqrt_squeeze_iff`, `log_mean_gap_divisor_bound` |
 | Positive exponent lattice squeeze and normalized unit-gap equivalence | **Checked** `exponent_lattice_squeeze_iff`, `logarithmic_unit_gap_iff`, `log_energy_unit_gap_iff` |
 | Convergent lattice generating function, finite region, Rankin bounds | **Checked** `generating_function`, `mass_region_finite`, `rankin_inequality`, `rankin_optimized`, `prime_rankin` |
