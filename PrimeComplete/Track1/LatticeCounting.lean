@@ -84,25 +84,27 @@ theorem magnitude_hasSum {x : ℝ} (hx : 0 < x) :
     rw [Real.exp_neg]
     field_simp
   rw [← hval]
-  exact h.congr (fun n => (he n).symm)
+  rw [show (fun n : ℕ => Real.exp (-x*((n : ℝ)+1))) =
+    (fun n : ℕ => q*q^n) from funext he]
+  exact h
 
 /-- Two signs for each strictly positive magnitude. -/
 theorem coordinate_hasSum {x : ℝ} (hx : 0 < x) :
     HasSum (fun z : Bool × ℕ => Real.exp (-x*((z.2 : ℝ)+1)))
       (2/(Real.exp x-1)) := by
   have hg := magnitude_hasSum hx
-  have hf : Summable (fun _ : Bool => (1 : ℝ)) := summable_finite
+  have hb : (∑' _ : Bool, (1 : ℝ)) = 2 := by rw [tsum_fintype]; simp
+  have hf : Summable (fun _ : Bool => (1 : ℝ)) := (hasSum_fintype _).summable
   have h0 : ∀ b : Bool, 0 ≤ (1 : ℝ) := fun _ => zero_le_one
   have hg0 : ∀ n : ℕ, 0 ≤ Real.exp (-x*((n : ℝ)+1)) := fun _ => (Real.exp_pos _).le
   have hm := summable_mul_pair hf hg.summable h0 hg0
   have ht := tsum_mul_pair hf hg.summable h0 hg0
   simp only [one_mul] at hm ht
-  rw [hg.tsum_eq, tsum_fintype] at ht
-  have hbool : (∑ _ : Bool, (1 : ℝ)) = 2 := by simp
-  rw [hbool] at ht
-  convert hm.hasSum using 1
-  rw [ht]
-  ring
+  rw [hg.tsum_eq, hb] at ht
+  have he : (∑' z : Bool × ℕ, Real.exp (-x*((z.2 : ℝ)+1))) =
+      2/(Real.exp x-1) := by rw [ht]; ring
+  rw [← he]
+  exact hm.hasSum
 
 /-- The partition function is an actual convergent series, not just a
 formal product. All weights must be strictly positive. -/
@@ -132,9 +134,11 @@ theorem generating_hasSum {r : ℕ} (w : Fin r → ℝ)
       rw [← Real.exp_add]
       congr 1
       ring
-    have hsum := hm.hasSum.congr (fun z => (he z).symm)
+    have hsum := hm.hasSum
     rw [ht, hhead.tsum_eq, htail.tsum_eq] at hsum
     rw [Fin.prod_univ_succ]
+    rw [show (fun z : Code (r+1) => Real.exp (-s*mass (r+1) w z)) =
+      (fun z : Code (r+1) => f z.1*g z.2) from funext he]
     exact hsum
 
 noncomputable def partition {r : ℕ} (w : Fin r → ℝ) (s : ℝ) : ℝ :=
@@ -198,7 +202,7 @@ theorem mass_region_finite {r : ℕ} (w : Fin r → ℝ)
         nlinarith
       exact hle.trans_lt hB
     have htailmem : z.2 ∈ htail.toFinset := by
-      apply Set.Finite.mem_toFinset.mpr
+      apply htail.mem_toFinset.mpr
       change mass r (fun i => w i.succ) z.2 ≤ T
       linarith
     change z ∈ box
@@ -218,7 +222,7 @@ theorem rankin_inequality {r : ℕ} (w : Fin r → ℝ)
       (∏ i : Fin r, 2/(Real.exp (s*w i)-1)) := by
   apply rankin_finset w hw hs
   intro z hz
-  exact Set.Finite.mem_toFinset.mp hz
+  exact (mass_region_finite w hw T).mem_toFinset.mp hz
 
 /-- Replace each exponential denominator by its linear lower bound. -/
 theorem partition_linear_bound {r : ℕ} (w : Fin r → ℝ)
@@ -240,7 +244,7 @@ theorem partition_linear_bound {r : ℕ} (w : Fin r → ℝ)
         positivity
       · intro i _
         exact hfac i
-    _ = _ := by rw [Finset.prod_div_distrib]; simp
+    _ = _ := by rw [Finset.prod_div_distrib]; simp [div_pow]
 
 theorem rankin_linear {r : ℕ} (w : Fin r → ℝ)
     (hw : ∀ i, 0 < w i) {s T : ℝ} (hs : 0 < s) :
@@ -256,17 +260,16 @@ theorem rankin_optimized {r : ℕ} (hr : 0 < r) (w : Fin r → ℝ)
     (count w hw T : ℝ) ≤
       (2*Real.exp 1*T/(r : ℝ))^r / (∏ i : Fin r, w i) := by
   have hr' : 0 < (r : ℝ) := by exact_mod_cast hr
-  have h := rankin_linear w hw (show 0 < (r : ℝ)/T by positivity)
+  have h := rankin_linear w hw (T := T) (show 0 < (r : ℝ)/T by positivity)
   have he : (r : ℝ)/T*T = r := by field_simp
   rw [he] at h
   have hexp : Real.exp (r : ℝ) = (Real.exp 1)^r := by
-    rw [← Real.exp_nat_mul]
-    simp
+    simpa using Real.exp_nat_mul 1 r
   rw [hexp] at h
   apply h.trans_eq
-  rw [← mul_div_assoc, ← mul_pow]
-  congr 2
-  field_simp
+  have he2 : Real.exp 1 * (2 / ((r : ℝ)/T)) =
+      2*Real.exp 1*T/(r : ℝ) := by field_simp <;> ring
+  rw [← mul_div_assoc, ← mul_pow, he2]
 
 /-- The first r primes, indexed from zero internally. -/
 noncomputable def primeWeight {r : ℕ} (i : Fin r) : ℝ :=
