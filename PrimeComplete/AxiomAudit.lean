@@ -140,3 +140,27 @@ set_option pp.fullNames true
 #print axioms PrimeComplete.oddCodeSupport_mem_codeSpace
 #print axioms PrimeComplete.primeComplete_ncard_le
 #print axioms PrimeComplete.fullSupportCodeBound_proved
+
+-- Track 1 analytic interoperability and logarithmic separation.
+#print axioms Track1.greatestPrimeFactor_zero
+#print axioms Track1.greatestPrimeFactor_one
+#print axioms Track1.greatestPrimeFactor_mem
+#print axioms Track1.greatestPrimeFactor_prime
+#print axioms Track1.greatestPrimeFactor_dvd
+#print axioms Track1.le_greatestPrimeFactor
+#print axioms Track1.primeComplete_iff_pc
+#print axioms Track1.primeComplete_pair_iff_order
+#print axioms Track1.x1z_of_xyz
+#print axioms Track1.primorial_maxPrimeFac_dvd
+#print axioms Track1.theta_maxPrimeFac_le
+#print axioms Track1.log_mul_succ_le
+#print axioms Track1.eventually_theta_ge
+#print axioms Track1.exists_theta_ge_nat
+#print axioms Track1.maxPrimeFac_le_log
+#print axioms Track1.finite_of_x1z
+#print axioms Track1.finite_of_xyz
+#print axioms Track1.logSeparation_iff_logSeparationNat
+#print axioms Track1.logSeparation_of_x1z
+#print axioms Track1.finite_of_logSeparation
+#print axioms Track1.finite_of_logSeparationNat
+#print axioms Track1.finite_pairs_of_xyz

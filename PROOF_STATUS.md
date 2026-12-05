@@ -7,7 +7,7 @@ The integrated source milestone passed [CI #47471134607](https://github.com/kena
 | --- | --- |
 | Finite consecutive smooth-pair set for any finite prime support | Proved in attributed source from external Størmer PR #42040; vendored with attribution; project CI passed (December 3, 2026) |
 | Finiteness of prime-complete pairs at fixed order | Lean-checked subset corollary in `PrimeComplete/StormerBridge.lean`; project CI passed |
-| Prime-complete code count ≤ 2^r − 1 | Open formalization task; expected from PR's code injection |
+| Prime-complete code count ≤ 2^r − 1 | **Checked** `primeComplete_ncard_le`, `fullSupportCodeBound_proved`; nonempty odd-coordinate subsets, Størmer injectivity; merged PR #8, [CI #47574169914](https://github.com/kenatiod/PrimeCompleteLean/actions/runs/47574169914), standard axioms only |
 | OEIS A118478 and A002072 existence/specification lemmas | **Checked** in `Spine.lean`: attained extrema, prime-complete squeeze and wall exclusion |
 | A118478(r) > A002072(r) for r > 13 | **Open mathematical conjecture** |
 | No prime-complete consecutive pairs of order > 8 | **Open mathematical conjecture** |
@@ -127,3 +127,7 @@ The hardened combined CI at `06d4317` passed [root #47567968025](https://github.
 ## Wall-to-terminal spine (merged PR #7)
 
 At `2c01894`, [root CI #47572576312](https://github.com/kenatiod/PrimeCompleteLean/actions/runs/47572576312) audited 118/118 declarations and [xyz CI #47572576340](https://github.com/kenatiod/PrimeCompleteLean/actions/runs/47572576340) audited 7/7. All 24 new spine theorems use standard axioms only. Merged as `2d2cf6c`. `terminalPairBound_of_wall` requires both the wall conjecture and `SmallOrderCertificate`; neither is proved here. Under the wall, the terminal bound is equivalent to that finite-order certificate.
+
+## Full-support code bound (merged PR #8)
+
+At `f977418`, [root #47574169914](https://github.com/kenatiod/PrimeCompleteLean/actions/runs/47574169914) passed 126/126 audits and [xyz #47574169946](https://github.com/kenatiod/PrimeCompleteLean/actions/runs/47574169946) passed 7/7. All eight new declarations use standard axioms only; merged as `eb091ed`. The cardinality bound is unconditional but is not global finiteness or a proof that unused codes cannot occur.
