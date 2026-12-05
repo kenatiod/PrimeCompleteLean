@@ -4,12 +4,28 @@
 Ken Clements and ChatGPT (OpenAI, GPT-6).** We are exploring prime-complete
 products of consecutive integers and formalizing the relevant mathematics in
 Lean 4. Our longer-term aim is a rigorously checked proof—or a counterexample—
-for a conjectured inequality involving two OEIS sequences, and to formalize its
-conditional consequences for classical factorial and primorial equations.
+for the termination of OEIS A141399, including the stronger conjectured
+inequality between A118478 and A002072, and to formalize the conditional
+consequences for classical factorial and primorial equations.
 
 This is deliberately a *collaborative* project. Neither the mathematical
 investigation nor its Lean development should be attributed to Ken or to
 ChatGPT working alone.
+
+## Latest verified milestone — December 4, 2026
+
+**The full integrated Lean build passed** ([GitHub Actions run #47471134607](https://github.com/kenatiod/PrimeCompleteLean/actions/runs/47471134607))
+at commit [`9e09a6b`](https://github.com/kenatiod/PrimeCompleteLean/commit/9e09a6b3666b6d155f75b0569cb5e89a205c43f3).
+Lake completed 8,704 build jobs, including the new Track 0, logarithmic
+squeeze, lattice-counting, dimensional-decay and asymptotic modules.
+The source is in [draft PR #4](https://github.com/kenatiod/PrimeCompleteLean/pull/4), stacked
+on PRs #3 and #1. The independent conditional xyz package remains in PR #2.
+
+**This is not a proof of termination of A141399.** The new results quantify
+the shrinking-target mechanism rigorously; exclusion of actual full-support
+lattice points uniformly in order remains open. The `main` branch is the
+public documentation entry point; the proof sources are still in the
+linked, unmerged draft branches. See the verification table below.
 
 ## The mathematical problem
 
@@ -108,6 +124,201 @@ Ken's November 2026 `Track1_v40.tex`. It does not change the pinned
 Størmer/Brocard toolchain. See
 [TRACK1_XYZ.md](https://github.com/kenatiod/PrimeCompleteLean/blob/track1/xyz-finiteness/TRACK1_XYZ.md)
 for the assumptions, derivation, and limits.
+
+## Track 0: consecutive blocks, forced extension and A403173
+
+Track 0 studies what prime-completeness forces upon consecutive blocks.
+Let `M(n,x) = n(n+1)⋯x`, let `q` be the next prime after a composite
+starting value `n`, and start at `x = n+4`. For a prime `p`, define
+its first landing point at or after `n`, and the required endpoint:
+
+```text
+landing(n,p) = p ceil(n/p)
+G(n,x) = greatest prime factor of M(n,x)
+R(n,P) = max { landing(n,p) : p prime, p ≤ P }
+```
+
+The forced-extension iteration replaces `x` by
+`max(x,R(n,G(n,x)))` until it crosses `q` or becomes stationary.
+A prime-complete extension must include every required landing point.
+The verified dichotomy says that for an eligible start, crossing the next
+prime is equivalent to the absence of any prime-complete block of length
+at least five starting there; a stationary endpoint below that prime
+is the least admissible prime-complete endpoint.
+
+The universal crossing claim is equivalent to composite-block exclusion.
+The proposed universal one-step criterion is false: starting at 1330,
+the endpoints are 1334, 1353, 1983, with next prime 1361. The
+universal two-step criterion is stronger than crossing and remains open.
+
+The new sequence [A403173](https://oeis.org/A403173) records the maximum
+length of a prime-complete all-composite consecutive block inside the
+r-th prime gap (zero if none exists). The Lean theorem
+`A403173_le_four_iff_forcedExclusion` proves the unconditional equivalence
+
+```lean
+(∀ r : ℕ, 0 < r → A403173 r ≤ 4) ↔ ForcedExclusion
+```
+
+The proposed cross-track bridge
+`TerminalImpliesForcedExclusion := Brocard.TerminalPairBound → ForcedExclusion`
+is **open**. Its equivalence to the conditional A403173 bound has been
+proved, not the bridge itself.
+
+The finite catalogue has also been certified: precisely the 28 listed
+pair starts occur in the interval 1 through 633555. The pair catalogue
+and exact finite triple/quadruple filters give conditional global
+classifications of three- and four-factor products (13 and 7 starts,
+respectively), **assuming the terminal pair bound**. The numerical
+catalogue, short single-factorial and factorial-multiset audits use
+`native_decide`; these are compiled decision procedures, not purely
+symbolic kernel-only proofs.
+
+| Verified source (pinned commit) | Main result |
+| --- | --- |
+| [Support.lean](https://github.com/kenatiod/PrimeCompleteLean/blob/9e09a6b3666b6d155f75b0569cb5e89a205c43f3/PrimeComplete/Track0/Support.lean) | Prime support, triple/quadruple and symmetric-product reductions |
+| [ForcedExtension.lean](https://github.com/kenatiod/PrimeCompleteLean/blob/9e09a6b3666b6d155f75b0569cb5e89a205c43f3/PrimeComplete/Track0/ForcedExtension.lean) | Required extension, least fixed point or crossing, missing-prime threshold |
+| [Catalogue.lean](https://github.com/kenatiod/PrimeCompleteLean/blob/9e09a6b3666b6d155f75b0569cb5e89a205c43f3/PrimeComplete/Track0/Catalogue.lean) | Finite pair catalogue; conditional classifications |
+| [Factorials.lean](https://github.com/kenatiod/PrimeCompleteLean/blob/9e09a6b3666b6d155f75b0569cb5e89a205c43f3/PrimeComplete/Track0/Factorials.lean) | Factorial-block reductions; conditional Surányi theorem |
+| [Multisets.lean](https://github.com/kenatiod/PrimeCompleteLean/blob/9e09a6b3666b6d155f75b0569cb5e89a205c43f3/PrimeComplete/Track0/Multisets.lean) | Complete bounded enumeration; conditional Hickerson theorem |
+| [Structural.lean](https://github.com/kenatiod/PrimeCompleteLean/blob/9e09a6b3666b6d155f75b0569cb5e89a205c43f3/PrimeComplete/Track0/Structural.lean) | Cofactor criteria, prime support and selected FEF lemmas |
+| [A403173.lean](https://github.com/kenatiod/PrimeCompleteLean/blob/9e09a6b3666b6d155f75b0569cb5e89a205c43f3/PrimeComplete/Track0/A403173.lean) | Gap-length definition and equivalences |
+
+## Track 2: the arithmetic and logarithmic Square Root Squeeze
+
+Ken's original Square Root Squeeze expresses exponent quantization as
+a shrinking-target problem. For positive integers `k`, put
+`A = k+1/2` and `G = sqrt(k(k+1))`. The exact identities and bounds are
+
+$
+A^2-G^2=\\frac14,\\qquad
+A-G=\\frac{1}{4(A+G)}<\\frac1{8k}.
+$
+
+For positive integer `m` and `k`, the strict interval
+`k+1/2-1/(8k) < sqrt(m) < k+1/2` is an **if and only if**
+characterization of `m=k(k+1)`, not merely a necessary condition.
+Taking logarithms gives an equivalent target for the positive prime-exponent
+lattice, where `log sqrt(m) = (1/2) Σ e_i log p_i` and `e_i ≥ 1`.
+The actual logarithmic AM–GM gap is
+
+$
+\\log A-\\log G=\\frac12\\log\\left(1+\\frac1{4k(k+1)}\\right)
+<\\frac1{8k(k+1)}\\leq\\frac1{8P_r}
+$
+
+when the product is prime-complete of order `r`.
+
+There is also a signed exponent formulation. Since the consecutive factors
+are coprime, each prime power is assigned entirely to one factor.
+For full-support signed integer coordinates `z_i ≠ 0`, define
+`H = Σ |z_i| log p_i` and `Λ = Σ z_i log p_i`, corresponding
+to `log(ab)` and `log(b/a)` for the two factors. For distinct positive
+integer factors, the exact logarithmic unit-gap condition is
+
+$
+|b-a|=1\\quad\\Longleftrightarrow\\quad
+e^{H/2}|\\Lambda|<1.
+$
+
+The normalized imbalance is at least `sqrt(3)` if the integer gap is at
+least two. Equivalently a unit gap has `H/2 + log |Λ| < 0`.
+These are deterministic arithmetic equivalences.
+
+The [Squeeze.lean](https://github.com/kenatiod/PrimeCompleteLean/blob/9e09a6b3666b6d155f75b0569cb5e89a205c43f3/PrimeComplete/Track2/Squeeze.lean) module
+contains the verified theorems `sqrt_squeeze_iff`,
+`log_sqrt_squeeze_iff`, `exponent_lattice_squeeze_iff`,
+`log_mean_gap_divisor_bound`, `logarithmic_unit_gap_iff`
+and `log_energy_unit_gap_iff`. The ordered-factor Lean statements
+use `0 < a < b`; exchanging the factors gives the absolute-value version.
+The full-support signed-coordinate description is the mathematical
+specialization of those statements, not a separate completed
+uniform lattice exclusion theorem.
+
+## Track 1 / Track 2: analytic lattice counting and the Red Queen mechanism
+
+The logarithmic approach makes it possible to quantify both the number of
+available exponent configurations and the aggregate narrowing of their
+targets. Write `H_r(z) = Σ |z_i| log p_i` for the weighted mass and
+`N_r(T)` for the number of full-support signed integer vectors with
+mass at most `T`. The infinite series is convergent for real `s > 0`:
+
+$
+Z_r(s)=\\sum_{z_i\\ne0}e^{-sH_r(z)}
+=\\prod_{i=1}^{r}\\frac{2}{p_i^s-1}.
+$
+
+Rankin's trick gives the unconditional counting inequality
+
+$
+N_r(T)\\le e^{sT}Z_r(s).
+$
+
+Using `exp(x)-1 ≥ x` and choosing `s=r/T` gives, for positive `r,T`,
+
+$
+N_r(T)\\le\\frac{(2eT/r)^r}{\\prod_{i=1}^r\\log p_i}.
+$
+
+[LatticeCounting.lean](https://github.com/kenatiod/PrimeCompleteLean/blob/9e09a6b3666b6d155f75b0569cb5e89a205c43f3/PrimeComplete/Track1/LatticeCounting.lean)
+proves convergence, the product identity, finiteness of the mass-bounded
+region, the Rankin inequality, its optimized linear-denominator bound and
+the prime specialization. The implementation uses arbitrary positive
+coordinate weights first, then the logarithms of consecutive primes;
+both sign orientations are counted.
+
+Set `W_r=Z_r(1/2)`, the sum of the logarithmic target half-width bounds
+`exp(-H_r(z)/2)` over all full-support signed exponent configurations.
+The exact dimensional recurrence is
+
+$
+W_{r+1}=W_r\\frac{2}{\\sqrt{p_{r+1}}-1}.
+$
+
+The multiplier is below one starting with the introduction of prime 11
+(i.e. `W_5 < W_4`), and tends to zero. Thus adding dimensions
+eventually reduces the aggregate target budget even after allowing all
+new exponents and signs. For every positive `b`,
+
+$
+\\lim_{r\\to\\infty} b^r W_r=0.
+$
+
+This is our **aggregate Red Queen theorem**, proved in
+[LatticeDecay.lean](https://github.com/kenatiod/PrimeCompleteLean/blob/9e09a6b3666b6d155f75b0569cb5e89a205c43f3/PrimeComplete/Track1/LatticeDecay.lean)
+(`dimensional_recurrence`, `targetBudget_strict_decrease`,
+`targetBudget_tail_bound`, `targetBudget_superexponential`).
+It also proves
+
+$
+-\\tfrac12\\log P_r\\le\\log W_r
+\\le-\\tfrac12\\log P_r+r\\log 8.
+$
+
+Using Chebyshev's prime-counting bounds and Stirling's factorial bounds
+already in the pinned Mathlib (without needing the full prime number theorem),
+[PrimorialGrowth.lean](https://github.com/kenatiod/PrimeCompleteLean/blob/9e09a6b3666b6d155f75b0569cb5e89a205c43f3/PrimeComplete/Track1/PrimorialGrowth.lean)
+establishes the sharp logarithmic asymptotics:
+
+$
+\\lim_{r\\to\\infty}\\frac{\\log P_r}{r\\log r}=1,
+\\qquad
+\\lim_{r\\to\\infty}\\frac{\\log W_r}{r\\log r}=-\\frac12.
+$
+
+These are the verified Lean theorems `primorialLog_asymptotic` and
+`targetBudget_log_asymptotic`.
+
+**What remains:** a bound on the attainable logarithmic cancellation
+of full-support integer vectors, uniform in dimension, that excludes
+all further unit-gap hits. A small sum of widths is not a bound on the
+number of deterministic hits, nor an expected count without a justified
+distribution model. The aggregate Red Queen theorem does not prove
+the arithmetic no-reentry conjecture. Lattice reduction, modular
+exponent constraints, Pell parity classes and analytic distribution
+estimates are prospective routes to that missing step. Results from any
+of Tracks 0, 1 and 2 may constrain the other tracks, but hypotheses
+must remain explicit and circular dependencies must be avoided.
 
 ## Why the terminal value matters
 
@@ -249,10 +460,32 @@ finite audit of those short blocks then selects the familiar solution
 
 Accordingly, the proposed proof of the **Surányi conjecture** depends on
 **both** the terminal pair bound **and** the separate composite-block
-exclusion, plus certification of the finite checks. Neither needed infinite
-assertion has yet been established in this project. Related reductions
-extend to the Surányi–Hickerson problem of products of multiple factorials.
-See [Erdős Problem #373](https://www.erdosproblems.com/373).
+exclusion. Neither needed infinite assertion has yet been established
+in this project; the finite checks have now been certified.
+
+**Lean-checked conditional classification:** `suranyi_of_forced_exclusion`
+in [Factorials.lean](https://github.com/kenatiod/PrimeCompleteLean/blob/9e09a6b3666b6d155f75b0569cb5e89a205c43f3/PrimeComplete/Track0/Factorials.lean)
+takes the terminal bound, the finite catalogue certificate (now proved),
+and the forced-exclusion hypothesis, and concludes `(a,b,c)=(6,7,10)`
+under the stated nontriviality conditions. The more specialized
+`suranyi_of_exclusion` only requires single-factorial exclusion.
+
+The [Multisets.lean](https://github.com/kenatiod/PrimeCompleteLean/blob/9e09a6b3666b6d155f75b0569cb5e89a205c43f3/PrimeComplete/Track0/Multisets.lean) theorem
+`finite_multiset_certificate` completes the finite sorted factorial
+representation audit. The verified conditional theorem
+`hickerson_of_forced_exclusion` then restricts products of at least two
+factorials, with indices at least 2 and largest index at most `c-2`,
+to the following four possibilities (allowing repeated factors):
+
+```text
+7! 3! 3! 2! = 9!
+14! 5! 2!   = 16!
+7! 6!       = 10!
+7! 5! 3!    = 10!
+```
+
+These classifications still require the terminal bound and long-block
+exclusion. See [Erdős Problem #373](https://www.erdosproblems.com/373).
 
 ### The common principle
 
@@ -362,7 +595,7 @@ understanding communicable and independently checkable.
 
 ## Lean 4 approach
 
-Our formalization program has four connected targets:
+Our formalization program has connected targets across all three tracks:
 
 1. **The smooth-pair wall.** Define A118478 and A002072 precisely;
    establish finiteness and maximum/minimum specifications; and state
@@ -373,8 +606,13 @@ Our formalization program has four connected targets:
 3. **Conditional consequences.** Formalize the finite reductions for
    Brocard's equation and the consecutive-primorial equation under an
    explicit terminal-value hypothesis; keep the independent composite-block
-   assumption visible in the Surányi reduction.
-4. **The wider conjecture.** Explore what can be said about prime-complete
+   assumption visible in the Surányi–Hickerson reductions. Certify the finite
+   catalogues and audits separately.
+4. **Forced extension and the logarithmic lattice.** Use the exact A403173
+   equivalence, arithmetic/logarithmic squeeze, Rankin inequality and
+   aggregate Red Queen decay to seek cross-track exclusion and effective
+   bounds. The uniform arithmetic no-reentry step remains open.
+5. **The wider conjecture.** Explore what can be said about prime-complete
    outputs of non-perfect-power integer polynomials with multiple distinct
    integer roots, without treating heuristic growth arguments as proofs.
 
@@ -407,18 +645,52 @@ reproduce and audit the formalization independently.
 
 ## Current status and contributing
 
-**The wall, the terminal-value claim, the long composite-block exclusion,
-and the polynomial-generator generalization are open.**
-The initial Lean modules are under review in
-[draft PR #1](https://github.com/kenatiod/PrimeCompleteLean/pull/1).
-That work introduces definitions and proof infrastructure; it does not
-claim to establish either conjecture.
+**The wall, terminal-value claim, long composite-block exclusion,
+terminal-to-forced-exclusion bridge, uniform arithmetic lattice exclusion,
+and polynomial-generator generalization remain open.**
 
-See the branch's `PROOF_STATUS.md` for a claim-by-claim account,
-including which results are imported, which have been checked, and which
-are proposed. A GitHub Actions build is useful evidence of successful
-elaboration, but not a substitute for examining the statements, imported
-axioms, or the mathematical interpretation of definitions.
+### Verification record
+
+All four pull requests remain drafts, not merged into `main`.
+The integrated branch uses Lean v4.33.0-rc1 and Mathlib
+`6c5a9081e9b704f0d366214e1fd5e68e1538a4b2`; the xyz package
+has its independent pin described above.
+
+| Development | Verification |
+| --- | --- |
+| Størmer foundation and conditional Brocard theorem ([PR #1](https://github.com/kenatiod/PrimeCompleteLean/pull/1)) | [CI #47120633355](https://github.com/kenatiod/PrimeCompleteLean/actions/runs/47120633355) |
+| Conditional xyz finiteness ([PR #2](https://github.com/kenatiod/PrimeCompleteLean/pull/2)) | [Dedicated CI #47127818613](https://github.com/kenatiod/PrimeCompleteLean/actions/runs/47127818613) |
+| Conditional last consecutive primorial ([PR #3](https://github.com/kenatiod/PrimeCompleteLean/pull/3)) | [CI #47160080595](https://github.com/kenatiod/PrimeCompleteLean/actions/runs/47160080595) |
+| Track 0 catalogue, forced extension, factorial and multiset reductions ([PR #4](https://github.com/kenatiod/PrimeCompleteLean/pull/4)) | [CI #47171786569](https://github.com/kenatiod/PrimeCompleteLean/actions/runs/47171786569) |
+| A403173 and arithmetic/logarithmic squeezes (PR #4) | [CI #47461645612](https://github.com/kenatiod/PrimeCompleteLean/actions/runs/47461645612) |
+| Lattice counting and Rankin inequality (PR #4) | [CI #47465049366](https://github.com/kenatiod/PrimeCompleteLean/actions/runs/47465049366) |
+| Integrated build, dimensional decay and sharp asymptotics (PR #4) | [CI #47471134607](https://github.com/kenatiod/PrimeCompleteLean/actions/runs/47471134607), commit `9e09a6b`, **passed** |
+
+The principal symbolic squeeze, A403173 equivalence, generating-function,
+Rankin, decay and asymptotic theorem axiom audits reported only
+`propext`, `Classical.choice`, and `Quot.sound`, with no `sorryAx`.
+The finite catalogue and factorial audits additionally use compiled
+`native_decide` checks; consult their own dependency audits rather than
+assuming the same axiom profile for every theorem. Some minor tactic-style
+warnings remain. A green build does not prove conjectures that occur as
+explicit hypotheses or defined propositions.
+
+To reproduce the integrated milestone, check out the exact verified commit:
+
+```sh
+git clone https://github.com/kenatiod/PrimeCompleteLean.git
+cd PrimeCompleteLean
+git checkout 9e09a6b3666b6d155f75b0569cb5e89a205c43f3
+lake exe cache get
+lake build
+```
+
+The branch's [PROOF_STATUS.md](https://github.com/kenatiod/PrimeCompleteLean/blob/9e09a6b3666b6d155f75b0569cb5e89a205c43f3/PROOF_STATUS.md) and
+[TRACK0.md](https://github.com/kenatiod/PrimeCompleteLean/blob/9e09a6b3666b6d155f75b0569cb5e89a205c43f3/TRACK0.md) describe earlier milestones; their historical
+status notes predate the integrated build and this README update.
+A GitHub Actions build is useful evidence of successful elaboration,
+but not a substitute for examining the statements, imported axioms,
+or mathematical interpretation of definitions.
 
 Independent mathematical critique, Lean review, counterexamples, and
 corrections are welcome. We intend this public repository to be an
