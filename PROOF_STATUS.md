@@ -8,7 +8,7 @@ The integrated source milestone passed [CI #47471134607](https://github.com/kena
 | Finite consecutive smooth-pair set for any finite prime support | Proved in attributed source from external Størmer PR #42040; vendored with attribution; project CI passed (December 3, 2026) |
 | Finiteness of prime-complete pairs at fixed order | Lean-checked subset corollary in `PrimeComplete/StormerBridge.lean`; project CI passed |
 | Prime-complete code count ≤ 2^r − 1 | Open formalization task; expected from PR's code injection |
-| OEIS A118478 and A002072 existence/specification lemmas | Definitions drafted; API and indexing verification pending |
+| OEIS A118478 and A002072 existence/specification lemmas | **Checked** in `Spine.lean`: attained extrema, prime-complete squeeze and wall exclusion |
 | A118478(r) > A002072(r) for r > 13 | **Open mathematical conjecture** |
 | No prime-complete consecutive pairs of order > 8 | **Open mathematical conjecture** |
 | Terminal bound: no prime-complete pair starts above 633555 | **Open mathematical conjecture**; expressed explicitly as `Brocard.TerminalPairBound` |
@@ -46,7 +46,7 @@ The integrated source milestone passed [CI #47471134607](https://github.com/kena
 | log P_r ~ r log r, log W_r / (r log r) → −1/2 | **Checked** `primorialLog_asymptotic`, `targetBudget_log_asymptotic` |
 | Uniform arithmetic lattice exclusion / no reentry | **Open**; the aggregate width budget is not a deterministic hit count |
 | Polynomial-generator generalization | **Open mathematical conjecture** |
-| Formal equivalence of `Brocard.PairPrimeComplete` with the existing indexed `primeComplete` predicate | **Future interoperability lemma**; both are intended to capture prime-complete products but the equivalence has not yet been mechanized |
+| Formal equivalence of `Brocard.PairPrimeComplete` with indexed `primeComplete` | **Checked** `pairPrimeComplete_iff_exists_order`, `pairPrimeComplete_iff_unique_order`; unique positive order |
 
 **No claim of a completed proof of the wall or of termination is made.**
 The Brocard result is a genuine proved **implication**: the terminal bound remains
@@ -55,7 +55,7 @@ an explicit hypothesis and is not supplied by an axiom or proved here.
 The Brocard source uses a prime-divisor characterization of prime-completeness:
 `PairPrimeComplete k` means that for some integer bound `b ≥ 2`, a prime
 divides `k(k+1)` if and only if it does not exceed `b`. Its exact bridge
-to the earlier `primeComplete r k` definition remains a distinct Lean task.
+to the earlier `primeComplete r k` definition is now verified in `Spine.lean`.
 
 [Successful Brocard CI build (December 3, 2026)](https://github.com/kenatiod/PrimeCompleteLean/actions/runs/47120633355).
 
@@ -123,3 +123,7 @@ A direct formal equivalence with the order-indexed predicate
 The [latest verified integrated source build](https://github.com/kenatiod/PrimeCompleteLean/actions/runs/47471134607) completed 8,704 Lake jobs, including all Track 0 modules, Squeeze, LatticeCounting, LatticeDecay and PrimorialGrowth. Principal symbolic axiom audits list only `propext`, `Classical.choice`, and `Quot.sound`; no `sorryAx`. The finite certificates using `native_decide` have additional compiled computation trust dependencies. Consult their own audits. The independent xyz package retains its own toolchain and CI. Both packages are now present on main; they do not yet share a Lean import graph.
 
 The hardened combined CI at `06d4317` passed [root #47567968025](https://github.com/kenatiod/PrimeCompleteLean/actions/runs/47567968025) (8,722 Lake jobs; 94/94 audits) and [xyz #47567967904](https://github.com/kenatiod/PrimeCompleteLean/actions/runs/47567967904) (5,770 jobs; 7/7 audits). Of 101 audited declarations, 86 have only standard axioms and 15 have explicitly approved compiled-decision dependencies. All checker tests passed. Final merged commit `065cbab` retains the two pins.
+
+## Wall-to-terminal spine (merged PR #7)
+
+At `2c01894`, [root CI #47572576312](https://github.com/kenatiod/PrimeCompleteLean/actions/runs/47572576312) audited 118/118 declarations and [xyz CI #47572576340](https://github.com/kenatiod/PrimeCompleteLean/actions/runs/47572576340) audited 7/7. All 24 new spine theorems use standard axioms only. Merged as `2d2cf6c`. `terminalPairBound_of_wall` requires both the wall conjecture and `SmallOrderCertificate`; neither is proved here. Under the wall, the terminal bound is equivalent to that finite-order certificate.

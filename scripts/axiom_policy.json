@@ -162,7 +162,15 @@
       "PrimeComplete.wallAt_excludes_primeComplete": [],
       "PrimeComplete.terminalPairBound_of_wall": [],
       "PrimeComplete.smallOrderCertificate_of_terminal": [],
-      "PrimeComplete.terminalPairBound_iff_smallOrderCertificate_of_wall": []
+      "PrimeComplete.terminalPairBound_iff_smallOrderCertificate_of_wall": [],
+      "PrimeComplete.primeComplete_code_ne_zero": [],
+      "PrimeComplete.mem_oddCodeSupport": [],
+      "PrimeComplete.oddCodeSupport_nonempty": [],
+      "PrimeComplete.primeComplete_eq_of_oddCodeSupport_eq": [],
+      "PrimeComplete.fullSupportCodeSpace_card": [],
+      "PrimeComplete.oddCodeSupport_mem_codeSpace": [],
+      "PrimeComplete.primeComplete_ncard_le": [],
+      "PrimeComplete.fullSupportCodeBound_proved": []
     },
     "xyz": {
       "Track1.x1z_of_xyz": [],

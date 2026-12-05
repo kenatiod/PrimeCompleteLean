@@ -130,3 +130,13 @@ set_option pp.fullNames true
 #print axioms PrimeComplete.terminalPairBound_of_wall
 #print axioms PrimeComplete.smallOrderCertificate_of_terminal
 #print axioms PrimeComplete.terminalPairBound_iff_smallOrderCertificate_of_wall
+
+-- Full-support specialization of Størmer's exponent-code injection.
+#print axioms PrimeComplete.primeComplete_code_ne_zero
+#print axioms PrimeComplete.mem_oddCodeSupport
+#print axioms PrimeComplete.oddCodeSupport_nonempty
+#print axioms PrimeComplete.primeComplete_eq_of_oddCodeSupport_eq
+#print axioms PrimeComplete.fullSupportCodeSpace_card
+#print axioms PrimeComplete.oddCodeSupport_mem_codeSpace
+#print axioms PrimeComplete.primeComplete_ncard_le
+#print axioms PrimeComplete.fullSupportCodeBound_proved
