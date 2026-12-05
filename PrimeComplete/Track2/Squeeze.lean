@@ -161,7 +161,8 @@ theorem log_mean_gap_bound {k : ℕ} (hk : 0 < k) :
     (show 0 < 1+1/(4*((k : ℝ)*((k : ℝ)+1))) by positivity)
     (show 1+1/(4*((k : ℝ)*((k : ℝ)+1))) ≠ 1 by linarith)
   have he : 1/(8*((k : ℝ)*((k : ℝ)+1))) =
-      (1/2)*(1/(4*((k : ℝ)*((k : ℝ)+1)))) := by ring
+      (1/2)*(1/(4*((k : ℝ)*((k : ℝ)+1)))) := by
+    field_simp <;> ring
   rw [he]
   linarith
 
@@ -287,7 +288,10 @@ theorem normalizedGap_lower {a b : ℝ} (ha : 0 < a) (hab : a < b) :
   rw [he, he'] at h
   have hm := mul_le_mul_of_nonneg_left h (Real.sqrt_nonneg (a*b))
   unfold normalizedGap
-  convert hm using 1 <;> ring
+  calc
+    2*Real.sqrt (a*b)*(b-a)/(a+b) =
+        Real.sqrt (a*b)*(2*(b-a)/(a+b)) := by ring
+    _ ≤ Real.sqrt (a*b)*Real.log (b/a) := hm
 
 /-- If the two positive integers differ by at least two, normalized
 logarithmic imbalance is at least sqrt 3. -/
