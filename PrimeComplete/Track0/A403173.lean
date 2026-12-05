@@ -26,7 +26,7 @@ theorem mem_gapBlocks {p q n x : ℕ} :
   rw [gapBlocks, Finset.mem_filter]
   change ((n,x) ∈ (Finset.range q).product (Finset.range q) ∧
     p < n ∧ n ≤ x ∧ PC (through n x)) ↔ _
-  rw [Finset.mem_product]
+  rw [Finset.product_eq_sprod, Finset.mem_product]
   simp only [Finset.mem_range]
   constructor
   · rintro ⟨⟨hn,hx⟩,hp,hnx,hpc⟩
