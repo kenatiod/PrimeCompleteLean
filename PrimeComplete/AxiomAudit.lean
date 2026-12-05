@@ -164,3 +164,15 @@ set_option pp.fullNames true
 #print axioms Track1.finite_of_logSeparation
 #print axioms Track1.finite_of_logSeparationNat
 #print axioms Track1.finite_pairs_of_xyz
+
+-- Small-order certificate soundness and finite pilot.
+#print axioms PrimeComplete.PellCertificate.smoothPell_y_dvd
+#print axioms PrimeComplete.PellCertificate.smoothPell_y_dvd_cap
+#print axioms PrimeComplete.PellCertificate.rowValid_bounds_smooth_solution
+#print axioms PrimeComplete.PellCertificate.actual_parameter_mem
+#print axioms PrimeComplete.PellCertificate.cutoff_check
+#print axioms PrimeComplete.PellCertificate.smallSupport_eq
+#print axioms PrimeComplete.PellCertificate.orderBound_of_rows
+#print axioms PrimeComplete.PellCertificate.smallOrderCertificate_of_rows
+#print axioms PrimeComplete.PellCertificate.pilot_check
+#print axioms PrimeComplete.PellCertificate.orderBound_six
