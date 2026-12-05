@@ -176,3 +176,20 @@ set_option pp.fullNames true
 #print axioms PrimeComplete.PellCertificate.smallOrderCertificate_of_rows
 #print axioms PrimeComplete.PellCertificate.pilot_check
 #print axioms PrimeComplete.PellCertificate.orderBound_six
+
+-- Compact v7 certificate soundness and order-eight pilot.
+#print axioms PrimeComplete.PellCertificate.Compact.mul_unit
+#print axioms PrimeComplete.PellCertificate.Compact.reduce_congr
+#print axioms PrimeComplete.PellCertificate.Compact.mul_congr
+#print axioms PrimeComplete.PellCertificate.Compact.step_congr
+#print axioms PrimeComplete.PellCertificate.Compact.fold_unit
+#print axioms PrimeComplete.PellCertificate.Compact.exactPower_unit
+#print axioms PrimeComplete.PellCertificate.Compact.fold_congr
+#print axioms PrimeComplete.PellCertificate.Compact.modPower_congr
+#print axioms PrimeComplete.PellCertificate.Compact.witness_of_modular_cap
+#print axioms PrimeComplete.PellCertificate.Compact.divisor_mem_candidates
+#print axioms PrimeComplete.PellCertificate.Compact.compactValid_bounds_smooth_solution
+#print axioms PrimeComplete.PellCertificate.Compact.orderBound_of_compactRows
+#print axioms PrimeComplete.PellCertificate.Compact.smallOrderCertificate_of_compactRows
+#print axioms PrimeComplete.PellCertificate.Compact.compact_pilot_check
+#print axioms PrimeComplete.PellCertificate.Compact.compact_orderBound_eight

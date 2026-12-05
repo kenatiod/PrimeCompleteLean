@@ -162,16 +162,16 @@ theorem actual_parameter_mem {r m : ℕ} (h : primeComplete r m) :
 
 /-- Computable support table: entry r is the prime strictly above S_r. -/
 def cutoff (r : ℕ) : ℕ :=
-  [2,3,5,7,11,13,17,19,23,29,31,37,41,43][r]!
+  [2,3,5,7,11,13,17,19,23,29,31,37,41,43,47,53,59,61,67][r]!
 
 def smallSupport (r : ℕ) : Finset ℕ :=
   (cutoff r).primesBelow
 
 theorem cutoff_check :
-    ∀ i : Fin 14, (cutoff i.val).Prime ∧ Nat.count Nat.Prime (cutoff i.val) = i.val := by
+    ∀ i : Fin 19, (cutoff i.val).Prime ∧ Nat.count Nat.Prime (cutoff i.val) = i.val := by
   decide
 
-theorem smallSupport_eq {r : ℕ} (hr : r ≤ 13) :
+theorem smallSupport_eq {r : ℕ} (hr : r ≤ 18) :
     smallSupport r = primeSupport r := by
   obtain ⟨hp,hc⟩ := cutoff_check ⟨r, by omega⟩
   have h := Nat.nth_count hp
@@ -202,7 +202,7 @@ def OrderBound (R bound : ℕ) : Prop :=
 /-- Soundness of the entire certificate: all orders and all codes are covered.
 Only the row equations, coprimality, divisor tests and coverage are checked;
 the external solver is not part of the mathematical proof. -/
-theorem orderBound_of_rows {R bound : ℕ} (hR : R ≤ 13)
+theorem orderBound_of_rows {R bound : ℕ} (hR : R ≤ 18)
     (rows : List Row) (hcover : Covers R rows) (hvalid : RowsValid bound rows) :
     OrderBound R bound := by
   intro r m hr hrR hm
