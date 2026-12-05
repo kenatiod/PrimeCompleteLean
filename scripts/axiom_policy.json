@@ -134,7 +134,11 @@
       "PrimeComplete.Track1.LatticeCounting.targetBudget_superexponential": [],
       "PrimeComplete.Track1.LatticeCounting.log_targetBudget_bounds": [],
       "PrimeComplete.Track1.LatticeCounting.primorialLog_asymptotic": [],
-      "PrimeComplete.Track1.LatticeCounting.targetBudget_log_asymptotic": []
+      "PrimeComplete.Track1.LatticeCounting.targetBudget_log_asymptotic": [],
+      "Nat.exists_prime_gt_and_dvd_ascFactorial": [],
+      "PrimeComplete.Track0.sylvester_schur_proved": [],
+      "PrimeComplete.Track0.sylvester_schur_binomial_proved": [],
+      "PrimeComplete.Track0.basic_composite_restrictions_proved": []
     },
     "xyz": {
       "Track1.x1z_of_xyz": [],

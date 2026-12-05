@@ -98,3 +98,9 @@ set_option pp.fullNames true
 #print axioms PrimeComplete.Track1.LatticeCounting.log_targetBudget_bounds
 #print axioms PrimeComplete.Track1.LatticeCounting.primorialLog_asymptotic
 #print axioms PrimeComplete.Track1.LatticeCounting.targetBudget_log_asymptotic
+
+-- External Sylvester–Schur and the project interface.
+#print axioms Nat.exists_prime_gt_and_dvd_ascFactorial
+#print axioms PrimeComplete.Track0.sylvester_schur_proved
+#print axioms PrimeComplete.Track0.sylvester_schur_binomial_proved
+#print axioms PrimeComplete.Track0.basic_composite_restrictions_proved
