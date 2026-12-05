@@ -70,10 +70,9 @@ theorem mean_gap_bound {k : ℕ} (hk : 0 < k) :
   have hk' : 0 < (k : ℝ) := by exact_mod_cast hk
   refine ⟨sub_pos.mpr (geometric_lt_arithmetic k), ?_⟩
   rw [mean_gap_exact]
-  apply (div_lt_div_iff₀ (by
-    have := geometric_gt_k hk
-    unfold arithmeticMean
-    positivity) (by positivity)).2
+  have ha : 0 < arithmeticMean k := by unfold arithmeticMean; positivity
+  have hg : 0 ≤ geometricMean k := Real.sqrt_nonneg _
+  apply (div_lt_div_iff₀ (by positivity) (by positivity)).2
   have h := geometric_gt_k hk
   unfold arithmeticMean
   linarith
@@ -258,6 +257,7 @@ theorem normalizedGap_upper {a b : ℝ} (ha : 0 < a) (hab : a < b) :
 theorem normalizedGap_lower {a b : ℝ} (ha : 0 < a) (hab : a < b) :
     2*Real.sqrt (a*b)*(b-a)/(a+b) ≤ normalizedGap a b := by
   have hb : 0 < b := lt_trans ha hab
+  have hd : 0 ≤ b-a := sub_nonneg.mpr hab.le
   have h := Real.le_log_one_add_of_nonneg
     (show 0 ≤ (b-a)/a by positivity)
   have he : 1+(b-a)/a = b/a := by field_simp; ring
@@ -341,10 +341,14 @@ theorem log_energy_unit_gap_iff {a b : ℕ} (ha : 0 < a) (hab : a < b) :
   have hs : 0 < Real.sqrt ((a : ℝ)*(b : ℝ)) := Real.sqrt_pos.2 (by positivity)
   rw [logarithmic_unit_gap_iff ha hab]
   unfold normalizedGap
-  rw [Real.log_div hb'.ne' ha'.ne',
-    ← Real.log_mul hs.ne' hl.ne', Real.log_sqrt (by positivity)]
-  rw [Real.log_mul ha'.ne' hb'.ne']
-  rw [← Real.log_one]
+  rw [Real.log_div hb'.ne' ha'.ne']
+  have he : Real.log (Real.sqrt ((a : ℝ)*(b : ℝ)) *
+      (Real.log (b : ℝ)-Real.log (a : ℝ))) =
+      (Real.log (a : ℝ)+Real.log (b : ℝ))/2 +
+        Real.log (Real.log (b : ℝ)-Real.log (a : ℝ)) := by
+    rw [Real.log_mul hs.ne' hl.ne', Real.log_sqrt (by positivity),
+      Real.log_mul ha'.ne' hb'.ne']
+  rw [← he, ← Real.log_one]
   exact (Real.log_lt_log_iff (mul_pos hs hl) (by norm_num)).symm
 
 #print axioms sqrt_squeeze_iff
