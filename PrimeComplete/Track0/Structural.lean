@@ -1,4 +1,6 @@
 import PrimeComplete.Track0.ForcedExtension
+import Mathlib.Data.Nat.Choose.Factorization
+import Mathlib.NumberTheory.Bertrand
 
 /-!
 # Structural lemmas for the composite-block problem
@@ -180,6 +182,82 @@ theorem large_prime_divides_choose {n k p : ℕ} (hp : p.Prime)
     omega
   · exact h
 
+/-- Legendre's formula gives antitonicity of factorial exponents on primes.
+Use the same finite summation cutoff for the two prime bases. -/
+theorem factorial_factorization_antitone (a : ℕ) {p s : ℕ}
+    (hp : p.Prime) (hs : s.Prime) (hps : p ≤ s) :
+    a.factorial.factorization s ≤ a.factorial.factorization p := by
+  let b := max (Nat.log p a) (Nat.log s a) + 1
+  have hpLog : Nat.log p a < b := by
+    dsimp [b]
+    exact Nat.lt_succ_of_le (le_max_left _ _)
+  have hsLog : Nat.log s a < b := by
+    dsimp [b]
+    exact Nat.lt_succ_of_le (le_max_right _ _)
+  rw [Nat.factorization_factorial hs hsLog, Nat.factorization_factorial hp hpLog]
+  apply Finset.sum_le_sum
+  intro i _
+  apply (Nat.le_div_iff_mul_le (pow_pos hp.pos i)).2
+  exact (Nat.mul_le_mul_left _ (Nat.pow_le_pow_left hps i)).trans
+    (Nat.div_mul_le_self _ _)
+
+/-- A prime in the upper half of a factorial's range occurs exactly once. -/
+theorem factorial_factorization_eq_one {a q : ℕ} (hq : q.Prime)
+    (hqa : q ≤ a) (haq : a < 2*q) :
+    a.factorial.factorization q = 1 := by
+  have ha0 : a ≠ 0 := by have := hq.two_le; omega
+  have hq2 : 2*q ≤ q^2 := by
+    rw [pow_two, Nat.mul_comm 2 q]
+    exact Nat.mul_le_mul_left q hq.two_le
+  have hlog : Nat.log q a < 2 :=
+    Nat.log_lt_of_lt_pow ha0 (haq.trans_le hq2)
+  rw [Nat.factorization_factorial hq hlog,
+    show Finset.Ico (1 : ℕ) 2 = {1} by decide]
+  simp only [Finset.sum_singleton, pow_one]
+  have hlo : 1 ≤ a/q :=
+    (Nat.le_div_iff_mul_le hq.pos).2 (by simpa using hqa)
+  have hhi : a/q < 2 := (Nat.div_lt_iff_lt_mul hq.pos).2 haq
+  omega
+
+/-- Every factorial of index at least two is factorial-exponent-form.
+Bertrand's postulate places its greatest prime in the upper half,
+and Legendre's formula orders all the prime exponents. -/
+theorem factorial_fef {a : ℕ} (ha : 2 ≤ a) : FEF a.factorial := by
+  obtain ⟨p, hp, hpl, hpu⟩ :=
+    Nat.exists_prime_lt_and_le_two_mul (a/2) (by omega)
+  let S := (Finset.range (a+1)).filter Nat.Prime
+  have hpS : p ∈ S := by
+    apply Finset.mem_filter.mpr
+    exact ⟨Finset.mem_range.mpr (by omega), hp⟩
+  have hS : S.Nonempty := ⟨p, hpS⟩
+  let q := S.max' hS
+  have hqS : q ∈ S := Finset.max'_mem S hS
+  have hq : q.Prime := (Finset.mem_filter.mp hqS).2
+  have hqa : q ≤ a := by
+    have h := Finset.mem_range.mp (Finset.mem_filter.mp hqS).1
+    omega
+  have hmax (t : ℕ) (ht : t.Prime) (hta : t ≤ a) : t ≤ q := by
+    have htS : t ∈ S :=
+      Finset.mem_filter.mpr ⟨Finset.mem_range.mpr (by omega), ht⟩
+    exact S.le_max' t htS
+  have hpq := hmax p hp (by omega)
+  have haq : a < 2*q := by omega
+  refine ⟨Nat.factorial_ne_zero a, q, hq,
+    factorial_factorization_eq_one hq hqa haq, ?_, ?_⟩
+  · intro t ht hqt
+    apply Nat.factorization_factorial_eq_zero_of_lt
+    by_contra hn
+    have := hmax t ht (by omega)
+    omega
+  · intro t u ht hu htu _
+    exact factorial_factorization_antitone a ht hu htu
+
+/-- The former open obligation, now discharged by factorial_fef. -/
+def FactorialFEF : Prop := ∀ a : ℕ, 2 ≤ a → FEF a.factorial
+
+theorem factorialFEF_proved : FactorialFEF :=
+  fun _ ha => factorial_fef ha
+
 /-- Open structural proof obligations from the historical memo, not axioms. -/
 def UniversalFEFPoint : Prop :=
   ∀ n : ℕ, 2 ≤ n → FEF (through n (2*n-2))
@@ -187,12 +265,14 @@ def UniversalFEFPoint : Prop :=
 def EventualFEF : Prop :=
   ∀ n : ℕ, 2 ≤ n → ∃ t : ℕ, ∀ x : ℕ, t ≤ x → FEF (through n x)
 
-def FactorialFEF : Prop := ∀ a : ℕ, 2 ≤ a → FEF a.factorial
-
 def BasicCompositeRestrictions : Prop :=
   ∀ n k : ℕ, 5 ≤ k → CompositeInterval n (n+k-1) →
     k < n ∧ k < G n (n+k-1) ∧ 2*G n (n+k-1) ≤ n+k-1
 
+#print axioms factorial_factorization_antitone
+#print axioms factorial_factorization_eq_one
+#print axioms factorial_fef
+#print axioms factorialFEF_proved
 #print axioms block_eq_factorial_mul_choose
 #print axioms large_prime_divides_choose
 
