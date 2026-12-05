@@ -73,7 +73,7 @@ theorem reduce_congr (M : ℕ) (a : Pair) : PairCongr M (reduce M a) a :=
 theorem mul_congr {D M : ℕ} {a a' b b' : Pair}
     (ha : PairCongr M a a') (hb : PairCongr M b b') :
     PairCongr M (mul D a b) (mul D a' b') := by
-  exact ⟨(ha.1.mul hb.1).add ((ha.2.mul hb.2).mul_left D),
+  exact ⟨(ha.1.mul hb.1).add ((ha.2.mul_left D).mul hb.2),
     (ha.1.mul hb.2).add (ha.2.mul hb.1)⟩
 
 theorem step_congr {D M : ℕ} {base base' a a' : Pair} (bit : Bool)
