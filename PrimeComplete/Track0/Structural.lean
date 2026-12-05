@@ -159,12 +159,22 @@ theorem fef_implies_pc {N : ℕ} (hf : FEF N) : PC N := by
     have hm := hmono p q hp hq h le_rfl
     omega
 
-/-- Exact integer mass prerequisite, prior to taking logarithms. -/
+/-- A consecutive block is Mathlib's ascending factorial. -/
+theorem block_eq_ascFactorial (n k : ℕ) :
+    block n k = n.ascFactorial k :=
+  (Nat.ascFactorial_eq_prod_range n k).symm
+
+/-- Exact binomial factorization, valid also for zero start or length. -/
+theorem block_eq_factorial_mul_choose (n k : ℕ) :
+    block n k = k.factorial * (n+k-1).choose k := by
+  rw [block_eq_ascFactorial, Nat.ascFactorial_eq_factorial_mul_choose']
+
+/-- Exact integer mass prerequisite, prior to taking logarithms.
+A prime greater than the block length cannot divide the factorial part. -/
 theorem large_prime_divides_choose {n k p : ℕ} (hp : p.Prime)
     (hpk : k < p)
-    (hprod : block n k = k.factorial * (n+k-1).choose k)
     (hd : p ∣ block n k) : p ∣ (n+k-1).choose k := by
-  rw [hprod] at hd
+  rw [block_eq_factorial_mul_choose] at hd
   rcases (hp.dvd_mul).mp hd with h | h
   · have := (hp.dvd_factorial).mp h
     omega
@@ -182,5 +192,8 @@ def FactorialFEF : Prop := ∀ a : ℕ, 2 ≤ a → FEF a.factorial
 def BasicCompositeRestrictions : Prop :=
   ∀ n k : ℕ, 5 ≤ k → CompositeInterval n (n+k-1) →
     k < n ∧ k < G n (n+k-1) ∧ 2*G n (n+k-1) ≤ n+k-1
+
+#print axioms block_eq_factorial_mul_choose
+#print axioms large_prime_divides_choose
 
 end PrimeComplete.Track0
