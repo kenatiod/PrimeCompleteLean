@@ -14,7 +14,7 @@ The absence of hits requires a separate arithmetic distribution theorem.
 
 namespace PrimeComplete.Track1.LatticeCounting
 
-open scoped BigOperators
+open scoped BigOperators Topology
 open Filter
 
 noncomputable def primePartition (r : ℕ) (s : ℝ) : ℝ :=
@@ -90,6 +90,7 @@ theorem targetBudget_strict_decrease {r : ℕ} (hr : 4 ≤ r) :
     targetBudget (r+1) < targetBudget r := by
   apply targetBudget_ratio_lt_one
   have h := (Nat.nth_strictMono Nat.infinite_setOfPred_prime).monotone hr
+  change Nat.nth Nat.Prime 4 ≤ Nat.nth Nat.Prime r at h
   rw [Nat.nth_prime_four_eq_eleven] at h
   omega
 
@@ -113,6 +114,7 @@ theorem eventually_ratio_le {c : ℝ} (hc : 0 < c) :
     have hm := mul_nonneg (sub_nonneg.mpr (le_of_not_gt hn))
       (show 0 ≤ 1+2/c+Real.sqrt (Nat.nth Nat.Prime r : ℝ) by positivity)
     nlinarith
+  have hpos : 0 < 2/c := by positivity
   apply (div_le_iff₀ (by linarith)).2
   have h := (div_lt_iff₀ hc).1 (show 2/c < Real.sqrt (Nat.nth Nat.Prime r : ℝ)-1 by linarith)
   linarith
@@ -208,7 +210,7 @@ theorem log_targetBudget_bounds (r : ℕ) :
     Real.log (targetBudget r) ≤ -primorialLog r/2 + r*Real.log 8 := by
   unfold targetBudget
   rw [primePartition_product r (by norm_num : (0:ℝ)<1/2),
-    Real.log_prod (fun i _ => (multiplier_pos i (by norm_num : (0:ℝ)<1/2)).ne')]
+    Real.log_prod (fun (i : Fin r) _ => (multiplier_pos i (by norm_num : (0:ℝ)<1/2)).ne')]
   unfold primorialLog
   constructor
   · calc
