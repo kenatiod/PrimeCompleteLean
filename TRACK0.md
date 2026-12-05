@@ -85,3 +85,7 @@ lake env lean PrimeComplete/Track0/ForcedExtension.lean
 
 The integrated development is merged. Future changes should preserve the
 verified baseline and explicit distinction between theorems and hypotheses.
+
+## December 5 structural update
+
+The binomial identity, factorial FEF, and both elementary composite-block restrictions are verified. Sylvester–Schur is now available through the attributed, audited dependency described in [SYLVESTER_SCHUR.md](SYLVESTER_SCHUR.md). `basic_composite_restrictions_proved` discharges the three-part structural obligation; the universal forced-exclusion and terminal bridge remain open.

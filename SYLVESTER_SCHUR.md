@@ -1,6 +1,6 @@
 # External Sylvester–Schur formalization
 
-**Verified on the integration branch; combined hardened-CI verification required before merging.**
+**Verified and merged into main in project PR #5 (`065cbab`).** Combined hardened CI at `06d4317` passed [root #47567968025](https://github.com/kenatiod/PrimeCompleteLean/actions/runs/47567968025) and [xyz #47567967904](https://github.com/kenatiod/PrimeCompleteLean/actions/runs/47567967904). All four principal theorems passed the standard-only policy.
 
 [Compatibility build #47564867998](https://github.com/kenatiod/PrimeCompleteLean/actions/runs/47564867998) at `b427ec2` passed all 8,722 Lake jobs. The external theorem and all three local bridge theorems report only `propext`, `Classical.choice`, `Quot.sound`. They are now included in the centralized audit policy with no native-computation exceptions.
 
@@ -20,8 +20,7 @@ We do not modify or republish Mathlib's top-level import list.
 
 Our root Lean/Mathlib pins remain unchanged (v4.33.0-rc1,
 6c5a9081e9b704f0d366214e1fd5e68e1538a4b2).
-The compatibility build and transitive axiom audits, including any
-native decision certificates, are required before considering a merge.
+Compatibility and transitive axiom audits passed before merging.
 
 The local interface is PrimeComplete/Track0/SylvesterSchur.lean:
 - sylvester_schur_proved

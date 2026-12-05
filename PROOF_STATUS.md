@@ -1,6 +1,6 @@
 # Proof status
 
-Updated December 4, 2026. All four development PRs have been merged into `main`.
+Updated December 5, 2026. PRs #1–#6 are merged into `main`. Hardened CI and Sylvester–Schur passed their combined pre-merge verification. See [AXIOM_AUDIT.md](AXIOM_AUDIT.md) and [SYLVESTER_SCHUR.md](SYLVESTER_SCHUR.md).
 The integrated source milestone passed [CI #47471134607](https://github.com/kenatiod/PrimeCompleteLean/actions/runs/47471134607) at `9e09a6b`; the independent xyz package passed [CI #47127818613](https://github.com/kenatiod/PrimeCompleteLean/actions/runs/47127818613). See Actions for verification of the combined main commit.
 
 | Claim | Current status |
@@ -36,8 +36,8 @@ The integrated source milestone passed [CI #47471134607](https://github.com/kena
 | Surányi and Hickerson global classifications | **Checked conditional theorems** `suranyi_of_forced_exclusion`, `hickerson_of_forced_exclusion`; terminal and forced exclusion required |
 | Block binomial factorization and primes greater than block length | **Checked** `Track0.block_eq_factorial_mul_choose`, `Track0.large_prime_divides_choose`; [CI #47562727980](https://github.com/kenatiod/PrimeCompleteLean/actions/runs/47562727980) |
 | Every factorial of index at least two is FEF | **Checked** `factorial_factorization_antitone`, `factorial_factorization_eq_one`, `factorial_fef`, `factorialFEF_proved` by Legendre and Bertrand; [CI #47563062566](https://github.com/kenatiod/PrimeCompleteLean/actions/runs/47563062566) passed; standard axiom audits |
-| Composite block length and upper prime-factor bound | Proof scripts at `ce0bc5e`: `composite_block_length_bound` (k+2 ≤ n) and `composite_interval_twice_G_le` (2G ≤ endpoint); CI verification pending |
-| Sylvester–Schur and basic composite restrictions | Classical theorem is an explicit formalization input `SylvesterSchur`, not an open mathematical conjecture or axiom. `sylvester_schur_iff_binomial` and `basic_composite_restrictions_of_sylvester_schur` submitted at `ce0bc5e`; CI verification pending. Only k < G needs this input. |
+| Composite block length and upper prime-factor bound | **Checked** `composite_block_length_bound` (k+2 ≤ n) and `composite_interval_twice_G_le` (2G ≤ endpoint); [CI #47563767535](https://github.com/kenatiod/PrimeCompleteLean/actions/runs/47563767535) passed |
+| Sylvester–Schur and basic composite restrictions | **Checked** `sylvester_schur_proved`, `sylvester_schur_binomial_proved`, `basic_composite_restrictions_proved`; attributed external proof from Mathlib PR #39251, merged in project PR #5. [Combined audit #47567968025](https://github.com/kenatiod/PrimeCompleteLean/actions/runs/47567968025): standard axioms only. Does not prove long-block exclusion. |
 | Arithmetic and logarithmic Square Root Squeeze | **Checked** `sqrt_squeeze_iff`, `log_sqrt_squeeze_iff`, `log_mean_gap_divisor_bound` |
 | Positive exponent lattice squeeze and normalized unit-gap equivalence | **Checked** `exponent_lattice_squeeze_iff`, `logarithmic_unit_gap_iff`, `log_energy_unit_gap_iff` |
 | Convergent lattice generating function, finite region, Rankin bounds | **Checked** `generating_function`, `mass_region_finite`, `rankin_inequality`, `rankin_optimized`, `prime_rankin` |
@@ -121,3 +121,5 @@ A direct formal equivalence with the order-indexed predicate
 ## Integrated verification and trust
 
 The [latest verified integrated source build](https://github.com/kenatiod/PrimeCompleteLean/actions/runs/47471134607) completed 8,704 Lake jobs, including all Track 0 modules, Squeeze, LatticeCounting, LatticeDecay and PrimorialGrowth. Principal symbolic axiom audits list only `propext`, `Classical.choice`, and `Quot.sound`; no `sorryAx`. The finite certificates using `native_decide` have additional compiled computation trust dependencies. Consult their own audits. The independent xyz package retains its own toolchain and CI. Both packages are now present on main; they do not yet share a Lean import graph.
+
+The hardened combined CI at `06d4317` passed [root #47567968025](https://github.com/kenatiod/PrimeCompleteLean/actions/runs/47567968025) (8,722 Lake jobs; 94/94 audits) and [xyz #47567967904](https://github.com/kenatiod/PrimeCompleteLean/actions/runs/47567967904) (5,770 jobs; 7/7 audits). Of 101 audited declarations, 86 have only standard axioms and 15 have explicitly approved compiled-decision dependencies. All checker tests passed. Final merged commit `065cbab` retains the two pins.

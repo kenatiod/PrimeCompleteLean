@@ -650,6 +650,12 @@ reproduce and audit the formalization independently.
 terminal-to-forced-exclusion bridge, uniform arithmetic lattice exclusion,
 and polynomial-generator generalization remain open.**
 
+### December 5 milestone: hardened CI and Sylvester–Schur
+
+Project PRs [#6](https://github.com/kenatiod/PrimeCompleteLean/pull/6) and [#5](https://github.com/kenatiod/PrimeCompleteLean/pull/5) are merged. The [centralized axiom audit policy](AXIOM_AUDIT.md) checks both packages and rejects missing reports, `sorryAx`, and unapproved dependencies. Combined pre-merge CI ([root](https://github.com/kenatiod/PrimeCompleteLean/actions/runs/47567968025), [xyz](https://github.com/kenatiod/PrimeCompleteLean/actions/runs/47567967904)) passed all 101 audits (86 standard-only, 15 approved native-dependent). Both toolchain pins remain unchanged.
+
+The [attributed Sylvester–Schur dependency](SYLVESTER_SCHUR.md) from Mathlib PR #39251 supplies `Nat.exists_prime_gt_and_dvd_ascFactorial`. `Track0.basic_composite_restrictions_proved` now establishes all three structural restrictions with standard axioms only. The factorial FEF property and ascending-factorial binomial identity are also verified. The wall, terminal-pair bound and universal long-composite-block exclusion remain open.
+
 ### Verification record
 
 All four pull requests are merged into `main` in dependency order
