@@ -2,8 +2,8 @@
 
 Human–AI collaboration: Ken Clements and ChatGPT (OpenAI). This development
 follows the December 3, 2026 Track 0 research memo, with the pinned toolchain
-and definitions of the Størmer/Brocard/primorial branches. The branch is
-stacked on draft PR #3; it does not replace the independent Track 1 package.
+and definitions of the Størmer/Brocard/primorial branches. The development was stacked on PR #3 and is now merged into main.
+It does not replace the independent Track 1 xyz package.
 
 ## Main theorem and open targets
 
@@ -45,19 +45,16 @@ The qualitative xyz-finiteness result alone does not establish that bound.
 | `PrimeComplete/Track0/Factorials.lean` | Cancellation, factorial-block reduction, hierarchy of exclusion statements, Surányi/Hickerson conditional reductions and short single-factorial audit |
 | `PrimeComplete/Track0/Multisets.lean` | Bounded sorted factorial-representation enumeration, completeness proof and finite Hickerson audit |
 | `PrimeComplete/Track0/Structural.lean` | GPF, floor threshold, cofactor criteria/cascade, permanent PC, FEF-to-PC, selected historical proof obligations |
+| `PrimeComplete/Track0/A403173.lean` | Prime-gap maximum and equivalence to forced exclusion; explicit open terminal-to-forced-exclusion bridge |
 
-**Verified milestone:** [CI run 47171017181](https://github.com/kenatiod/PrimeCompleteLean/actions/runs/47171017181)
-at commit `e73c3255db4a7178f35ef7fcc3b4cfff0c53e27a` passed the default
-build, including Support, ForcedExtension, Catalogue, Structural and
-Factorials. The 28-element finite pair catalogue and the short single-factorial
-audit compiled successfully. The axiom audit reported only
-`propext`, `Classical.choice`, and `Quot.sound` for
-`required_extension`, `forced_dichotomy`,
-`forced_iff_composite_exclusion`, and `R_ge_iff_threshold`.
-This is a **draft** development; the Multisets module was added after that
-verified commit and requires its own successful build. Consult Actions for
-the exact head; do not infer validation of later declarations from the
-earlier run.
+**Verified milestone:** [CI run 47471134607](https://github.com/kenatiod/PrimeCompleteLean/actions/runs/47471134607)
+at commit `9e09a6b` passed the full integrated build (8,704 Lake jobs).
+All seven Track 0 modules, including Multisets and A403173, compiled.
+The finite pair catalogue, short single-factorial audit, and complete
+bounded factorial-multiset audit are certified. Principal symbolic
+forced-extension and A403173 equivalence audits list only standard axioms;
+numerical certificates use `native_decide`. See PROOF_STATUS.md for
+the explicit remaining conjectures. No universal exclusion is claimed.
 
 ## Finite certificates and limitations
 
@@ -69,20 +66,22 @@ The catalogue proof is partitioned into bounded index chunks.
 Audit native-decision trust dependencies with `#print axioms`.
 
 The C++ audit from the memo below 10^7 has NOT been reproduced in Lean.
-The proposed OEIS gap-length sequence, the asymptotic smoothness proposition,
-mass/logarithmic and carrier-capacity bounds, and the deeper FEF
-characterizations and permanence proofs still need formalization or
-completion. Some of their prerequisites are provided in Structural.lean.
+The OEIS gap-length sequence A403173 and its exclusion equivalence are now
+formalized. The asymptotic smoothness proposition, remaining carrier-capacity
+bounds and deeper FEF characterizations still need formalization or completion.
+The logarithmic squeeze and aggregate lattice-budget theorems are proved in
+Track2/Squeeze.lean and Track1's lattice modules; uniform arithmetic exclusion
+is open. Some of their prerequisites are provided in Structural.lean.
 No finite audit is promoted to a universal tail theorem.
 
 ## Local checking
 
 ```sh
-git checkout bootstrap/track0-forced-extension
+git checkout main
 lake exe cache get
 lake build
 lake env lean PrimeComplete/Track0/ForcedExtension.lean
 ```
 
-Keep the draft unmerged until the full build, exact finite checks, dependency
-audit, and review of the mathematical statements are complete.
+The integrated development is merged. Future changes should preserve the
+verified baseline and explicit distinction between theorems and hypotheses.
