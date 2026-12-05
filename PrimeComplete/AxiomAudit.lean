@@ -104,3 +104,29 @@ set_option pp.fullNames true
 #print axioms PrimeComplete.Track0.sylvester_schur_proved
 #print axioms PrimeComplete.Track0.sylvester_schur_binomial_proved
 #print axioms PrimeComplete.Track0.basic_composite_restrictions_proved
+
+-- Order interoperability and wall-to-terminal spine.
+#print axioms PrimeComplete.mem_primeSupport
+#print axioms PrimeComplete.primeSupport_card
+#print axioms PrimeComplete.two_mem_primeSupport
+#print axioms PrimeComplete.smoothPairs_pos
+#print axioms PrimeComplete.smoothPairs_iff
+#print axioms PrimeComplete.primeComplete_iff_support
+#print axioms PrimeComplete.primeComplete_order_pos
+#print axioms PrimeComplete.exists_order_for_cutoff
+#print axioms PrimeComplete.primeComplete_order_unique
+#print axioms PrimeComplete.pairPrimeComplete_iff_exists_order
+#print axioms PrimeComplete.pairPrimeComplete_iff_unique_order
+#print axioms PrimeComplete.primorial_order_pos
+#print axioms PrimeComplete.primeComplete_imp_admissible
+#print axioms PrimeComplete.admissible_nonempty
+#print axioms PrimeComplete.A118478_is_admissible
+#print axioms PrimeComplete.A118478_le_of_admissible
+#print axioms PrimeComplete.smoothPairs_nonempty
+#print axioms PrimeComplete.A002072_is_smooth
+#print axioms PrimeComplete.le_A002072_of_smooth
+#print axioms PrimeComplete.primeComplete_squeeze
+#print axioms PrimeComplete.wallAt_excludes_primeComplete
+#print axioms PrimeComplete.terminalPairBound_of_wall
+#print axioms PrimeComplete.smallOrderCertificate_of_terminal
+#print axioms PrimeComplete.terminalPairBound_iff_smallOrderCertificate_of_wall
