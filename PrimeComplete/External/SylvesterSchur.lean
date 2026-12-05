@@ -1,0 +1,15 @@
+module -- shake: keep-all
+
+public import PrimeComplete.External.SylvesterSchur.BlockReductions
+public import PrimeComplete.External.SylvesterSchur.Bridge
+public import PrimeComplete.External.SylvesterSchur.ChooseFactorization
+public import PrimeComplete.External.SylvesterSchur.Conditional
+public import PrimeComplete.External.SylvesterSchur.ErdosKey
+public import PrimeComplete.External.SylvesterSchur.ErdosLayers
+public import PrimeComplete.External.SylvesterSchur.ErdosPowerBounds
+public import PrimeComplete.External.SylvesterSchur.LargePrimeCriteria
+public import PrimeComplete.External.SylvesterSchur.Main
+public import PrimeComplete.External.SylvesterSchur.PrimeCounting
+public import PrimeComplete.External.SylvesterSchur.ResidualFinite
+public import PrimeComplete.External.SylvesterSchur.ResidualLarge
+public import PrimeComplete.External.SylvesterSchur.ResidualLargeCertificates
