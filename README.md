@@ -190,10 +190,10 @@ Ken's original Square Root Squeeze expresses exponent quantization as
 a shrinking-target problem. For positive integers `k`, put
 `A = k+1/2` and `G = sqrt(k(k+1))`. The exact identities and bounds are
 
-$
-A^2-G^2=\\frac14,\\qquad
-A-G=\\frac{1}{4(A+G)}<\\frac1{8k}.
-$
+$$
+A^2-G^2=\frac14,\qquad
+A-G=\frac{1}{4(A+G)}<\frac1{8k}.
+$$
 
 For positive integer `m` and `k`, the strict interval
 `k+1/2-1/(8k) < sqrt(m) < k+1/2` is an **if and only if**
@@ -202,10 +202,10 @@ Taking logarithms gives an equivalent target for the positive prime-exponent
 lattice, where `log sqrt(m) = (1/2) Σ e_i log p_i` and `e_i ≥ 1`.
 The actual logarithmic AM–GM gap is
 
-$
-\\log A-\\log G=\\frac12\\log\\left(1+\\frac1{4k(k+1)}\\right)
-<\\frac1{8k(k+1)}\\leq\\frac1{8P_r}
-$
+$$
+\log A-\log G=\frac12\log\left(1+\frac1{4k(k+1)}\right)
+<\frac1{8k(k+1)}\leq\frac1{8P_r}
+$$
 
 when the product is prime-complete of order `r`.
 
@@ -216,10 +216,10 @@ For full-support signed integer coordinates `z_i ≠ 0`, define
 to `log(ab)` and `log(b/a)` for the two factors. For distinct positive
 integer factors, the exact logarithmic unit-gap condition is
 
-$
-|b-a|=1\\quad\\Longleftrightarrow\\quad
-e^{H/2}|\\Lambda|<1.
-$
+$$
+|b-a|=1\quad\Longleftrightarrow\quad
+e^{H/2}|\Lambda|<1.
+$$
 
 The normalized imbalance is at least `sqrt(3)` if the integer gap is at
 least two. Equivalently a unit gap has `H/2 + log |Λ| < 0`.
@@ -243,22 +243,22 @@ targets. Write `H_r(z) = Σ |z_i| log p_i` for the weighted mass and
 `N_r(T)` for the number of full-support signed integer vectors with
 mass at most `T`. The infinite series is convergent for real `s > 0`:
 
-$
-Z_r(s)=\\sum_{z_i\\ne0}e^{-sH_r(z)}
-=\\prod_{i=1}^{r}\\frac{2}{p_i^s-1}.
-$
+$$
+Z_r(s)=\sum_{z_i\ne0}e^{-sH_r(z)}
+=\prod_{i=1}^{r}\frac{2}{p_i^s-1}.
+$$
 
 Rankin's trick gives the unconditional counting inequality
 
-$
-N_r(T)\\le e^{sT}Z_r(s).
-$
+$$
+N_r(T)\le e^{sT}Z_r(s).
+$$
 
 Using `exp(x)-1 ≥ x` and choosing `s=r/T` gives, for positive `r,T`,
 
-$
-N_r(T)\\le\\frac{(2eT/r)^r}{\\prod_{i=1}^r\\log p_i}.
-$
+$$
+N_r(T)\le\frac{(2eT/r)^r}{\prod_{i=1}^r\log p_i}.
+$$
 
 [LatticeCounting.lean](https://github.com/kenatiod/PrimeCompleteLean/blob/9e09a6b3666b6d155f75b0569cb5e89a205c43f3/PrimeComplete/Track1/LatticeCounting.lean)
 proves convergence, the product identity, finiteness of the mass-bounded
@@ -271,18 +271,18 @@ Set `W_r=Z_r(1/2)`, the sum of the logarithmic target half-width bounds
 `exp(-H_r(z)/2)` over all full-support signed exponent configurations.
 The exact dimensional recurrence is
 
-$
-W_{r+1}=W_r\\frac{2}{\\sqrt{p_{r+1}}-1}.
-$
+$$
+W_{r+1}=W_r\frac{2}{\sqrt{p_{r+1}}-1}.
+$$
 
 The multiplier is below one starting with the introduction of prime 11
 (i.e. `W_5 < W_4`), and tends to zero. Thus adding dimensions
 eventually reduces the aggregate target budget even after allowing all
 new exponents and signs. For every positive `b`,
 
-$
-\\lim_{r\\to\\infty} b^r W_r=0.
-$
+$$
+\lim_{r\to\infty} b^r W_r=0.
+$$
 
 This is our **aggregate Red Queen theorem**, proved in
 [LatticeDecay.lean](https://github.com/kenatiod/PrimeCompleteLean/blob/9e09a6b3666b6d155f75b0569cb5e89a205c43f3/PrimeComplete/Track1/LatticeDecay.lean)
@@ -290,21 +290,21 @@ This is our **aggregate Red Queen theorem**, proved in
 `targetBudget_tail_bound`, `targetBudget_superexponential`).
 It also proves
 
-$
--\\tfrac12\\log P_r\\le\\log W_r
-\\le-\\tfrac12\\log P_r+r\\log 8.
-$
+$$
+-\tfrac12\log P_r\le\log W_r
+\le-\tfrac12\log P_r+r\log 8.
+$$
 
 Using Chebyshev's prime-counting bounds and Stirling's factorial bounds
 already in the pinned Mathlib (without needing the full prime number theorem),
 [PrimorialGrowth.lean](https://github.com/kenatiod/PrimeCompleteLean/blob/9e09a6b3666b6d155f75b0569cb5e89a205c43f3/PrimeComplete/Track1/PrimorialGrowth.lean)
 establishes the sharp logarithmic asymptotics:
 
-$
-\\lim_{r\\to\\infty}\\frac{\\log P_r}{r\\log r}=1,
-\\qquad
-\\lim_{r\\to\\infty}\\frac{\\log W_r}{r\\log r}=-\\frac12.
-$
+$$
+\lim_{r\to\infty}\frac{\log P_r}{r\log r}=1,
+\qquad
+\lim_{r\to\infty}\frac{\log W_r}{r\log r}=-\frac12.
+$$
 
 These are the verified Lean theorems `primorialLog_asymptotic` and
 `targetBudget_log_asymptotic`.
