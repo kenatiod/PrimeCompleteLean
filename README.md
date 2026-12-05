@@ -3,10 +3,10 @@
 **PrimeCompleteLean is a human–AI mathematical research collaboration between
 Ken Clements and ChatGPT (OpenAI, GPT-6).** We are exploring prime-complete
 products of consecutive integers and formalizing the relevant mathematics in
-Lean 4. Our longer-term aim is a rigorously checked proof—or a counterexample—
-for the termination of OEIS A141399, including the stronger conjectured
-inequality between A118478 and A002072, and to formalize the conditional
-consequences for classical factorial and primorial equations.
+Lean 4. Our longer-term aim is to prove or refute the terminal-value conjecture for
+OEIS A141399, investigate the stronger conjectured inequality between
+A118478 and A002072, and formalize the conditional consequences for
+classical factorial and primorial equations.
 
 This is deliberately a *collaborative* project. Neither the mathematical
 investigation nor its Lean development should be attributed to Ken or to
