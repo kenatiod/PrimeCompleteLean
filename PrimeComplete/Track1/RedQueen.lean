@@ -131,7 +131,7 @@ theorem deficit_monotone_from {R : ℕ} (h : IncrementDominanceFrom R)
     have hi := deficit_increment (R+n)
     have hg := h (R+n) (by omega)
     have hstep : deficit (R+n) ≤ deficit (R+n+1) := by linarith
-    exact ih.trans hstep
+    exact (ih (by omega)).trans hstep
 
 theorem wallFrom_of_incrementDominance {R : ℕ} (hR : 0 < R)
     (hd : 0 < deficit R) (h : IncrementDominanceFrom R) :
