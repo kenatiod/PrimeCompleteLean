@@ -7,6 +7,7 @@ on:
       - ".github/workflows/production-pell.yml"
       - "scripts/import_pell_certificates.py"
       - "scripts/check_axioms.py"
+      - "scripts/a141399_axiom_policy.py"
       - "PrimeComplete/**"
       - "lakefile.lean"
       - "lake-manifest.json"
@@ -69,6 +70,15 @@ jobs:
           lake env lean "$dir/Audit.lean" 2>&1 | tee production-audit/axioms.log
           cp "$dir/axiom_policy.json" production-audit/axiom_policy.json
           python3 scripts/check_axioms.py root production-audit/axioms.log --policy "$dir/axiom_policy.json" --report production-audit/axioms.json
+      - name: Build and audit A141399 conditional closure
+        if: env.MAX_ORDER == '13'
+        shell: bash
+        run: |
+          set -euo pipefail
+          lake build +PrimeComplete.OEIS.A141399 2>&1 | tee production-audit/a141399-build.log
+          lake env lean PrimeComplete/OEIS/A141399Audit.lean 2>&1 | tee production-audit/a141399-axioms.log
+          python3 scripts/a141399_axiom_policy.py "PrimeComplete/Certificates/Generated/$TAG/axiom_policy.json" production-audit/a141399-policy.json
+          python3 scripts/check_axioms.py root production-audit/a141399-axioms.log --policy production-audit/a141399-policy.json --report production-audit/a141399-axioms.json
       - name: Upload production verification evidence
         if: always()
         uses: actions/upload-artifact@v4

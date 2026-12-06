@@ -15,10 +15,11 @@ needed for the finite certification itself.
 
 ## Reproduce from the LC Solver archive
 
-From the PrimeCompleteLean root, after this PR is verified:
+From the PrimeCompleteLean root, using LC_Solver commit
+`0999c433fbb2649b2b499dc25279eb69cbe5a2f3`:
 
 ```sh
-python3 scripts/import_pell_certificates.py --archive /path/to/LC_Solver/certificates/v7 --max-order 13
+python3 scripts/import_pell_certificates.py --archive /path/to/LC_Solver/Certificates_v7 --max-order 13
 lake build +PrimeComplete.Certificates.Generated.Through13.All
 set -o pipefail
 lake env lean PrimeComplete/Certificates/Generated/Through13/Audit.lean 2>&1 | tee axiom-order13.log
@@ -37,8 +38,8 @@ and smallOrderCertificate_proved : SmallOrderCertificate. The generated
 audit policy explicitly names every chunk and coverage native decision
 and their audited consumers. Review it before accepting the result.
 The generated data and audit are separate from the ordinary root policy;
-the generated modules are not imported by the root library until the
-actual archive has been verified and reviewed. CI exercises the same
+the generated modules are not imported by the ordinary root library.
+The production-only OEIS entry point imports them after regeneration. CI exercises the same
 importer and assembly on a tiny fixture covering orders 1–2.
 
 The coverage procedure still uses Finset subset checking on the
@@ -46,3 +47,32 @@ small parameter identifiers. It may need optimization for the
 higher orders. No timing or storage estimate is asserted until
 actual order-13 data are tested. If necessary a verified mask-interval
 coverage routine can replace it without changing OrderBoundAt.
+
+## Production milestone and conditional closure
+
+Production orders 1–13 passed the Lean build and axiom audit in
+[run 47692958790](https://github.com/kenatiod/PrimeCompleteLean/actions/runs/47692958790)
+at Lean repository commit `79219bca403892e5b808b1377dae3283f8b68ecb`.
+The archive is pinned independently in the production workflow.
+
+After generating and building Through13 as above, build and audit the
+permanent OEIS entry point:
+
+```sh
+lake build +PrimeComplete.OEIS.A141399
+set -o pipefail
+lake env lean PrimeComplete/OEIS/A141399Audit.lean 2>&1 | tee a141399-axioms.log
+python3 scripts/a141399_axiom_policy.py PrimeComplete/Certificates/Generated/Through13/axiom_policy.json a141399-policy.json
+python3 scripts/check_axioms.py root a141399-axioms.log --policy a141399-policy.json --report a141399-axioms.json
+```
+
+The headline theorem `PrimeComplete.OEIS.A141399_closure_of_wall`
+explicitly assumes the Wall inequality for every r > 13 and concludes
+exact catalogue equality, cardinality 28, and greatest element 633555.
+It does not assume a finite-order bound or the catalogue as a hypothesis.
+The policy requires precisely the 260 chunk and 13 coverage native-decision
+owners for the terminal bound, plus the existing finite-catalogue owner for
+the classification and its corollaries. These are compiled computations,
+not kernel-only reductions. No unproved Wall axiom is introduced.
+The ordinary root build remains independent of the production archive.
+The new headline verification is required before claiming its successful build.
