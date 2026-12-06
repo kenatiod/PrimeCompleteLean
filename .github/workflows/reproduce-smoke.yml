@@ -1,0 +1,38 @@
+name: Reproduction launcher smoke tests
+
+on:
+  push:
+    branches: [main, "bootstrap/production-pell-certificates"]
+    paths: ["reproduce/**", ".github/workflows/reproduce-smoke.yml"]
+  pull_request:
+    branches: [main]
+    paths: ["reproduce/**", ".github/workflows/reproduce-smoke.yml"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  launcher:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Driver syntax check
+        run: python -m py_compile reproduce/verify_A141399.py
+      - name: Linux launcher help
+        if: runner.os == 'Linux'
+        run: bash reproduce/verify_A141399.sh --help
+      - name: macOS launcher help
+        if: runner.os == 'macOS'
+        run: bash reproduce/verify_A141399.command --help
+      - name: Windows launcher help
+        if: runner.os == 'Windows'
+        shell: cmd
+        run: reproduce\verify_A141399.bat --help
