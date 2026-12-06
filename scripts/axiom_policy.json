@@ -206,6 +206,25 @@
       ],
       "PrimeComplete.PellCertificate.orderBound_six": [
         "PrimeComplete.PellCertificate.pilot_check"
+      ],
+      "PrimeComplete.PellCertificate.Compact.mul_unit": [],
+      "PrimeComplete.PellCertificate.Compact.reduce_congr": [],
+      "PrimeComplete.PellCertificate.Compact.mul_congr": [],
+      "PrimeComplete.PellCertificate.Compact.step_congr": [],
+      "PrimeComplete.PellCertificate.Compact.fold_unit": [],
+      "PrimeComplete.PellCertificate.Compact.exactPower_unit": [],
+      "PrimeComplete.PellCertificate.Compact.fold_congr": [],
+      "PrimeComplete.PellCertificate.Compact.modPower_congr": [],
+      "PrimeComplete.PellCertificate.Compact.witness_of_modular_cap": [],
+      "PrimeComplete.PellCertificate.Compact.divisor_mem_candidates": [],
+      "PrimeComplete.PellCertificate.Compact.compactValid_bounds_smooth_solution": [],
+      "PrimeComplete.PellCertificate.Compact.orderBound_of_compactRows": [],
+      "PrimeComplete.PellCertificate.Compact.smallOrderCertificate_of_compactRows": [],
+      "PrimeComplete.PellCertificate.Compact.compact_pilot_check": [
+        "PrimeComplete.PellCertificate.Compact.compact_pilot_check"
+      ],
+      "PrimeComplete.PellCertificate.Compact.compact_orderBound_eight": [
+        "PrimeComplete.PellCertificate.Compact.compact_pilot_check"
       ]
     },
     "xyz": {

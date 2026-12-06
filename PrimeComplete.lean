@@ -19,3 +19,5 @@ import PrimeComplete.FullSupportCodes
 import PrimeComplete.Track1.X1Z
 import PrimeComplete.PellCertificate
 import PrimeComplete.PellCertificatePilot
+import PrimeComplete.CompactPellCertificate
+import PrimeComplete.CompactPellCertificatePilot
