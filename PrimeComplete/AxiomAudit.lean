@@ -205,3 +205,27 @@ set_option pp.fullNames true
 #print axioms PrimeComplete.PellCertificate.Compact.parameterBounds_of_rows
 #print axioms PrimeComplete.PellCertificate.Compact.parameterBounds_append
 #print axioms PrimeComplete.PellCertificate.Compact.orderBoundAt_of_parameterBounds
+
+-- Track 0 growth reductions, carrier capacity and binomial mass.
+#print axioms PrimeComplete.Track0.eligible_positive
+#print axioms PrimeComplete.Track0.run_step_ge
+#print axioms PrimeComplete.Track0.advance_cross_iff_threshold
+#print axioms PrimeComplete.Track0.first_cross_iff_threshold
+#print axioms PrimeComplete.Track0.twoStep_iff_thresholdJump
+#print axioms PrimeComplete.Track0.new_pc_of_same_G
+#print axioms PrimeComplete.Track0.forced_iff_strictReachableGrowth
+#print axioms PrimeComplete.Track0.reachable_G_bounds
+#print axioms PrimeComplete.Track0.dvd_of_prime_le_G_of_pc
+#print axioms PrimeComplete.Track0.large_prime_unique_carrier
+#print axioms PrimeComplete.Track0.large_primes_distinct_carrier
+#print axioms PrimeComplete.Track0.large_support_capacity
+#print axioms PrimeComplete.Track0.pc_large_prime_capacity
+#print axioms PrimeComplete.Track0.pc_large_primorial_dvd_choose
+#print axioms PrimeComplete.Track0.pc_binomial_theta_mass
+#print axioms PrimeComplete.Track0.log_choose_le_factorial_mass
+#print axioms PrimeComplete.Track0.log_choose_le_entropy
+#print axioms PrimeComplete.Track0.pc_binomial_entropy
+#print axioms PrimeComplete.Track0.threshold_le_G_iff_carrier_missing
+#print axioms PrimeComplete.Track0.missing_of_cofactor_gap
+#print axioms PrimeComplete.Track0.advance_cross_of_cofactor_layers
+#print axioms PrimeComplete.Track0.twoStep_of_cofactor_layers
