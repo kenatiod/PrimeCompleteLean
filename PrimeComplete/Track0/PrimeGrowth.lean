@@ -142,10 +142,11 @@ theorem large_primes_distinct_carrier {x p s j : ℕ}
   by_contra hne
   have hprod := ((Nat.coprime_primes hp hs).mpr hne).mul_dvd_of_dvd_of_dvd hpd hsd
   have hle := Nat.le_of_dvd hj hprod
-  have hsq := Nat.lt_succ_sqrt x
+  have hsq : x < (x.sqrt+1)*(x.sqrt+1) := by
+    simpa only [Nat.succ_eq_add_one] using Nat.lt_succ_sqrt x
   have hmul : (x.sqrt+1)*(x.sqrt+1) ≤ p*s :=
     Nat.mul_le_mul (by omega) (by omega)
-  omega
+  exact (not_lt_of_ge (hle.trans hjx)) (hsq.trans_le hmul)
 
 /-- Even without prime-completeness, the acquired primes above sqrt x
 inject into the block by their first landing. -/
@@ -332,8 +333,11 @@ theorem twoStep_of_cofactor_layers
   · exact Or.inl hq
   · have hxq : run n q 1 < q := by omega
     obtain ⟨p,s,a,b,hp,hs,hps,hl,hr,hb,hbl,hbr⟩ := h n q he hxq
-    exact Or.inr (advance_cross_of_cofactor_layers (eligible_positive he) he.2.1
-      (by have := run_ge_start n q 1; omega) hxq hp hs hps hl hr hb hbl hbr)
+    have hx : n+1 ≤ run n q 1 := by
+      have hstart := run_ge_start n q 1
+      omega
+    exact Or.inr (advance_cross_of_cofactor_layers (x := run n q 1)
+      (eligible_positive he) he.2.1 hx hxq hp hs hps hl hr hb hbl hbr)
 
 end Cofactors
 

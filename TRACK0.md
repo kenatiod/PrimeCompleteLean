@@ -89,3 +89,7 @@ verified baseline and explicit distinction between theorems and hypotheses.
 ## December 5 structural update
 
 The binomial identity, factorial FEF, and both elementary composite-block restrictions are verified. Sylvester–Schur is now available through the attributed, audited dependency described in [SYLVESTER_SCHUR.md](SYLVESTER_SCHUR.md). `basic_composite_restrictions_proved` discharges the three-part structural obligation; the universal forced-exclusion and terminal bridge remain open.
+
+## Prime-factor growth development (PR #13)
+
+`PrimeGrowth.lean` gives exact equivalences `twoStep_iff_thresholdJump` and `forced_iff_strictReachableGrowth`, unconditional reachable GPF bounds, large-prime carrier capacity, binomial prime-support divisibility and Chebyshev mass bounds, and sufficient cofactor-layer crossing witnesses. These are reductions and necessary or sufficient conditions, not proofs of the universal exclusion propositions. The two localized tactic errors from the first CI run are corrected on the combined per-order/Track 0 branch, pending machine verification.
