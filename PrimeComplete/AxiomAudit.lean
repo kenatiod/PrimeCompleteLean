@@ -193,3 +193,15 @@ set_option pp.fullNames true
 #print axioms PrimeComplete.PellCertificate.Compact.smallOrderCertificate_of_compactRows
 #print axioms PrimeComplete.PellCertificate.Compact.compact_pilot_check
 #print axioms PrimeComplete.PellCertificate.Compact.compact_orderBound_eight
+
+-- Per-order and chunk assembly; no new computational trust.
+#print axioms PrimeComplete.PellCertificate.orderBound_of_at
+#print axioms PrimeComplete.PellCertificate.smallOrderCertificate_of_at
+#print axioms PrimeComplete.PellCertificate.wallFrom_thirteen_iff
+#print axioms PrimeComplete.PellCertificate.terminalPairBound_of_wallFrom
+#print axioms PrimeComplete.PellCertificate.noPCFrom_of_wallFrom
+#print axioms PrimeComplete.PellCertificate.terminalPairBound_of_noPCFrom
+#print axioms PrimeComplete.PellCertificate.Compact.orderBoundAt_of_compactRows
+#print axioms PrimeComplete.PellCertificate.Compact.parameterBounds_of_rows
+#print axioms PrimeComplete.PellCertificate.Compact.parameterBounds_append
+#print axioms PrimeComplete.PellCertificate.Compact.orderBoundAt_of_parameterBounds

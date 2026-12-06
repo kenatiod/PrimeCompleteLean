@@ -135,3 +135,7 @@ At `f977418`, [root #47574169914](https://github.com/kenatiod/PrimeCompleteLean/
 ## Track 1 interoperability (merged PR #9)
 
 At `c7a2b1e`, [root #47576032151](https://github.com/kenatiod/PrimeCompleteLean/actions/runs/47576032151) passed 148/148 audits and [xyz #47576032096](https://github.com/kenatiod/PrimeCompleteLean/actions/runs/47576032096) passed 7/7. All 22 new declarations use standard axioms only; merged as `8abce30`. The main import graph now includes `PrimeComplete.Track1.X1Z` with a project-local greatest-prime-factor interface, general predicate equivalence, unique-order characterization, and the weaker logarithmic separation sufficient condition. The independent package remains a reference; its toolchain is unchanged.
+
+## Compact v7 checker (merged PR #11)
+
+At `d12ce0f`, [root #47579313751](https://github.com/kenatiod/PrimeCompleteLean/actions/runs/47579313751) passed 173/173 audits; [xyz #47579313780](https://github.com/kenatiod/PrimeCompleteLean/actions/runs/47579313780) passed 7/7. Merged as `7d75416`. All 502 compact pilot rows through order eight were verified, with standard-only general soundness and the explicitly approved native decision for the finite pilot. The support table covers orders through 18; the full archive remains to be verified. Required next milestone: orders 1–13; 14–18 optional.

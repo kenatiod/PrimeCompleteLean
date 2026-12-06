@@ -62,8 +62,9 @@ def main():
     p.add_argument("package", choices=["root", "xyz"])
     p.add_argument("log", type=Path)
     p.add_argument("--report", type=Path, required=True)
+    p.add_argument("--policy", type=Path, default=Path(__file__).with_name("axiom_policy.json"))
     args = p.parse_args()
-    policy = json.loads(Path(__file__).with_name("axiom_policy.json").read_text())
+    policy = json.loads(args.policy.read_text())
     if set(policy["standard_axioms"]) != STANDARD:
         raise SystemExit("standard axiom policy changed; explicit code review required")
     expected = policy["packages"][args.package]
