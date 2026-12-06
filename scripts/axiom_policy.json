@@ -225,7 +225,17 @@
       ],
       "PrimeComplete.PellCertificate.Compact.compact_orderBound_eight": [
         "PrimeComplete.PellCertificate.Compact.compact_pilot_check"
-      ]
+      ],
+      "PrimeComplete.PellCertificate.orderBound_of_at": [],
+      "PrimeComplete.PellCertificate.smallOrderCertificate_of_at": [],
+      "PrimeComplete.PellCertificate.wallFrom_thirteen_iff": [],
+      "PrimeComplete.PellCertificate.terminalPairBound_of_wallFrom": [],
+      "PrimeComplete.PellCertificate.noPCFrom_of_wallFrom": [],
+      "PrimeComplete.PellCertificate.terminalPairBound_of_noPCFrom": [],
+      "PrimeComplete.PellCertificate.Compact.orderBoundAt_of_compactRows": [],
+      "PrimeComplete.PellCertificate.Compact.parameterBounds_of_rows": [],
+      "PrimeComplete.PellCertificate.Compact.parameterBounds_append": [],
+      "PrimeComplete.PellCertificate.Compact.orderBoundAt_of_parameterBounds": []
     },
     "xyz": {
       "Track1.x1z_of_xyz": [],
