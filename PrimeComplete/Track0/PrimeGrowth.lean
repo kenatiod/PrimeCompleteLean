@@ -239,8 +239,9 @@ theorem pc_binomial_theta_mass {n k : ℕ} (hn : 1 ≤ n) (hk : 2 ≤ k)
     Real.log_le_log (by exact_mod_cast hb) (by exact_mod_cast Nat.le_of_dvd hchoose hd)
   rw [Chebyshev.theta_eq_log_primorial, Chebyshev.theta_eq_log_primorial,
     Nat.floor_natCast,Nat.floor_natCast]
-  change Real.log (primorial g : ℝ) - Real.log (primorial k : ℝ) ≤ _
-  rw [← hp, Nat.cast_mul, Real.log_mul (by positivity) (by positivity)]
+  change Real.log (_root_.primorial g : ℝ) - Real.log (_root_.primorial k : ℝ) ≤ _
+  rw [← hp, Nat.cast_mul, Real.log_mul (by exact_mod_cast hb.ne')
+    (by exact_mod_cast (primorial_ne_zero k))]
   linarith
 
 /-- A factorial-sensitive upper bound for the binomial logarithmic mass. -/
@@ -265,7 +266,7 @@ theorem log_choose_le_entropy {x k : ℕ} (hk : 0 < k) (hkx : k ≤ x) :
     have := Real.pi_gt_three
     linarith)
   rw [Real.log_div (by positivity) (by positivity)]
-  linarith
+  nlinarith
 
 /-- Combining exact prime support with the factorial estimate. -/
 theorem pc_binomial_entropy {n k : ℕ} (hn : 1 ≤ n) (hk : 2 ≤ k)
