@@ -16,7 +16,7 @@ open Nat.Stormer
 /-- Coordinate enumeration of the same nested Code used by Rankin counting. -/
 def coord : (r : ℕ) → Code r → Fin r → Bool × ℕ
   | 0, _, i => Fin.elim0 i
-  | r+1, z => Fin.cases z.1 (coord r z.2)
+  | r+1, z, i => Fin.cases z.1 (coord r z.2) i
 
 def ofCoords : (r : ℕ) → (Fin r → Bool × ℕ) → Code r
   | 0, _ => ()
@@ -66,7 +66,7 @@ theorem exponent_sum {r : ℕ} (z : Code r) (i : Fin r) :
 theorem signedExponent_ne_zero {r : ℕ} (z : Code r) (i : Fin r) :
     signedExponent z i ≠ 0 := by
   unfold signedExponent exponentA exponentB
-  split <;> simp_all
+  split <;> simp_all <;> omega
 
 theorem mass_eq_sum (r : ℕ) (w : Fin r → ℝ) (z : Code r) :
     mass r w z = ∑ i : Fin r, ((coord r z i).2+1 : ℕ)*w i := by
@@ -80,7 +80,7 @@ theorem mass_eq_sum (r : ℕ) (w : Fin r → ℝ) (z : Code r) :
     rw [ih]
     simp
 
-def primeAt {r : ℕ} (i : Fin r) : ℕ := Nat.nth Nat.Prime i
+noncomputable def primeAt {r : ℕ} (i : Fin r) : ℕ := Nat.nth Nat.Prime i
 
 theorem primeAt_prime {r : ℕ} (i : Fin r) : (primeAt i).Prime :=
   Nat.nth_mem_of_infinite Nat.infinite_setOfPred_prime i
@@ -103,10 +103,10 @@ theorem primeSupport_eq_image (r : ℕ) :
     simp
   exact (Finset.eq_of_subset_of_card_le hsub hcard).symm
 
-def factorA {r : ℕ} (z : Code r) : ℕ :=
+noncomputable def factorA {r : ℕ} (z : Code r) : ℕ :=
   ∏ i : Fin r, primeAt i ^ exponentA z i
 
-def factorB {r : ℕ} (z : Code r) : ℕ :=
+noncomputable def factorB {r : ℕ} (z : Code r) : ℕ :=
   ∏ i : Fin r, primeAt i ^ exponentB z i
 
 theorem factorA_pos {r : ℕ} (z : Code r) : 0 < factorA z :=
