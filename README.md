@@ -12,7 +12,53 @@ This is deliberately a *collaborative* project. Neither the mathematical
 investigation nor its Lean development should be attributed to Ken or to
 ChatGPT working alone.
 
-## Latest verified milestone — December 6, 2026
+## The relationship between our two research tracks
+
+Our research addresses two distinct questions concerning OEIS A141399:
+
+- **Does a final term exist?**
+- **Is 633555 that final term?**
+
+Track 1 approaches the first question analytically, connecting the finiteness
+of A141399 to the Lagarias–Soundararajan xyz conjecture and its specialization,
+x1z, to consecutive integers.
+
+Track 2 approaches the second question through the conjectured separation
+between A118478 and A002072, which we call the **Wall**. Its finite-order
+obligations have been discharged through exhaustive Pell equation certificates
+verified in Lean.
+
+The two tracks are connected by the eventual-Wall result: conditional on
+x1z, there exists an order R beyond which A118478(r) > A002072(r) holds
+permanently. This provides a rigorous conditional explanation of the markedly
+different logarithmic growth rates observed in our computational research.
+
+The onset of permanent separation remains undetermined. However, we have
+formally verified that if the Wall holds for every r > 13, then A141399
+consists of exactly its 28 currently known terms, with greatest term 633555.
+
+**Track 1 establishes why there should eventually be a permanent Wall.
+Track 2 establishes exactly what follows if that permanent Wall begins
+where our computations suggest it does.**
+
+Together, these results transform the question of termination from an extensive
+computational search into a structured mathematical research program with
+precisely identified hypotheses, verified consequences, and remaining open
+problems.
+
+Neither track currently provides an unconditional proof of termination.
+See the [eventual-Wall proof](docs/EVENTUAL_WALL.md) and
+[exact conditional closure](docs/A141399.md).
+
+## Latest verified milestones — December 6–7, 2026
+
+**Eventual Wall under x1z or xyz is Lean-verified.** The integrated build
+and audit at [commit f8372b6](https://github.com/kenatiod/PrimeCompleteLean/commit/f8372b606f8cf2361dd442193427c25a744fccb3)
+passed [CI #47913783180](https://github.com/kenatiod/PrimeCompleteLean/actions/runs/47913783180).
+All seven new theorems use standard Lean axioms only. See
+[the mathematical exposition](docs/EVENTUAL_WALL.md).
+
+
 
 **Conditional completeness of OEIS A141399 is Lean-verified.** Assuming
 A118478(r) > A002072(r) for every r > 13, A141399 has exactly 28 terms
@@ -94,7 +140,7 @@ A related sequence,
 while **[A141399](https://oeis.org/A141399)** records prime-complete
 consecutive-pair starting values.
 
-## Track 1: a conditional finiteness theorem from xyz
+## Track 1: conditional finiteness and eventual Wall from xyz
 
 We have a **machine-checked conditional proof** that A141399 is finite,
 assuming the required finiteness half of the
@@ -132,7 +178,16 @@ is in [merged PR #2](https://github.com/kenatiod/PrimeCompleteLean/pull/2).
 `#print axioms` reported only standard Lean/Mathlib axioms, not
 `sorryAx`.
 
-This Track 1 package is independently pinned to **Lean v4.36.0-rc2** and
+The integrated Track 1 module [X1Z.lean](PrimeComplete/Track1/X1Z.lean)
+uses the main Lean/Mathlib pins and the common pair predicate. Its
+[EventualWall.lean](PrimeComplete/Track1/EventualWall.lean) extends the
+argument to eventual strict separation of the OEIS extrema. The shared
+[OEIS finiteness module](PrimeComplete/OEIS/A141399Finiteness.lean)
+connects eventual Wall to finiteness and existence of a greatest term
+(the new wrappers are awaiting CI). No production certificates are needed
+for these symbolic implications.
+
+The separate Track 1 package is independently pinned to **Lean v4.36.0-rc2** and
 Mathlib commit `a151a9c`, matching the previously checked source from
 Ken's November 2026 `Track1_v40.tex`. It does not change the pinned
 Størmer/Brocard toolchain. See

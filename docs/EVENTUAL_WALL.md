@@ -21,7 +21,7 @@ at b_r to obtain C log(b_r+1) <= q_r, a contradiction. This avoids a
 prime number theorem or explicit fractional-power asymptotics and
 handles small exceptional m uniformly.
 
-The intended Lean conclusions in PrimeComplete/Track1/EventualWall.lean:
+The Lean conclusions in PrimeComplete/Track1/EventualWall.lean:
 
 - eventualWall_of_logSeparation
 - eventualWall_of_x1z
@@ -33,4 +33,25 @@ These declarations do not import the production Pell certificate modules.
 The cutoff R is not effective from the conjectural finiteness hypothesis.
 The exact Wall from order 14 remains an open conjecture.
 
-Status: proposed formalization; CI compilation and transitive audit required.
+## Verified status
+
+All seven eventual-Wall declarations compiled and passed the standard-only
+transitive axiom audit in [CI #47913783180](https://github.com/kenatiod/PrimeCompleteLean/actions/runs/47913783180)
+at [f8372b6](https://github.com/kenatiod/PrimeCompleteLean/commit/f8372b606f8cf2361dd442193427c25a744fccb3).
+There were 212/212 successful principal audits and 8/8 fixture audits.
+No native_decide or sorryAx occurs in the new theorem dependencies.
+
+## From eventual Wall to termination
+
+If the Wall holds at every order greater than R, every prime-complete pair
+has order at most R. Its support is contained in the first R primes, so
+it belongs to the finite smooth-pair set of order R by Størmer's theorem.
+A141399 is nonempty (1 is a term); hence finiteness implies existence of a
+greatest term. The explicit wrappers in
+[A141399Finiteness.lean](../PrimeComplete/OEIS/A141399Finiteness.lean)
+are pending CI; they share the OEIS set definition with the exact closure
+module and use no finite catalogue or production certificate.
+
+The earlier direct Track 1 conditional finiteness proof is independent of
+Størmer; this new route via eventual Wall makes the cross-track relationship
+explicit. Neither route determines the last term.
