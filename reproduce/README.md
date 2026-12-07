@@ -166,3 +166,37 @@ original launcher revision a83fa2f. The revised launchers add CLI prerequisite
 instructions without changing the proof or certificate pins. External review
 remains pending.
 See the [verification record](../docs/evidence/README.md).
+
+## Reproduce Track 1 without production certificates
+
+The launchers above deliberately retain their independently reproduced
+December 6 proof pin. For the December 7 integrated eventual-Wall and
+conditional termination theorems, use a fresh checkout of the verified
+mathematical revision, with Git, Python and elan installed as above:
+
+```text
+git clone https://github.com/kenatiod/PrimeCompleteLean.git PrimeCompleteLean-Track1
+cd PrimeCompleteLean-Track1
+git checkout 78b42263be12a2048be2787c5a018c40ce524e9e
+elan toolchain install leanprover/lean4:v4.33.0-rc1
+lake exe cache get
+lake build +PrimeComplete.OEIS.A141399Finiteness
+lake build +PrimeComplete
+```
+
+If cache retrieval fails, Lake can compile dependencies from source.
+Do not run `lake update`. The committed manifest pins Mathlib. For the
+full integrated axiom audit in a POSIX shell:
+
+```sh
+lake env lean PrimeComplete/AxiomAudit.lean > axiom-root.log 2>&1
+python3 scripts/check_axioms.py root axiom-root.log --report axiom-root.json
+```
+
+On Windows Command Prompt, use `py -3` instead of `python3` if needed.
+The audit must succeed with 220/220 declarations; the 15 new Track 1 and
+OEIS declarations have no native-decision dependencies. This is a manual
+CLI reproduction of the CI procedure, not a new cross-platform launcher
+or a separately reported local build. No LC Solver certificate archive is
+needed for Track 1. See [verified CI](https://github.com/kenatiod/PrimeCompleteLean/actions/runs/47917639840) and
+[the mathematical exposition](../docs/EVENTUAL_WALL.md).

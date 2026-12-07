@@ -49,9 +49,15 @@ it belongs to the finite smooth-pair set of order R by Størmer's theorem.
 A141399 is nonempty (1 is a term); hence finiteness implies existence of a
 greatest term. The explicit wrappers in
 [A141399Finiteness.lean](../PrimeComplete/OEIS/A141399Finiteness.lean)
-are pending CI; they share the OEIS set definition with the exact closure
+passed [CI #47917639840](https://github.com/kenatiod/PrimeCompleteLean/actions/runs/47917639840); they share the OEIS set definition with the exact closure
 module and use no finite catalogue or production certificate.
 
 The earlier direct Track 1 conditional finiteness proof is independent of
 Størmer; this new route via eventual Wall makes the cross-track relationship
 explicit. Neither route determines the last term.
+
+All eight new supporting and termination declarations passed the standard-only
+axiom policy, bringing the principal audit to 220/220. The full production
+regression also passed [CI #47917519051](https://github.com/kenatiod/PrimeCompleteLean/actions/runs/47917519051).
+The original exact-closure reproduction launcher remains pinned to its
+previously reproduced revision; see the separate [Track 1 CLI instructions](../reproduce/README.md#reproduce-track-1-without-production-certificates).

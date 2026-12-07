@@ -55,7 +55,11 @@ See the [eventual-Wall proof](docs/EVENTUAL_WALL.md) and
 **Eventual Wall under x1z or xyz is Lean-verified.** The integrated build
 and audit at [commit f8372b6](https://github.com/kenatiod/PrimeCompleteLean/commit/f8372b606f8cf2361dd442193427c25a744fccb3)
 passed [CI #47913783180](https://github.com/kenatiod/PrimeCompleteLean/actions/runs/47913783180).
-All seven new theorems use standard Lean axioms only. See
+All seven new theorems use standard Lean axioms only. The eight explicit
+OEIS termination and greatest-element declarations also passed the
+[220/220 principal axiom audit](https://github.com/kenatiod/PrimeCompleteLean/actions/runs/47917639840); the
+[full production regression](https://github.com/kenatiod/PrimeCompleteLean/actions/runs/47917519051) passed 288/288 certificate
+and 6/6 headline audits. See
 [the mathematical exposition](docs/EVENTUAL_WALL.md).
 
 
@@ -78,7 +82,7 @@ at commit [`9e09a6b`](https://github.com/kenatiod/PrimeCompleteLean/commit/9e09a
 Lake completed 8,704 build jobs, including the new Track 0, logarithmic
 squeeze, lattice-counting, dimensional-decay and asymptotic modules.
 The source was developed in [merged PR #4](https://github.com/kenatiod/PrimeCompleteLean/pull/4), stacked
-on PRs #3 and #1. The independent conditional xyz package remains in PR #2.
+on PRs #3 and #1. The independent conditional xyz package was merged in PR #2.
 
 **This is not a proof of termination of A141399.** The new results quantify
 the shrinking-target mechanism rigorously; exclusion of actual full-support
@@ -184,7 +188,7 @@ uses the main Lean/Mathlib pins and the common pair predicate. Its
 argument to eventual strict separation of the OEIS extrema. The shared
 [OEIS finiteness module](PrimeComplete/OEIS/A141399Finiteness.lean)
 connects eventual Wall to finiteness and existence of a greatest term
-(the new wrappers are awaiting CI). No production certificates are needed
+(all eight new declarations passed CI). No production certificates are needed
 for these symbolic implications.
 
 The separate Track 1 package is independently pinned to **Lean v4.36.0-rc2** and

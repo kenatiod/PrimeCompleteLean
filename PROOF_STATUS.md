@@ -1,6 +1,6 @@
 # Proof status
 
-Updated December 7, 2026. PRs #1–#6 are merged into `main`. Hardened CI and Sylvester–Schur passed their combined pre-merge verification. See [AXIOM_AUDIT.md](AXIOM_AUDIT.md) and [SYLVESTER_SCHUR.md](SYLVESTER_SCHUR.md).
+Updated December 7, 2026. The earlier foundation PRs #1–#6 are merged into `main`. Hardened CI and Sylvester–Schur passed their combined pre-merge verification. See [AXIOM_AUDIT.md](AXIOM_AUDIT.md) and [SYLVESTER_SCHUR.md](SYLVESTER_SCHUR.md).
 The integrated source milestone passed [CI #47471134607](https://github.com/kenatiod/PrimeCompleteLean/actions/runs/47471134607) at `9e09a6b`; the independent xyz package passed [CI #47127818613](https://github.com/kenatiod/PrimeCompleteLean/actions/runs/47127818613). See Actions for verification of the combined main commit.
 
 | Claim | Current status |
@@ -11,7 +11,7 @@ The integrated source milestone passed [CI #47471134607](https://github.com/kena
 | OEIS A118478 and A002072 existence/specification lemmas | **Checked** in `Spine.lean`: attained extrema, prime-complete squeeze and wall exclusion |
 | A118478(r) > A002072(r) for r > 13 | **Open mathematical conjecture** |
 | Eventual Wall under logarithmic separation, X1Z or XYZ | **Checked conditional theorems**: `eventualWall_of_logSeparation`, `eventualWall_of_x1z`, `eventualWall_of_xyz`; [CI #47913783180](https://github.com/kenatiod/PrimeCompleteLean/actions/runs/47913783180); standard axioms only |
-| Eventual Wall implies A141399 finite; X1Z and XYZ imply a greatest term | **New explicit OEIS wrappers, pending CI** in `A141399Finiteness.lean`; no claim of a specific greatest term |
+| Eventual Wall implies A141399 finite; X1Z and XYZ imply a greatest term | **Checked conditional theorems** in `A141399Finiteness.lean`: `A141399_finite_of_eventualWall`, `A141399_finite_of_x1z`, `A141399_finite_of_xyz`, `A141399_has_greatest_of_x1z`, `A141399_has_greatest_of_xyz`; standard axioms only; no specific greatest term |
 | Finite-order bound through order 13 | **Checked** `smallOrderCertificate_proved`; 16,369 production rows |
 | Conditional exact completeness of A141399 | **Checked** `PrimeComplete.OEIS.A141399_closure_of_wall`: exact catalogue, 28 terms, greatest 633555, assuming the Wall alone |
 | No prime-complete consecutive pairs of order > 8 | **Open mathematical conjecture** |
@@ -154,4 +154,4 @@ See [mathematical note](docs/A141399.md) and [verification record](docs/evidence
 
 ## Eventual Wall (PR #16)
 
-At `f8372b6`, [root CI #47913783180](https://github.com/kenatiod/PrimeCompleteLean/actions/runs/47913783180) passed 212/212 principal audits and 8/8 generated fixture audits. All seven new eventual-Wall declarations have only standard Lean axioms. The independent xyz workflow also passed. See [EVENTUAL_WALL.md](docs/EVENTUAL_WALL.md). The Wall from order 14 remains unproved. The subsequent shared-set and finiteness/greatest-element wrappers require their own verification, including a production closure regression build.
+At `f8372b6`, [root CI #47913783180](https://github.com/kenatiod/PrimeCompleteLean/actions/runs/47913783180) passed 212/212 principal audits and 8/8 generated fixture audits. All seven new eventual-Wall declarations have only standard Lean axioms. The independent xyz workflow also passed. See [EVENTUAL_WALL.md](docs/EVENTUAL_WALL.md). The Wall from order 14 remains unproved. The subsequent eight shared-set and finiteness/greatest-element declarations passed at `78b4226` and `cc3b7b5`: [integrated CI #47917639840](https://github.com/kenatiod/PrimeCompleteLean/actions/runs/47917639840) audited 220/220 principal declarations and 8/8 fixture declarations. All fifteen PR #16 theorem declarations use only standard axioms. [Production regression #47917519051](https://github.com/kenatiod/PrimeCompleteLean/actions/runs/47917519051) verified 16,369 rows in 260 chunks and passed 288/288 production and 6/6 headline audits at `78b4226`. The shared A141399 definition is unchanged mathematically. The two-track position statement is in the main README.
