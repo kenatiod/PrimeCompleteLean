@@ -1,5 +1,6 @@
 import PrimeComplete.Certificates.Generated.Through13.All
 import PrimeComplete.Track0.Catalogue
+import PrimeComplete.OEIS.A141399Basic
 
 /-!
 # OEIS A141399: conditional completeness under the Wall
@@ -11,9 +12,6 @@ See PER_ORDER_CERTIFICATES.md for reproducibility and computational trust.
 -/
 
 namespace PrimeComplete.OEIS
-
-/-- The set of positive starts whose consecutive product is prime-complete. -/
-def A141399 : Set ℕ := {m | 0 < m ∧ Brocard.PairPrimeComplete m}
 
 /-- The production certificate discharges the entire finite-order obligation. -/
 theorem A141399_terminal_bound (wall : wallConjecture) :

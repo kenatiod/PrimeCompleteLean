@@ -238,3 +238,13 @@ set_option pp.fullNames true
 #print axioms PrimeComplete.eventualWall_of_logSeparation
 #print axioms PrimeComplete.eventualWall_of_x1z
 #print axioms PrimeComplete.eventualWall_of_xyz
+
+-- Shared OEIS predicate and conditional existence of a greatest term.
+#print axioms PrimeComplete.OEIS.A141399_nonempty
+#print axioms PrimeComplete.OEIS.smoothPairs_mono_order
+#print axioms PrimeComplete.OEIS.A141399_finite_of_eventualWall
+#print axioms PrimeComplete.OEIS.A141399_finite_of_x1z
+#print axioms PrimeComplete.OEIS.A141399_finite_of_xyz
+#print axioms PrimeComplete.OEIS.A141399_has_greatest_of_finite
+#print axioms PrimeComplete.OEIS.A141399_has_greatest_of_x1z
+#print axioms PrimeComplete.OEIS.A141399_has_greatest_of_xyz
