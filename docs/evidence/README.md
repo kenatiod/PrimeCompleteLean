@@ -1,4 +1,4 @@
-# A141399 conditional closure — verification record
+# A141399 conditional results — verification record
 
 December 6, 2026; reproduction status updated December 7, 2026.
 
@@ -37,3 +37,12 @@ collected in the repository. All three OS reports concern the original
 launcher revision. External SeqFan replication has not yet been reported.
 
 See [reproduction instructions](../../reproduce/README.md).
+
+## December 7: integrated Track 1 and production regression (PR #16)
+
+- Mathematical revision: [`78b4226`](https://github.com/kenatiod/PrimeCompleteLean/commit/78b42263be12a2048be2787c5a018c40ce524e9e).
+- Documentation revision: `cc3b7b5`; [integrated CI #47917639840](https://github.com/kenatiod/PrimeCompleteLean/actions/runs/47917639840).
+- Principal audit: 220/220 declarations; all fifteen new declarations have only standard Lean axioms. The existing 19 declarations using approved native computations are unchanged in scope.
+- [Production regression #47917519051](https://github.com/kenatiod/PrimeCompleteLean/actions/runs/47917519051), job 146971369069: 16,369 rows, 260 chunks, 288/288 production and 6/6 headline audits, all successful.
+- The production archive and Lean/Mathlib pins are unchanged. The original launcher still reproduces the December 6 proof revision; the integrated Track 1 proof can be reproduced separately without the production archive.
+- All eight integrated Lean/independent xyz workflows at the mathematical and documentation revisions passed. No independent external compilation has yet been confirmed.

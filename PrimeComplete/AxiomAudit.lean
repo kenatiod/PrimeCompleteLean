@@ -229,3 +229,22 @@ set_option pp.fullNames true
 #print axioms PrimeComplete.Track0.missing_of_cofactor_gap
 #print axioms PrimeComplete.Track0.advance_cross_of_cofactor_layers
 #print axioms PrimeComplete.Track0.twoStep_of_cofactor_layers
+
+-- Eventual Wall: symbolic, independent of production certificates.
+#print axioms PrimeComplete.order_le_orderCeiling
+#print axioms PrimeComplete.orderPrimorial_eq
+#print axioms PrimeComplete.smooth_gpf_le_orderCeiling
+#print axioms PrimeComplete.theta_orderCeiling_le_log_A118478
+#print axioms PrimeComplete.eventualWall_of_logSeparation
+#print axioms PrimeComplete.eventualWall_of_x1z
+#print axioms PrimeComplete.eventualWall_of_xyz
+
+-- Shared OEIS predicate and conditional existence of a greatest term.
+#print axioms PrimeComplete.OEIS.A141399_nonempty
+#print axioms PrimeComplete.OEIS.smoothPairs_mono_order
+#print axioms PrimeComplete.OEIS.A141399_finite_of_eventualWall
+#print axioms PrimeComplete.OEIS.A141399_finite_of_x1z
+#print axioms PrimeComplete.OEIS.A141399_finite_of_xyz
+#print axioms PrimeComplete.OEIS.A141399_has_greatest_of_finite
+#print axioms PrimeComplete.OEIS.A141399_has_greatest_of_x1z
+#print axioms PrimeComplete.OEIS.A141399_has_greatest_of_xyz
