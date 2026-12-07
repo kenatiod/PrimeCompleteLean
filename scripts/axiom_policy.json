@@ -257,7 +257,14 @@
       "PrimeComplete.Track0.threshold_le_G_iff_carrier_missing": [],
       "PrimeComplete.Track0.missing_of_cofactor_gap": [],
       "PrimeComplete.Track0.advance_cross_of_cofactor_layers": [],
-      "PrimeComplete.Track0.twoStep_of_cofactor_layers": []
+      "PrimeComplete.Track0.twoStep_of_cofactor_layers": [],
+      "PrimeComplete.order_le_orderCeiling": [],
+      "PrimeComplete.orderPrimorial_eq": [],
+      "PrimeComplete.smooth_gpf_le_orderCeiling": [],
+      "PrimeComplete.theta_orderCeiling_le_log_A118478": [],
+      "PrimeComplete.eventualWall_of_logSeparation": [],
+      "PrimeComplete.eventualWall_of_x1z": [],
+      "PrimeComplete.eventualWall_of_xyz": []
     },
     "xyz": {
       "Track1.x1z_of_xyz": [],
