@@ -83,5 +83,7 @@ Lean's compiled `native_decide` checks are part of the disclosed trust model;
 the audit rejects unexpected axiom dependencies, including `sorryAx`.
 The headline theorem is `PrimeComplete.OEIS.A141399_closure_of_wall`.
 
-These launchers are candidates for local testing; the earlier proof CI
-does not establish that the launchers themselves work on every platform.
+Both launcher smoke-test matrices passed on Windows, macOS and Linux.
+Ken Clements reports successful full local verification on macOS and Linux
+(December 6, 2026). Native Windows full verification remains pending.
+See the [verification record](../docs/evidence/README.md).

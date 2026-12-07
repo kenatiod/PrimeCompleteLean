@@ -75,4 +75,4 @@ owners for the terminal bound, plus the existing finite-catalogue owner for
 the classification and its corollaries. These are compiled computations,
 not kernel-only reductions. No unproved Wall axiom is introduced.
 The ordinary root build remains independent of the production archive.
-The new headline verification is required before claiming its successful build.
+The headline verification passed in [CI #47695213141](https://github.com/kenatiod/PrimeCompleteLean/actions/runs/47695213141). See the [verification record](docs/evidence/README.md).
