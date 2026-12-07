@@ -17,7 +17,7 @@ open Filter
 
 /-- The integer cutoff immediately below the next prime.
 Using this cutoff avoids a predecessor-index convention. -/
-def orderCeiling (r : ℕ) : ℕ := Nat.nth Nat.Prime r - 1
+noncomputable def orderCeiling (r : ℕ) : ℕ := Nat.nth Nat.Prime r - 1
 
 theorem order_le_orderCeiling (r : ℕ) : r ≤ orderCeiling r := by
   have h := Nat.add_two_le_nth_prime r
