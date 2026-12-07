@@ -12,7 +12,20 @@ This is deliberately a *collaborative* project. Neither the mathematical
 investigation nor its Lean development should be attributed to Ken or to
 ChatGPT working alone.
 
-## Latest verified milestone — December 4, 2026
+## Latest verified milestone — December 6, 2026
+
+**Conditional completeness of OEIS A141399 is Lean-verified.** Assuming
+A118478(r) > A002072(r) for every r > 13, A141399 has exactly 28 terms
+and greatest term 633555. The finite-order obligation is discharged by
+16,369 production Pell certificates; the final theorem and axiom audit
+passed [CI #47695213141](https://github.com/kenatiod/PrimeCompleteLean/actions/runs/47695213141).
+The Wall itself remains open. See the [mathematical note](docs/A141399.md),
+[verification record](docs/evidence/README.md) and
+[cross-platform reproduction instructions](reproduce/README.md).
+Mac and Linux end-to-end local runs are reported; native Windows full
+verification remains pending.
+
+## Earlier verified milestone — December 4, 2026
 
 **The full integrated Lean build passed** ([GitHub Actions run #47471134607](https://github.com/kenatiod/PrimeCompleteLean/actions/runs/47471134607))
 at commit [`9e09a6b`](https://github.com/kenatiod/PrimeCompleteLean/commit/9e09a6b3666b6d155f75b0569cb5e89a205c43f3).
@@ -74,7 +87,7 @@ Our principal **open wall conjecture** is
 If established, this would exclude prime-complete consecutive pairs at
 those orders. It is stronger than the direct claim of nonexistence: the
 two sets may have overlapping numerical ranges without sharing a member.
-The remaining finite orders require separate certification.
+The remaining finite orders have now been certified through order 13.
 
 A related sequence,
 **[A002071](https://oeis.org/A002071)**, counts consecutive smooth pairs,

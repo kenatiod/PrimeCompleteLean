@@ -1,0 +1,89 @@
+# Independently verify the conditional closure of A141399
+
+The verified theorem is **conditional**: if A118478(r) > A002072(r) for
+every r > 13, A141399 contains exactly 28 terms and its greatest term is
+633555. These launchers reproduce the Lean proof and audit; they do not
+prove the Wall hypothesis.
+
+## Requirements
+
+- Git 2.25 or newer ([installation](https://git-scm.com/downloads)).
+- Python 3.9 or newer ([installation](https://www.python.org/downloads/)).
+  On Windows, select the Python launcher or add Python to PATH.
+- Lean's toolchain manager **elan** ([official installation instructions](https://lean-lang.org/install/)).
+  Installing elan is sufficient; the driver installs the exact Lean version.
+- Internet access and adequate free disk space for Lean, Mathlib, certificates
+  and generated compiled modules. A source build if caches are unavailable can
+  require substantial resources. No PARI/GP, SymPy or LC_Solver execution is needed.
+
+Open a new terminal after installing prerequisites. Review the launcher and
+[shared driver](https://raw.githubusercontent.com/kenatiod/PrimeCompleteLean/5cfed6ead1f21897cf426619594f50d1312536ff/reproduce/verify_A141399.py) before executing. Each launcher downloads the same
+driver at an immutable Git commit and checks its Git blob identity.
+
+## Run
+
+Download the appropriate launcher from this directory (use GitHub's raw or
+download button, not the HTML page). From the directory containing it:
+
+| Platform | File | Terminal command |
+| --- | --- | --- |
+| Windows | verify_A141399.bat | `verify_A141399.bat` (Command Prompt), or `.\\verify_A141399.bat` (PowerShell) |
+| macOS | verify_A141399.command | `bash verify_A141399.command` |
+| Linux | verify_A141399.sh | `bash verify_A141399.sh` |
+
+On macOS, optionally run `chmod +x verify_A141399.command` to make it
+executable for double-clicking. Windows can also double-click the batch file;
+it pauses at the end when invoked without arguments. For security, do not
+disable OS protections to run a downloaded file. You can use the Python
+driver directly after reviewing it if desired.
+
+The default parent working directory is `~/A141399` (your home folder).
+Every run creates a new `verify-...` directory; it never deletes previous runs.
+Specify a different parent with `--work-dir "/path/to/work"`, or on Windows
+`--work-dir "C:\\A141399"`. Use a short path on Windows if path lengths cause
+problems. Use `--help` to list options and `--no-cache` to deliberately skip
+the Mathlib cache. The native Windows build needs a supported Lean toolchain
+and C compilation environment; if it fails, send the report. WSL2 is an
+alternative using the Linux launcher, not a native Windows verification.
+
+## What it does
+
+1. Fetches exact commits of the Lean proof and LC Solver certificate archive.
+2. Installs the pinned Lean toolchain using elan and resolves the committed Mathlib manifest.
+3. Requests the Mathlib cache (falls back to source compilation on failure).
+4. Validates the archive and generates Lean modules for orders 1–13.
+5. Builds all 13 orders, the combined theorem and the production axiom audit.
+6. Builds the A141399 theorem and performs the headline transitive axiom audit.
+7. Checks actual Mathlib revision and that the toolchain and manifest are unchanged.
+
+Proof commit: `0bdfe41199c76304e5f54c2b1dd6b0a7e4f0e4f6`.
+
+Archive commit: `0999c433fbb2649b2b499dc25279eb69cbe5a2f3`.
+
+Lean: `leanprover/lean4:v4.33.0-rc1`; Mathlib:
+`6c5a9081e9b704f0d366214e1fd5e68e1538a4b2`.
+
+Prior successful proof CI:
+https://github.com/kenatiod/PrimeCompleteLean/actions/runs/47695213141
+
+## Results
+
+A successful run prints PASS and exits with code zero. The final report
+is `report/summary.json` inside the run directory, alongside the individual
+order logs, both axiom audits, exact checkout revisions and failure details
+if applicable. A failed or interrupted verification is not a proof success.
+If a prerequisite fails before the driver starts, there may be no report;
+send the launcher error in that case.
+
+For independent replication, please return the report directory (or at least
+summary.json and both axiom audit JSON files; on failure, also the failing log).
+Logs can include local paths, so review before sharing.
+
+Lean's compiled `native_decide` checks are part of the disclosed trust model;
+the audit rejects unexpected axiom dependencies, including `sorryAx`.
+The headline theorem is `PrimeComplete.OEIS.A141399_closure_of_wall`.
+
+Both launcher smoke-test matrices passed on Windows, macOS and Linux.
+Ken Clements reports successful full local verification on macOS and Linux
+(December 6, 2026). Native Windows full verification remains pending.
+See the [verification record](../docs/evidence/README.md).

@@ -1,0 +1,87 @@
+name: Production Pell certificates
+
+on:
+  push:
+    branches: [main, "bootstrap/production-pell-certificates"]
+    paths:
+      - ".github/workflows/production-pell.yml"
+      - "scripts/import_pell_certificates.py"
+      - "scripts/check_axioms.py"
+      - "scripts/a141399_axiom_policy.py"
+      - "PrimeComplete/**"
+      - "lakefile.lean"
+      - "lake-manifest.json"
+      - "lean-toolchain"
+  workflow_dispatch:
+    inputs:
+      max_order:
+        description: "Verify every production order from 1 through this order (1–13)"
+        required: true
+        default: "13"
+        type: string
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 360
+    env:
+      MAX_ORDER: ${{ inputs.max_order || '13' }}
+      ARCHIVE_COMMIT: 0999c433fbb2649b2b499dc25279eb69cbe5a2f3
+    steps:
+      - uses: actions/checkout@v4
+      - name: Check requested cutoff
+        shell: bash
+        run: |
+          set -euo pipefail
+          [[ "$MAX_ORDER" =~ ^([1-9]|1[0-3])$ ]]
+          printf 'TAG=Through%02d\n' "$MAX_ORDER" >> "$GITHUB_ENV"
+      - name: Check out pinned production archive
+        uses: actions/checkout@v4
+        with:
+          repository: kenatiod/LC_Solver
+          ref: ${{ env.ARCHIVE_COMMIT }}
+          path: lc-production
+          sparse-checkout: Certificates_v7
+          persist-credentials: false
+      - uses: leanprover/lean-action@v1
+      - name: Import and verify each requested order
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p production-audit
+          git -C lc-production rev-parse HEAD | tee production-audit/archive-commit.txt
+          test "$(git -C lc-production rev-parse HEAD)" = "$ARCHIVE_COMMIT"
+          python3 scripts/import_pell_certificates.py --archive lc-production/Certificates_v7 --max-order "$MAX_ORDER" 2>&1 | tee production-audit/import.log
+          for ((r=1; r<=MAX_ORDER; r++)); do
+            order=$(printf 'Order%02d' "$r")
+            echo "::group::Verify $order"
+            lake build "+PrimeComplete.Certificates.Generated.$TAG.$order" 2>&1 | tee "production-audit/$order.log"
+            echo "::endgroup::"
+          done
+          lake build "+PrimeComplete.Certificates.Generated.$TAG.All" 2>&1 | tee production-audit/assembly.log
+      - name: Audit production theorem dependencies
+        shell: bash
+        run: |
+          set -euo pipefail
+          dir="PrimeComplete/Certificates/Generated/$TAG"
+          lake env lean "$dir/Audit.lean" 2>&1 | tee production-audit/axioms.log
+          cp "$dir/axiom_policy.json" production-audit/axiom_policy.json
+          python3 scripts/check_axioms.py root production-audit/axioms.log --policy "$dir/axiom_policy.json" --report production-audit/axioms.json
+      - name: Build and audit A141399 conditional closure
+        if: env.MAX_ORDER == '13'
+        shell: bash
+        run: |
+          set -euo pipefail
+          lake build +PrimeComplete.OEIS.A141399 2>&1 | tee production-audit/a141399-build.log
+          lake env lean PrimeComplete/OEIS/A141399Audit.lean 2>&1 | tee production-audit/a141399-axioms.log
+          python3 scripts/a141399_axiom_policy.py "PrimeComplete/Certificates/Generated/$TAG/axiom_policy.json" production-audit/a141399-policy.json
+          python3 scripts/check_axioms.py root production-audit/a141399-axioms.log --policy production-audit/a141399-policy.json --report production-audit/a141399-axioms.json
+      - name: Upload production verification evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: production-pell-${{ env.TAG }}
+          path: production-audit/

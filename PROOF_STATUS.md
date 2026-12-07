@@ -1,6 +1,6 @@
 # Proof status
 
-Updated December 5, 2026. PRs #1–#6 are merged into `main`. Hardened CI and Sylvester–Schur passed their combined pre-merge verification. See [AXIOM_AUDIT.md](AXIOM_AUDIT.md) and [SYLVESTER_SCHUR.md](SYLVESTER_SCHUR.md).
+Updated December 6, 2026. PRs #1–#6 are merged into `main`. Hardened CI and Sylvester–Schur passed their combined pre-merge verification. See [AXIOM_AUDIT.md](AXIOM_AUDIT.md) and [SYLVESTER_SCHUR.md](SYLVESTER_SCHUR.md).
 The integrated source milestone passed [CI #47471134607](https://github.com/kenatiod/PrimeCompleteLean/actions/runs/47471134607) at `9e09a6b`; the independent xyz package passed [CI #47127818613](https://github.com/kenatiod/PrimeCompleteLean/actions/runs/47127818613). See Actions for verification of the combined main commit.
 
 | Claim | Current status |
@@ -10,6 +10,8 @@ The integrated source milestone passed [CI #47471134607](https://github.com/kena
 | Prime-complete code count ≤ 2^r − 1 | **Checked** `primeComplete_ncard_le`, `fullSupportCodeBound_proved`; nonempty odd-coordinate subsets, Størmer injectivity; merged PR #8, [CI #47574169914](https://github.com/kenatiod/PrimeCompleteLean/actions/runs/47574169914), standard axioms only |
 | OEIS A118478 and A002072 existence/specification lemmas | **Checked** in `Spine.lean`: attained extrema, prime-complete squeeze and wall exclusion |
 | A118478(r) > A002072(r) for r > 13 | **Open mathematical conjecture** |
+| Finite-order bound through order 13 | **Checked** `smallOrderCertificate_proved`; 16,369 production rows |
+| Conditional exact completeness of A141399 | **Checked** `PrimeComplete.OEIS.A141399_closure_of_wall`: exact catalogue, 28 terms, greatest 633555, assuming the Wall alone |
 | No prime-complete consecutive pairs of order > 8 | **Open mathematical conjecture** |
 | Terminal bound: no prime-complete pair starts above 633555 | **Open mathematical conjecture**; expressed explicitly as `Brocard.TerminalPairBound` |
 | If the terminal bound holds, Brocard solutions have pair start at most 633555 | **Lean-checked conditional theorem** `Brocard.brocard_pair_bounded` |
@@ -142,4 +144,8 @@ At `d12ce0f`, [root #47579313751](https://github.com/kenatiod/PrimeCompleteLean/
 
 ## Per-order certificate infrastructure (merged PR #12)
 
-At `ba84b00`, [root CI #47589690804](https://github.com/kenatiod/PrimeCompleteLean/actions/runs/47589690804) passed 183/183 principal audits and 8/8 generated fixture audits; [xyz CI #47589690792](https://github.com/kenatiod/PrimeCompleteLean/actions/runs/47589690792) passed 7/7. Merged as `8a13bb0`. All ten new general declarations are standard-only. Actual order-13 certificate verification remains outstanding.
+At `ba84b00`, [root CI #47589690804](https://github.com/kenatiod/PrimeCompleteLean/actions/runs/47589690804) passed 183/183 principal audits and 8/8 generated fixture audits; [xyz CI #47589690792](https://github.com/kenatiod/PrimeCompleteLean/actions/runs/47589690792) passed 7/7. Merged as `8a13bb0`. All ten new general declarations are standard-only. Actual order-13 certificate verification was completed in PR #15 (see below).
+
+## Production A141399 conditional closure (PR #15)
+
+See [mathematical note](docs/A141399.md) and [verification record](docs/evidence/README.md). The production and headline audits passed in CI #47695213141. This supersedes the previously outstanding finite-order obligation. The Wall and unconditional termination remain open.
