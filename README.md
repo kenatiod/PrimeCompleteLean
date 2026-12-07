@@ -22,8 +22,8 @@ passed [CI #47695213141](https://github.com/kenatiod/PrimeCompleteLean/actions/r
 The Wall itself remains open. See the [mathematical note](docs/A141399.md),
 [verification record](docs/evidence/README.md) and
 [cross-platform reproduction instructions](reproduce/README.md).
-Mac and Linux end-to-end local runs are reported; native Windows full
-verification remains pending.
+End-to-end local verification on macOS, Linux and native Windows has
+been reported by Ken Clements (December 6–7, 2026).
 
 ## Earlier verified milestone — December 4, 2026
 

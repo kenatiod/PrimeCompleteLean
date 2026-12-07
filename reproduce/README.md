@@ -10,15 +10,91 @@ prove the Wall hypothesis.
 - Git 2.25 or newer ([installation](https://git-scm.com/downloads)).
 - Python 3.9 or newer ([installation](https://www.python.org/downloads/)).
   On Windows, select the Python launcher or add Python to PATH.
-- Lean's toolchain manager **elan** ([official installation instructions](https://lean-lang.org/install/)).
+- Lean's toolchain manager **elan** ([official installation instructions](https://lean-lang.org/install/manual/)).
   Installing elan is sufficient; the driver installs the exact Lean version.
 - Internet access and adequate free disk space for Lean, Mathlib, certificates
   and generated compiled modules. A source build if caches are unavailable can
   require substantial resources. No PARI/GP, SymPy or LC_Solver execution is needed.
 
 Open a new terminal after installing prerequisites. Review the launcher and
-[shared driver](https://raw.githubusercontent.com/kenatiod/PrimeCompleteLean/5cfed6ead1f21897cf426619594f50d1312536ff/reproduce/verify_A141399.py) before executing. Each launcher downloads the same
+[shared driver](https://raw.githubusercontent.com/kenatiod/PrimeCompleteLean/8f8b16eb2340c78b60825b1001028a57871f03dc/reproduce/verify_A141399.py) before executing. Each launcher downloads the same
 driver at an immutable Git commit and checks its Git blob identity.
+
+## Standalone command-line prerequisites
+
+No VS Code, IDE or editor extension is needed. The launcher reports all
+missing Git/Elan prerequisites together, with commands for the current OS.
+To display the instructions even when both tools are installed, pass
+`--install-help` to the launcher.
+
+### Windows (PowerShell or Command Prompt)
+
+Install only the missing tools:
+
+```powershell
+winget install --id Git.Git -e --source winget
+winget install --id Lean.Elan -e --source winget
+```
+
+If the Elan package is unavailable, download the official installer,
+review it, then run:
+
+```powershell
+curl.exe -L https://elan.lean-lang.org/elan-init.ps1 -o elan-init.ps1
+powershell.exe -ExecutionPolicy Bypass -File elan-init.ps1
+```
+
+If WinGet itself is unavailable, use the official
+[Git for Windows installer](https://git-scm.com/download/win).
+
+### macOS (Terminal)
+
+For Git, choose one:
+
+```sh
+xcode-select --install
+# or, if Homebrew is installed:
+brew install git
+```
+
+For Elan, download and review the official installer before running it:
+
+```sh
+curl -fsSL https://elan.lean-lang.org/elan-init.sh -o elan-init.sh
+sh elan-init.sh
+```
+
+### Linux (Terminal)
+
+Install Git and curl using the package manager appropriate to your distribution:
+
+```sh
+sudo apt-get update && sudo apt-get install git curl  # Debian/Ubuntu
+sudo dnf install git curl                           # Fedora/RHEL
+sudo pacman -S git curl                             # Arch
+sudo zypper install git curl                        # openSUSE
+```
+
+Choose just one of the above, then download and review the Elan installer:
+
+```sh
+curl -fsSL https://elan.lean-lang.org/elan-init.sh -o elan-init.sh
+sh elan-init.sh
+```
+
+On all platforms, close and reopen the terminal after installation.
+Confirm the tools are available:
+
+```text
+git --version
+elan --version
+```
+
+The verification driver installs the exact pinned Lean toolchain. You do
+not need to select or install a different Lean version manually.
+The launcher never runs the prerequisite installers automatically.
+See [official Elan CLI instructions](https://github.com/leanprover/elan#manual-installation)
+and [Git installation instructions](https://git-scm.com/downloads).
 
 ## Run
 
@@ -85,5 +161,8 @@ The headline theorem is `PrimeComplete.OEIS.A141399_closure_of_wall`.
 
 Both launcher smoke-test matrices passed on Windows, macOS and Linux.
 Ken Clements reports successful full local verification on macOS and Linux
-(December 6, 2026). Native Windows full verification remains pending.
+(December 6, 2026) and native Windows (December 7, 2026), all using the
+original launcher revision a83fa2f. The revised launchers add CLI prerequisite
+instructions without changing the proof or certificate pins. External review
+remains pending.
 See the [verification record](../docs/evidence/README.md).

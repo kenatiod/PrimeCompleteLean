@@ -26,6 +26,8 @@ jobs:
           python-version: "3.12"
       - name: Driver syntax check
         run: python -m py_compile reproduce/verify_A141399.py
+      - name: Prerequisite diagnostic unit tests
+        run: python -m unittest discover -s reproduce -p test_prerequisites.py
       - name: Linux launcher help
         if: runner.os == 'Linux'
         run: bash reproduce/verify_A141399.sh --help
@@ -36,3 +38,13 @@ jobs:
         if: runner.os == 'Windows'
         shell: cmd
         run: reproduce\verify_A141399.bat --help
+      - name: Linux CLI installation help
+        if: runner.os == 'Linux'
+        run: bash reproduce/verify_A141399.sh --install-help
+      - name: macOS CLI installation help
+        if: runner.os == 'macOS'
+        run: bash reproduce/verify_A141399.command --install-help
+      - name: Windows CLI installation help
+        if: runner.os == 'Windows'
+        shell: cmd
+        run: reproduce\verify_A141399.bat --install-help

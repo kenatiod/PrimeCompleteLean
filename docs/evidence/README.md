@@ -1,6 +1,6 @@
 # A141399 conditional closure — verification record
 
-December 6, 2026.
+December 6, 2026; reproduction status updated December 7, 2026.
 
 The verified result is conditional on the Wall, not a proof of the Wall.
 
@@ -31,9 +31,9 @@ launcher smoke-test matrices passed on Linux, macOS and Windows. These
 are driver startup tests, not full proof builds.
 
 Ken Clements reports successful end-to-end local runs on macOS and Linux
-on December 6, 2026. Individual local report files have not yet been
-collected in the repository. Native Windows full verification is pending;
-Windows startup passed CI. External SeqFan replication has not yet been
-reported.
+on December 6, 2026, and a successful native Windows run (PASS) on
+December 7, 2026. Individual local report files have not yet been
+collected in the repository. All three OS reports concern the original
+launcher revision. External SeqFan replication has not yet been reported.
 
 See [reproduction instructions](../../reproduce/README.md).
