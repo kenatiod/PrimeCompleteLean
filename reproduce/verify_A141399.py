@@ -21,19 +21,74 @@ PROOF_URL = "https://github.com/kenatiod/PrimeCompleteLean.git"
 ARCHIVE_URL = "https://github.com/kenatiod/LC_Solver.git"
 
 
-def executable(name):
+def installation_help(missing, system=None):
+    """Print commands for missing tools only; never run installers automatically."""
+    system = system or platform.system()
+    lines = ["Missing prerequisites: " + ", ".join(missing),
+             "Install the missing command-line tools; VS Code is not required."]
+    if "git" in missing:
+        if system == "Windows":
+            lines += ["Git (PowerShell or Command Prompt):",
+                      "  winget install --id Git.Git -e --source winget",
+                      "  If winget is unavailable: https://git-scm.com/download/win"]
+        elif system == "Darwin":
+            lines += ["Git (Terminal; choose one):",
+                      "  xcode-select --install",
+                      "  brew install git   # if Homebrew is already installed"]
+        elif system == "Linux":
+            lines += ["Git (choose the command for your distribution):",
+                      "  sudo apt-get update && sudo apt-get install git curl  # Debian/Ubuntu",
+                      "  sudo dnf install git curl  # Fedora/RHEL",
+                      "  sudo pacman -S git curl  # Arch",
+                      "  sudo zypper install git curl  # openSUSE"]
+        else:
+            lines += ["Git: https://git-scm.com/downloads"]
+    if "elan" in missing:
+        if system == "Windows":
+            lines += ["Elan (PowerShell or Command Prompt):",
+                      "  winget install --id Lean.Elan -e --source winget",
+                      "  Alternatively, download the official installer, review it, and run:",
+                      "  curl.exe -L https://elan.lean-lang.org/elan-init.ps1 -o elan-init.ps1",
+                      "  powershell.exe -ExecutionPolicy Bypass -File elan-init.ps1"]
+        elif system in ("Darwin", "Linux"):
+            lines += ["Elan (Terminal; curl is required):",
+                      "  curl -fsSL https://elan.lean-lang.org/elan-init.sh -o elan-init.sh",
+                      "  sh elan-init.sh  # after reviewing the downloaded script",
+                      "  On Linux install curl with your package manager if necessary."]
+        else:
+            lines += ["Elan: https://github.com/leanprover/elan#manual-installation"]
+    if any(name in missing for name in ("lean", "lake")):
+        lines += ["Lean/Lake launchers missing: check or repair your Elan installation.",
+                  "  https://github.com/leanprover/elan#manual-installation"]
+    lines += ["Close and reopen your terminal after installing.",
+              "Confirm: git --version; elan --version (run separately on Windows).",
+              "Then rerun the verification launcher.",
+              "Manual CLI instructions: https://lean-lang.org/install/manual/"]
+    return "\n".join(lines)
+
+
+def find_executable(name):
     home = Path(os.environ.get("ELAN_HOME", str(Path.home() / ".elan")))
     suffix = ".exe" if os.name == "nt" else ""
     candidate = home / "bin" / (name + suffix)
     if name in ("elan", "lake", "lean") and candidate.is_file():
         return str(candidate)
-    path = shutil.which(name)
+    return shutil.which(name)
+
+
+def executable(name):
+    path = find_executable(name)
     if not path:
-        raise RuntimeError(f"{name} is missing. Install Git (https://git-scm.com/downloads) "
-                           "and Lean via elan (https://lean-lang.org/install/) as needed, "
-                           "then reopen the terminal and rerun.")
+        raise RuntimeError(installation_help([name]))
     return path
 
+
+def prerequisites():
+    paths = {name: find_executable(name) for name in ("git", "elan")}
+    missing = [name for name, path in paths.items() if not path]
+    if missing:
+        raise RuntimeError(installation_help(missing))
+    return paths["git"], paths["elan"]
 
 def run(args, cwd, log, quiet=False):
     args = [str(x) for x in args]
@@ -71,7 +126,12 @@ def main():
                         help="parent for a fresh run directory (default: ~/A141399)")
     parser.add_argument("--no-cache", action="store_true",
                         help="skip Mathlib cache download; build dependencies from source")
+    parser.add_argument("--install-help", action="store_true",
+                        help="show standalone CLI installation commands and exit")
     args = parser.parse_args()
+    if args.install_help:
+        print(installation_help(["git", "elan"]))
+        return 0
     if sys.version_info < (3, 9):
         parser.error("Python 3.9 or newer is required")
     if hasattr(sys.stdout, "reconfigure"):
@@ -101,7 +161,7 @@ def main():
     print(f"Working directory: {root}\nReports: {logs}", flush=True)
     save()
     try:
-        git, elan = executable("git"), executable("elan")
+        git, elan = prerequisites()
         summary["git"] = run([git, "--version"], root, logs / "git-version.log", quiet=True)
         summary["elan"] = run([elan, "--version"], root, logs / "elan-version.log", quiet=True)
         proof, archive = root / "proof", root / "archive"
