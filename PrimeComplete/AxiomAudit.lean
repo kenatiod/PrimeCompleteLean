@@ -268,3 +268,9 @@ set_option pp.fullNames true
 #print axioms PrimeComplete.isPrimeComplete_iff_track0
 #print axioms PrimeComplete.isPrimeComplete_iff_track1
 #print axioms PrimeComplete.isPrimeComplete_pair_iff
+
+-- Finiteness implications for Brocard's equation.
+#print axioms PrimeComplete.OEIS.brocard_finite_of_A141399_finite
+#print axioms PrimeComplete.OEIS.brocard_finite_of_eventualWall
+#print axioms PrimeComplete.OEIS.brocard_finite_of_x1z
+#print axioms PrimeComplete.OEIS.brocard_finite_of_xyz
