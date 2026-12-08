@@ -2,7 +2,7 @@ name: Production Pell certificates
 
 on:
   push:
-    branches: [main, "bootstrap/production-pell-certificates", "bootstrap/eventual-wall-x1z"]
+    branches: [main, "bootstrap/production-pell-certificates", "bootstrap/eventual-wall-x1z", "bootstrap/prime-complete-foundation"]
     paths:
       - ".github/workflows/production-pell.yml"
       - "scripts/import_pell_certificates.py"
