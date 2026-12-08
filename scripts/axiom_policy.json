@@ -290,7 +290,11 @@
       "PrimeComplete.OEIS.erdos_398_of_A141399_exact": [],
       "PrimeComplete.isPrimeComplete_iff_track0": [],
       "PrimeComplete.isPrimeComplete_iff_track1": [],
-      "PrimeComplete.isPrimeComplete_pair_iff": []
+      "PrimeComplete.isPrimeComplete_pair_iff": [],
+      "PrimeComplete.OEIS.brocard_finite_of_A141399_finite": [],
+      "PrimeComplete.OEIS.brocard_finite_of_eventualWall": [],
+      "PrimeComplete.OEIS.brocard_finite_of_x1z": [],
+      "PrimeComplete.OEIS.brocard_finite_of_xyz": []
     },
     "xyz": {
       "Track1.x1z_of_xyz": [],

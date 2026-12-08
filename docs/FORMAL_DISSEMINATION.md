@@ -1,9 +1,8 @@
 # Reusable prime-completeness and conditional Erdős #398
 
-**Development branch; new declarations await CI.** The original conditional
-Brocard theorem has passed the standard-only axiom audit on main at
-[6579ee8](https://github.com/kenatiod/PrimeCompleteLean/commit/6579ee87b256493deed5403b01d43b33a95442ba)
-([CI](https://github.com/kenatiod/PrimeCompleteLean/actions/runs/47924304396)).
+The core API and both exact conditional Brocard implications passed all
+post-merge workflows at [9a1bcbf](https://github.com/kenatiod/PrimeCompleteLean/commit/9a1bcbf6c2060ffcc5032c125fad9747286cf1f3)
+([CI](https://github.com/kenatiod/PrimeCompleteLean/actions/runs/48149333570)).
 
 ## Mathematical interface
 
@@ -24,6 +23,17 @@ The former uses the weaker hypothesis that 633555 is the greatest
 term; the latter assumes exact equality with the 28 known terms.
 Neither proves closure of A141399 or unconditionally resolves Erdős #398.
 The finite arithmetic proof uses ordinary Lean tactics, not native_decide.
+
+## Finiteness implications
+
+The additional proposed declarations (pending CI) separate finiteness from
+exact classification. `brocard_finite_of_A141399_finite` uses only the
+Mathlib-only core. An index below 4 is in a finite initial interval; every
+other solution gives a positive prime-complete pair start k and satisfies
+n <= n! = 4*k*(k+1). Thus a finite union of finite intervals covers all
+solution indices. The three corollaries in A141399Finiteness apply this
+result to an eventual Wall, x1z and xyz, respectively. No terminal value,
+production certificates, or unconditional finiteness assertion is needed.
 
 ## Dissemination roadmap
 

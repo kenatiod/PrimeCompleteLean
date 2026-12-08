@@ -46,4 +46,25 @@ theorem erdos_398_of_A141399_exact (h : A141399 = A141399Known) :
     {n : ℕ | ∃ x : ℕ, n.factorial + 1 = x ^ 2} = {4, 5, 7} :=
   erdos_398_of_A141399_greatest (h.symm ▸ A141399Known_greatest)
 
+/-- Finiteness of A141399, without a specified terminal term, suffices
+for finiteness of the natural-number solutions of Brocard's equation. -/
+theorem brocard_finite_of_A141399_finite (h : A141399.Finite) :
+    {n : ℕ | ∃ x : ℕ, n.factorial + 1 = x ^ 2}.Finite := by
+  refine ((Set.finite_Iio 4).union
+    (h.biUnion fun k _ => Set.finite_Iic (4 * (k * (k + 1))))).subset ?_
+  rintro n ⟨x, hx⟩
+  by_cases hn : n < 4
+  · exact Or.inl hn
+  · right
+    obtain ⟨k, -, hk⟩ := Brocard.brocard_to_consecutive_pair (by omega) hx
+    have hpc := Brocard.factorial_pair_prime_complete (by omega) hk
+    have hk0 : 0 < k := by
+      rcases Nat.eq_zero_or_pos k with rfl | h0
+      · exact absurd (by simpa using hk) (Nat.factorial_ne_zero n)
+      · exact h0
+    refine Set.mem_biUnion ⟨hk0, ?_⟩ ?_
+    · exact hpc
+    · show n ≤ 4 * (k * (k + 1))
+      rw [← hk]; exact Nat.self_le_factorial n
+
 end PrimeComplete.OEIS

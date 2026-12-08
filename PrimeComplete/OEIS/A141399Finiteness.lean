@@ -1,4 +1,4 @@
-import PrimeComplete.OEIS.A141399Basic
+import PrimeComplete.OEIS.A141399Brocard
 import PrimeComplete.Track1.EventualWall
 
 /-! # Conditional termination of A141399
@@ -53,5 +53,20 @@ theorem A141399_has_greatest_of_x1z (h : _root_.Track1.X1Z) :
 theorem A141399_has_greatest_of_xyz (h : _root_.Track1.XYZ) :
     ∃ M : ℕ, IsGreatest A141399 M :=
   A141399_has_greatest_of_finite (A141399_finite_of_xyz h)
+
+/-- An eventual Wall suffices for finiteness of Brocard solutions, without
+requiring the Wall to begin at any specified order. -/
+theorem brocard_finite_of_eventualWall
+    (h : ∃ R : ℕ, ∀ r : ℕ, R < r → wallAt r) :
+    {n : ℕ | ∃ x : ℕ, n.factorial + 1 = x ^ 2}.Finite :=
+  brocard_finite_of_A141399_finite (A141399_finite_of_eventualWall h)
+
+theorem brocard_finite_of_x1z (h : _root_.Track1.X1Z) :
+    {n : ℕ | ∃ x : ℕ, n.factorial + 1 = x ^ 2}.Finite :=
+  brocard_finite_of_A141399_finite (A141399_finite_of_x1z h)
+
+theorem brocard_finite_of_xyz (h : _root_.Track1.XYZ) :
+    {n : ℕ | ∃ x : ℕ, n.factorial + 1 = x ^ 2}.Finite :=
+  brocard_finite_of_A141399_finite (A141399_finite_of_xyz h)
 
 end PrimeComplete.OEIS
