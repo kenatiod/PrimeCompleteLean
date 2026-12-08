@@ -248,3 +248,23 @@ set_option pp.fullNames true
 #print axioms PrimeComplete.OEIS.A141399_has_greatest_of_finite
 #print axioms PrimeComplete.OEIS.A141399_has_greatest_of_x1z
 #print axioms PrimeComplete.OEIS.A141399_has_greatest_of_xyz
+
+-- Reusable prime-completeness and standalone conditional Brocard proof.
+#print axioms PrimeComplete.isPrimeComplete_two_dvd
+#print axioms PrimeComplete.isPrimeComplete_ne_zero
+#print axioms PrimeComplete.isPrimeComplete_one_lt
+#print axioms PrimeComplete.not_isPrimeComplete_zero
+#print axioms PrimeComplete.not_isPrimeComplete_one
+#print axioms PrimeComplete.isPrimeComplete_iff_downward
+#print axioms PrimeComplete.isPrimeComplete_congr
+#print axioms PrimeComplete.isPrimeComplete_factorial
+#print axioms PrimeComplete.isPrimeComplete_primorial
+#print axioms PrimeComplete.isPrimeComplete_mul_iff
+#print axioms PrimeComplete.OEIS.mem_A141399_iff
+#print axioms PrimeComplete.OEIS.terminalPairBound_of_A141399_greatest
+#print axioms PrimeComplete.OEIS.erdos_398_of_A141399_greatest
+#print axioms PrimeComplete.OEIS.A141399Known_greatest
+#print axioms PrimeComplete.OEIS.erdos_398_of_A141399_exact
+#print axioms PrimeComplete.isPrimeComplete_iff_track0
+#print axioms PrimeComplete.isPrimeComplete_iff_track1
+#print axioms PrimeComplete.isPrimeComplete_pair_iff

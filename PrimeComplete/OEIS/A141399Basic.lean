@@ -1,4 +1,4 @@
-import PrimeComplete.Spine
+import PrimeComplete.Core.Brocard
 
 /-! Shared OEIS set, independent of both conjectures and production data. -/
 namespace PrimeComplete.OEIS
