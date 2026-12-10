@@ -307,7 +307,22 @@
       "PrimeComplete.complementaryProduct_eq_primorial_div": [],
       "PrimeComplete.refined_support_deficit": [],
       "PrimeComplete.not_primeComplete_of_supportDeficit_pos": [],
-      "PrimeComplete.not_primeComplete_of_sdl": []
+      "PrimeComplete.not_primeComplete_of_sdl": [],
+      "PrimeComplete.largestSubsetProduct_le_pow": [],
+      "PrimeComplete.supportDeficit_ge_succ_of_pow_lt": [],
+      "PrimeComplete.core_support_subset": [],
+      "PrimeComplete.core_mul_complementaryProduct": [],
+      "PrimeComplete.branchQuality_bounds": [],
+      "PrimeComplete.fullSupport_iff_complementaryProduct_dvd": [],
+      "PrimeComplete.fullSupport_iff_branch_factorization": [],
+      "PrimeComplete.fullSupport_branch_floor": [],
+      "PrimeComplete.branchCeiling_iff_coefficient_lt": [],
+      "PrimeComplete.branchCeiling_of_strongCeiling": [],
+      "PrimeComplete.not_fullSupport_of_branchCeiling": [],
+      "PrimeComplete.primeComplete_exactSmoothOrder": [],
+      "PrimeComplete.wallAt_of_strongCeilingAt": [],
+      "PrimeComplete.no_primeComplete_of_branchCeilingFrom": [],
+      "PrimeComplete.OEIS.A141399_finite_of_eventualBranchCeiling": []
     },
     "xyz": {
       "Track1.x1z_of_xyz": [],

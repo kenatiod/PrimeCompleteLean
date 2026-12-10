@@ -289,3 +289,20 @@ set_option pp.fullNames true
 #print axioms PrimeComplete.refined_support_deficit
 #print axioms PrimeComplete.not_primeComplete_of_supportDeficit_pos
 #print axioms PrimeComplete.not_primeComplete_of_sdl
+
+-- Branch-ceiling theory (standard axioms only).
+#print axioms PrimeComplete.largestSubsetProduct_le_pow
+#print axioms PrimeComplete.supportDeficit_ge_succ_of_pow_lt
+#print axioms PrimeComplete.core_support_subset
+#print axioms PrimeComplete.core_mul_complementaryProduct
+#print axioms PrimeComplete.branchQuality_bounds
+#print axioms PrimeComplete.fullSupport_iff_complementaryProduct_dvd
+#print axioms PrimeComplete.fullSupport_iff_branch_factorization
+#print axioms PrimeComplete.fullSupport_branch_floor
+#print axioms PrimeComplete.branchCeiling_iff_coefficient_lt
+#print axioms PrimeComplete.branchCeiling_of_strongCeiling
+#print axioms PrimeComplete.not_fullSupport_of_branchCeiling
+#print axioms PrimeComplete.primeComplete_exactSmoothOrder
+#print axioms PrimeComplete.wallAt_of_strongCeilingAt
+#print axioms PrimeComplete.no_primeComplete_of_branchCeilingFrom
+#print axioms PrimeComplete.OEIS.A141399_finite_of_eventualBranchCeiling
