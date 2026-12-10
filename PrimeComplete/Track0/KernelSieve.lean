@@ -34,7 +34,7 @@ theorem strip_spec (fuel : ℕ) {p n : ℕ} (hp : p.Prime)
     · have he : n / p * p = n := Nat.div_mul_cancel hd
       have hpos : 0 < n / p := by
         by_contra h
-        have hz : n / p = 0 := by omega
+        have hz : n / p = 0 := Nat.eq_zero_of_not_pos h
         rw [hz, zero_mul] at he
         omega
       have hle : n / p * 2 ≤ n := by
@@ -52,8 +52,9 @@ theorem strip_spec (fuel : ℕ) {p n : ℕ} (hp : p.Prime)
         intro h
         exact hqp ((Nat.prime_dvd_prime_iff_eq hq hp).mp h)
       have hdiv : q ∣ n ↔ q ∣ n / p := by
-        rw [← he, hq.dvd_mul]
-        simp [hnp]
+        calc
+          q ∣ n ↔ q ∣ (n / p) * p := Iff.of_eq (congrArg (fun a : ℕ => q ∣ a) he.symm)
+          _ ↔ q ∣ n / p := by rw [hq.dvd_mul]; simp [hnp]
       exact hdiv.trans (h4 q hq hqp)
     · simp [strip, hd, hn]
 
@@ -99,7 +100,7 @@ theorem scan_spec (fuel : ℕ) (ps : List ℕ)
     have hprime' : ∀ q ∈ ps, q.Prime := fun q hq => hp q (by simp [hq])
     by_cases h1 : n = 1
     · subst n
-      simp only [scan, if_pos rfl, true_iff]
+      simp only [scan, if_true, true_iff]
       exact ⟨0, by simp, by intro q hq; simp [hq.not_dvd_one]⟩
     · by_cases hd : p ∣ n
       · obtain ⟨hpos,hle,hnp,hother⟩ := strip_spec fuel hprime hn hb
@@ -169,7 +170,7 @@ theorem cutoff_lt_37 {n b : ℕ} (hn : 0 < n) (hb : n < 7420738134810)
   have hd : (∏ p ∈ s, p) ∣ n := by
     apply Finset.prod_primes_dvd
     · intro p hp
-      exact (hsp p hp).1
+      exact (hsp p hp).1.prime
     · intro p hp
       exact (hs p (hsp p hp).1).mpr (by have := (hsp p hp).2; omega)
   have he : (∏ p ∈ s, p) = 7420738134810 := by decide +kernel
@@ -206,6 +207,7 @@ theorem scan_primeComplete_iff {n : ℕ} (hn : 1 < n) (hb : n < 2^39) :
     refine ⟨k.val, by have := k.isLt; omega, ?_⟩
     intro q hq
     rw [hs q hq, ← List.mem_toFinset, he, Nat.mem_primesBelow]
+    change q ≤ b ↔ q < b+1 ∧ q.Prime
     exact ⟨fun h => ⟨by omega,hq⟩, fun h => by omega⟩
 
 def pairSieve (m : ℕ) : Bool := scan 39 primes (m*(m+1))
