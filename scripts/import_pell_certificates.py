@@ -82,7 +82,7 @@ def balanced(items, combine):
     return combine(balanced(items[:mid],combine),balanced(items[mid:],combine))
 
 
-def generate(archive,repo,maximum,group):
+def generate(archive,repo,maximum,group,*,kernel_only=False):
     require(1<=maximum<=18 and group>=1,"invalid order or chunk grouping")
     archive=Path(archive)
     repo=Path(repo)
@@ -92,6 +92,7 @@ def generate(archive,repo,maximum,group):
     size=config["shard_size"]
     require(type(size) is int and size>0,"invalid shard size")
     tag=f"Through{maximum:02d}"
+    tactic = "decide +kernel" if kernel_only else "native_decide"
     module=f"PrimeComplete.Certificates.Generated.{tag}"
     ns=f"{NS}.{tag}"
     dest=repo/"PrimeComplete"/"Certificates"/"Generated"/tag
@@ -129,7 +130,7 @@ def generate(archive,repo,maximum,group):
                 body+="def rows : List CompactRow := [\n"+",\n".join(s for _,s in records)+"\n]\n\n"
                 body+="def parameters : List ℕ := ["+", ".join(str(d) for d,_ in records)+"]\n\n"
                 body+="set_option maxRecDepth 8192 in\nset_option maxHeartbeats 0 in\n"
-                body+="theorem check : CompactRowsValid 633555 rows ∧ rows.map CompactRow.d = parameters := by\n  native_decide\n\n"
+                body+="theorem check : CompactRowsValid 633555 rows ∧ rows.map CompactRow.d = parameters := by\n  "+tactic+"\n\n"
                 body+="theorem bounds : ParameterBounds 633555 parameters := by\n  rw [← check.2]\n  exact parameterBounds_of_rows rows check.1\n\n"
                 body+=f"end {cn}\n"
                 write(stage/name/(chunk+".lean"),body)
@@ -145,7 +146,7 @@ def generate(archive,repo,maximum,group):
             body+=f"def parameters : List ℕ := {plist}\n\n"
             body+=f"theorem bounds : ParameterBounds 633555 parameters :=\n  {pproof}\n\n"
             body+="set_option maxRecDepth 8192 in\nset_option maxHeartbeats 0 in\n"
-            body+=f"theorem coverage : parameterSpace (smallSupport {r}) ⊆ parameters.toFinset := by\n  native_decide\n\n"
+            body+=f"theorem coverage : parameterSpace (smallSupport {r}) ⊆ parameters.toFinset := by\n  "+tactic+"\n\n"
             body+=f"theorem orderBoundAt : OrderBoundAt {r} 633555 :=\n  orderBoundAt_of_parameterBounds (by decide) parameters coverage bounds\n\nend {prefix}\n"
             write(stage/(name+".lean"),body)
             orders.append(name)
@@ -161,6 +162,8 @@ def generate(archive,repo,maximum,group):
             audits[f"{ns}.smallOrderCertificate_proved"]=allowners.copy()
         body+=f"\nend {ns}\n"
         write(stage/"All.lean",body)
+        if kernel_only:
+            audits = {name: [] for name in audits}
         write(stage/"Audit.lean",f"import {module}.All\n\nset_option pp.fullNames true\n\n"+
               "\n".join("#print axioms "+name for name in audits)+"\n")
         write(stage/"axiom_policy.json",json.dumps(
@@ -184,8 +187,10 @@ def main():
     p.add_argument("--max-order",type=int,default=13)
     p.add_argument("--group-shards",type=int,default=1,
                    help="number of v7 shards per Lean chunk (default 1)")
+    p.add_argument("--kernel-only", action="store_true",
+                   help="generate decide +kernel checks and forbid native computation in audit")
     a=p.parse_args()
-    generate(a.archive,a.repo,a.max_order,a.group_shards)
+    generate(a.archive,a.repo,a.max_order,a.group_shards,kernel_only=a.kernel_only)
 
 
 if __name__=="__main__":
