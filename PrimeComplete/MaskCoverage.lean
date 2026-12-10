@@ -16,6 +16,7 @@ No global powerset membership computation is needed.
 
 namespace PrimeComplete.PellCertificate.Compact
 
+open Nat.Stormer
 open scoped BigOperators
 
 def maskParameter : List ℕ → ℕ → ℕ
@@ -64,7 +65,8 @@ theorem exists_maskParameter (ps : List ℕ) (hnd : ps.Nodup)
         omega
       · have hm : (2*k+1)%2 = 1 := by omega
         have hd : (2*k+1)/2 = k := by omega
-        simp [maskParameter, hm, hd, hval, hprod, hpO]
+        rw [hprod]
+        simp [maskParameter, hm, hd, hval, hpO]
     · refine ⟨2*k, ?_, ?_, ?_⟩
       · simp only [List.length_cons, pow_succ]
         omega
@@ -78,7 +80,8 @@ theorem exists_maskParameter (ps : List ℕ) (hnd : ps.Nodup)
         omega
       · have hm : (2*k)%2 = 0 := by omega
         have hd : (2*k)/2 = k := by omega
-        simp [maskParameter, hm, hd, hval, hprod, hpO]
+        rw [hprod]
+        simp [maskParameter, hm, hd, hval, hpO]
 
 /-- A parameter from the nonempty-subset space has a positive mask. -/
 theorem parameterSpace_exists_mask (ps : List ℕ) (hnd : ps.Nodup)
