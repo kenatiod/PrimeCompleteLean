@@ -168,13 +168,23 @@ def generate(archive,repo,maximum,group,*,kernel_only=False):
             print(f"order {r:2d}: {(1<<r)-1:7d} rows; {len(imports)} chunks",flush=True)
         allname=f"{ns}.all_orders"
         audits[allname]=allowners.copy()
-        body="\n".join(f"import {module}.{n}" for n in orders)+f"\n\nnamespace {ns}\n\n"
+        body="\n".join(f"import {module}.{n}" for n in orders)
+        if kernel_only and maximum==13:
+            body+="\nimport PrimeComplete.OEIS.A141399Basic"
+        body+=f"\n\nnamespace {ns}\n\n"
         body+=f"theorem all_orders : OrderBound {maximum} 633555 := by\n"
         body+="  apply orderBound_of_at\n  intro r hr hR\n  interval_cases r\n"
         body+="\n".join(f"  · exact {n}.orderBoundAt" for n in orders)+"\n"
         if maximum==13:
             body+="\ntheorem smallOrderCertificate_proved : SmallOrderCertificate := all_orders\n"
             audits[f"{ns}.smallOrderCertificate_proved"]=allowners.copy()
+            if kernel_only:
+                body+="\n/-- Under the Wall, the kernel-certified finite orders exclude every larger start. -/\n"
+                body+="theorem terminalPairBound_of_wall_certified (wall : wallConjecture) :\n    Brocard.TerminalPairBound :=\n  PrimeComplete.terminalPairBound_of_wall wall smallOrderCertificate_proved\n"
+                audits[f"{ns}.terminalPairBound_of_wall_certified"]=[]
+                body+="\n/-- The conditional terminal bound written directly in OEIS notation. -/\n"
+                body+="theorem A141399_no_term_above_of_wall\n    (wall : ∀ r : ℕ, 13 < r → A002072 r < A118478 r) :\n    ∀ m ∈ PrimeComplete.OEIS.A141399, m ≤ 633555 := by\n  intro m hm\n  by_contra hn\n  exact terminalPairBound_of_wall_certified wall m (by omega) hm.2\n"
+                audits[f"{ns}.A141399_no_term_above_of_wall"]=[]
         body+=f"\nend {ns}\n"
         write(stage/"All.lean",body)
         if kernel_only:
