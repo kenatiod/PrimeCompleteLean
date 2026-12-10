@@ -294,7 +294,20 @@
       "PrimeComplete.OEIS.brocard_finite_of_A141399_finite": [],
       "PrimeComplete.OEIS.brocard_finite_of_eventualWall": [],
       "PrimeComplete.OEIS.brocard_finite_of_x1z": [],
-      "PrimeComplete.OEIS.brocard_finite_of_xyz": []
+      "PrimeComplete.OEIS.brocard_finite_of_xyz": [],
+      "PrimeComplete.prod_le_largestSubsetProduct": [],
+      "PrimeComplete.largestSubsetProduct_zero": [],
+      "PrimeComplete.suppliedComplement_dvd": [],
+      "PrimeComplete.complementaryProduct_factor": [],
+      "PrimeComplete.complementaryProduct_le_mul_largestSubsetProduct": [],
+      "PrimeComplete.supportDeficit_ge_succ_of_mul_lt": [],
+      "PrimeComplete.supportDeficit_pos_of_lt_complementaryProduct": [],
+      "PrimeComplete.missingPrimes_eq_sdiff": [],
+      "PrimeComplete.supportDeficit_eq_order_sub_card": [],
+      "PrimeComplete.complementaryProduct_eq_primorial_div": [],
+      "PrimeComplete.refined_support_deficit": [],
+      "PrimeComplete.not_primeComplete_of_supportDeficit_pos": [],
+      "PrimeComplete.not_primeComplete_of_sdl": []
     },
     "xyz": {
       "Track1.x1z_of_xyz": [],
