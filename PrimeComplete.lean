@@ -28,3 +28,4 @@ import PrimeComplete.OEIS.A141399Finiteness
 import PrimeComplete.OEIS.A141399Brocard
 import PrimeComplete.CoreCompatibility
 import PrimeComplete.Core.SupportDeficit
+import PrimeComplete.MaskCoverage

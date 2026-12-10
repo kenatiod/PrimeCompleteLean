@@ -289,3 +289,11 @@ set_option pp.fullNames true
 #print axioms PrimeComplete.refined_support_deficit
 #print axioms PrimeComplete.not_primeComplete_of_supportDeficit_pos
 #print axioms PrimeComplete.not_primeComplete_of_sdl
+
+-- Structural mask coverage.
+#print axioms PrimeComplete.PellCertificate.Compact.exists_maskParameter
+#print axioms PrimeComplete.PellCertificate.Compact.parameterSpace_exists_mask
+#print axioms PrimeComplete.PellCertificate.Compact.maskPrimes_check
+#print axioms PrimeComplete.PellCertificate.Compact.maskRangeBounds_of_parameters
+#print axioms PrimeComplete.PellCertificate.Compact.maskRangeBounds_append
+#print axioms PrimeComplete.PellCertificate.Compact.orderBoundAt_of_maskRangeBounds

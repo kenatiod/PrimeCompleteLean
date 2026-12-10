@@ -111,6 +111,7 @@ def generate(archive,repo,maximum,group,*,kernel_only=False):
             imports=[]
             params=[]
             proofs=[]
+            rangeproofs=[]
             owners=[]
             starts=list(range(1,1<<r,size))
             for i in range(0,len(starts),group):
@@ -125,13 +126,22 @@ def generate(archive,repo,maximum,group,*,kernel_only=False):
                 owner=f"{cn}.check"
                 owners.append(owner)
                 audits[owner]=[owner]
-                body="import PrimeComplete.PerOrderCertificate\n\n"
+                body=("import PrimeComplete.MaskCoverage\n\n" if kernel_only else "import PrimeComplete.PerOrderCertificate\n\n")
                 body+=f"namespace {cn}\n\n"
                 body+="def rows : List CompactRow := [\n"+",\n".join(s for _,s in records)+"\n]\n\n"
                 body+="def parameters : List ℕ := ["+", ".join(str(d) for d,_ in records)+"]\n\n"
                 body+="set_option maxRecDepth 8192 in\nset_option maxHeartbeats 0 in\n"
                 body+="theorem check : CompactRowsValid 633555 rows ∧ rows.map CompactRow.d = parameters := by\n  "+tactic+"\n\n"
                 body+="theorem bounds : ParameterBounds 633555 parameters := by\n  rw [← check.2]\n  exact parameterBounds_of_rows rows check.1\n\n"
+                if kernel_only:
+                    lo = starts[i]
+                    hi = min(starts[min(i+group,len(starts))-1]+size,1<<r)
+                    body+="set_option maxRecDepth 8192 in\nset_option maxHeartbeats 0 in\n"
+                    body+=f"theorem maskCheck : (List.range ({hi}-{lo} : ℕ)).map (fun j => maskParameter (maskPrimes {r}) ({lo}+j)) = parameters := by\n  decide +kernel\n\n"
+                    body+=f"theorem rangeBounds : MaskRangeBounds 633555 (maskPrimes {r}) {lo} {hi} :=\n  maskRangeBounds_of_parameters maskCheck bounds\n\n"
+                    rangeproofs.append(f"{chunk}.rangeBounds")
+                    audits[f"{cn}.maskCheck"]=[]
+                    audits[f"{cn}.rangeBounds"]=[]
                 body+=f"end {cn}\n"
                 write(stage/name/(chunk+".lean"),body)
                 total+=len(records)
@@ -143,11 +153,16 @@ def generate(archive,repo,maximum,group,*,kernel_only=False):
             audits[f"{prefix}.orderBoundAt"]=[*owners,cover]
             allowners.extend([*owners,cover])
             body="\n".join(imports)+f"\n\nnamespace {prefix}\n\n"
-            body+=f"def parameters : List ℕ := {plist}\n\n"
-            body+=f"theorem bounds : ParameterBounds 633555 parameters :=\n  {pproof}\n\n"
-            body+="set_option maxRecDepth 8192 in\nset_option maxHeartbeats 0 in\n"
-            body+=f"theorem coverage : parameterSpace (smallSupport {r}) ⊆ parameters.toFinset := by\n  "+tactic+"\n\n"
-            body+=f"theorem orderBoundAt : OrderBoundAt {r} 633555 :=\n  orderBoundAt_of_parameterBounds (by decide) parameters coverage bounds\n\nend {prefix}\n"
+            if kernel_only:
+                rproof=balanced(rangeproofs,lambda a,b:f"(maskRangeBounds_append {a} {b})")
+                body+=f"theorem coverage : MaskRangeBounds 633555 (maskPrimes {r}) 1 {1<<r} :=\n  {rproof}\n\n"
+                body+=f"theorem orderBoundAt : OrderBoundAt {r} 633555 :=\n  orderBoundAt_of_maskRangeBounds (by decide) coverage\n\nend {prefix}\n"
+            else:
+                body+=f"def parameters : List ℕ := {plist}\n\n"
+                body+=f"theorem bounds : ParameterBounds 633555 parameters :=\n  {pproof}\n\n"
+                body+="set_option maxRecDepth 8192 in\nset_option maxHeartbeats 0 in\n"
+                body+=f"theorem coverage : parameterSpace (smallSupport {r}) ⊆ parameters.toFinset := by\n  "+tactic+"\n\n"
+                body+=f"theorem orderBoundAt : OrderBoundAt {r} 633555 :=\n  orderBoundAt_of_parameterBounds (by decide) parameters coverage bounds\n\nend {prefix}\n"
             write(stage/(name+".lean"),body)
             orders.append(name)
             print(f"order {r:2d}: {(1<<r)-1:7d} rows; {len(imports)} chunks",flush=True)

@@ -307,7 +307,13 @@
       "PrimeComplete.complementaryProduct_eq_primorial_div": [],
       "PrimeComplete.refined_support_deficit": [],
       "PrimeComplete.not_primeComplete_of_supportDeficit_pos": [],
-      "PrimeComplete.not_primeComplete_of_sdl": []
+      "PrimeComplete.not_primeComplete_of_sdl": [],
+      "PrimeComplete.PellCertificate.Compact.exists_maskParameter": [],
+      "PrimeComplete.PellCertificate.Compact.parameterSpace_exists_mask": [],
+      "PrimeComplete.PellCertificate.Compact.maskPrimes_check": [],
+      "PrimeComplete.PellCertificate.Compact.maskRangeBounds_of_parameters": [],
+      "PrimeComplete.PellCertificate.Compact.maskRangeBounds_append": [],
+      "PrimeComplete.PellCertificate.Compact.orderBoundAt_of_maskRangeBounds": []
     },
     "xyz": {
       "Track1.x1z_of_xyz": [],
