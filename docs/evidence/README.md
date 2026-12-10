@@ -17,3 +17,4 @@ credentials or private log content.
 ## Evidence index
 
 - [Kernel Pell pilot through order 8 and order-13 benchmarks](kernel-pell-pilot.md)
+- [Production run interrupted at order 10](kernel-pell-production-attempt1.md)
