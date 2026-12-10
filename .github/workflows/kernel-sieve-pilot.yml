@@ -17,11 +17,15 @@ jobs:
         run: |
           set -euo pipefail
           /usr/bin/time -v lake env lean PrimeComplete/Track0/KernelSievePilot.lean 2>&1 | tee sieve-pilot.log
-          python3 scripts/check_axioms.py root sieve-pilot.log --policy scripts/sieve_pilot_policy.json --report sieve-pilot.json
+          /usr/bin/time -v lake env lean PrimeComplete/Track0/KernelSievePilot10k.lean 2>&1 | tee sieve-pilot-10k.log
+          cat sieve-pilot.log sieve-pilot-10k.log > sieve-pilot-audit.log
+          python3 scripts/check_axioms.py root sieve-pilot-audit.log --policy scripts/sieve_pilot_policy.json --report sieve-pilot.json
       - uses: actions/upload-artifact@v4
         if: always()
         with:
           name: sieve-pilot-evidence
           path: |
             sieve-pilot.log
+            sieve-pilot-10k.log
+            sieve-pilot-audit.log
             sieve-pilot.json

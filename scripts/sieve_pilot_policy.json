@@ -9,7 +9,8 @@
       "PrimeComplete.Track0.KernelSieve.pairSieve_spec": [],
       "PrimeComplete.Track0.KernelSieve.mem_chunk": [],
       "PrimeComplete.Track0.KernelSieve.pilot_low": [],
-      "PrimeComplete.Track0.KernelSieve.pilot_high": []
+      "PrimeComplete.Track0.KernelSieve.pilot_high": [],
+      "PrimeComplete.Track0.KernelSieve.pilot_high_10k": []
     }
   }
 }
