@@ -21,3 +21,4 @@ credentials or private log content.
 - [Structural coverage succeeds through order 10](kernel-pell-structural-through10.md)
 - [Full structural kernel-only certification through order 13](kernel-pell-structural-through13.md)
 - [Independent kernel sieve pilot](kernel-sieve-pilot.md)
+- [Successful 10,000-start kernel sieve benchmark](kernel-sieve-pilot-10k.md)
