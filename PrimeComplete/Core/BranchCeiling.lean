@@ -72,8 +72,9 @@ theorem branchQuality_bounds {r D z : ℕ}
   · rw [show (D*z)^2 = D*(D*z^2) by ring]
     exact Nat.le_mul_of_pos_left _ hd
   · exact Nat.mul_le_mul_right _ hdP
-  · rw [pow_two]
-    exact Nat.mul_le_mul_right _ hdM
+  · calc
+      D*(D*z^2) ≤ (D*z^2)*(D*z^2) := Nat.mul_le_mul_right _ hdM
+      _ = (D*z^2)^2 := by ring
 
 /-- The complementary product divides z exactly when all required primes
 are supplied. The support hypothesis supplies the reverse containment. -/
@@ -187,9 +188,10 @@ theorem branchCeiling_of_strongCeiling {r D z : ℕ}
   have he := core_mul_complementaryProduct hD (core_support_subset hD.ne_zero hz.ne' hs)
   have hd : D ≤ primorial r := Nat.le_of_dvd (primorial_order_pos r) ⟨_, he.symm⟩
   unfold branchCeiling
-  rw [pow_two]
-  exact lt_of_le_of_lt (Nat.mul_le_mul_right _ hd)
-    (Nat.mul_lt_mul_of_pos_left h (primorial_order_pos r))
+  calc
+    D*(D*z^2) ≤ primorial r*(D*z^2) := Nat.mul_le_mul_right _ hd
+    _ < primorial r*primorial r := Nat.mul_lt_mul_of_pos_left h (primorial_order_pos r)
+    _ = primorial r^2 := by ring
 
 /-- The branch ceiling excludes full support. -/
 theorem not_fullSupport_of_branchCeiling {r D z : ℕ}
@@ -227,12 +229,13 @@ theorem wallAt_of_strongCeilingAt {r : ℕ} (hr : 0 < r)
     (h : strongCeilingAt r) : wallAt r := by
   have hb := A002072_is_smooth hr
   have ha := A118478_is_admissible r
-  have hfloor := Nat.le_of_dvd (Nat.mul_pos ha.1 (Nat.succ_pos _)) ha.2
+  have hfloor : primorial r ≤ A118478 r*(A118478 r+1) :=
+    Nat.le_of_dvd (Nat.mul_pos ha.1 (Nat.succ_pos _)) ha.2
   have hceil := h _ hb
   unfold wallAt
   by_contra! hn
   have hmono : A118478 r*(A118478 r+1) ≤ A002072 r*(A002072 r+1) := by gcongr
-  omega
+  exact (not_lt_of_ge (hfloor.trans hmono)) hceil
 
 /-- Branch ceiling at exact smoothness orders from the parameter R onward. -/
 def BranchCeilingFrom (R : ℕ) : Prop :=
