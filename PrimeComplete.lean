@@ -27,3 +27,4 @@ import PrimeComplete.Track1.EventualWall
 import PrimeComplete.OEIS.A141399Finiteness
 import PrimeComplete.OEIS.A141399Brocard
 import PrimeComplete.CoreCompatibility
+import PrimeComplete.Core.SupportDeficit

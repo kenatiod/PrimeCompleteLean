@@ -274,3 +274,18 @@ set_option pp.fullNames true
 #print axioms PrimeComplete.OEIS.brocard_finite_of_eventualWall
 #print axioms PrimeComplete.OEIS.brocard_finite_of_x1z
 #print axioms PrimeComplete.OEIS.brocard_finite_of_xyz
+
+-- Exact-integer support-deficit lemma (standard axioms only).
+#print axioms PrimeComplete.prod_le_largestSubsetProduct
+#print axioms PrimeComplete.largestSubsetProduct_zero
+#print axioms PrimeComplete.suppliedComplement_dvd
+#print axioms PrimeComplete.complementaryProduct_factor
+#print axioms PrimeComplete.complementaryProduct_le_mul_largestSubsetProduct
+#print axioms PrimeComplete.supportDeficit_ge_succ_of_mul_lt
+#print axioms PrimeComplete.supportDeficit_pos_of_lt_complementaryProduct
+#print axioms PrimeComplete.missingPrimes_eq_sdiff
+#print axioms PrimeComplete.supportDeficit_eq_order_sub_card
+#print axioms PrimeComplete.complementaryProduct_eq_primorial_div
+#print axioms PrimeComplete.refined_support_deficit
+#print axioms PrimeComplete.not_primeComplete_of_supportDeficit_pos
+#print axioms PrimeComplete.not_primeComplete_of_sdl
