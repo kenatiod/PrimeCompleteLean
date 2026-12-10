@@ -1,0 +1,24 @@
+{
+  "standard_axioms": [
+    "propext",
+    "Classical.choice",
+    "Quot.sound"
+  ],
+  "packages": {
+    "root": {
+      "PrimeComplete.OEIS.primeComplete_order_eq_card": [],
+      "PrimeComplete.OEIS.bounded_primeComplete_order_le_eleven": [],
+      "PrimeComplete.OEIS.order_le_13_eq_catalogue_of_certificates": [],
+      "PrimeComplete.OEIS.A141399_order_le_13_of_certificates": [],
+      "PrimeComplete.OEIS.A141399_eq_catalogue_of_certificates": [],
+      "PrimeComplete.OEIS.A141399_indexed_order_le_13_eq_catalogue": [],
+      "PrimeComplete.OEIS.A141399_order_le_13_eq_catalogue": [],
+      "PrimeComplete.OEIS.A141399_order_le_13_card": [],
+      "PrimeComplete.OEIS.A141399_wall_excludes_order": [],
+      "PrimeComplete.OEIS.A141399_kernel_terminal_bound": [],
+      "PrimeComplete.OEIS.A141399_kernel_closure_of_wall": [],
+      "PrimeComplete.OEIS.A141399_kernel_card_of_wall": [],
+      "PrimeComplete.OEIS.A141399_kernel_greatest_of_wall": []
+    }
+  }
+}

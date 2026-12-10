@@ -1,0 +1,17 @@
+import PrimeComplete.OEIS.A141399Kernel
+
+set_option pp.fullNames true
+
+#print axioms PrimeComplete.OEIS.primeComplete_order_eq_card
+#print axioms PrimeComplete.OEIS.bounded_primeComplete_order_le_eleven
+#print axioms PrimeComplete.OEIS.order_le_13_eq_catalogue_of_certificates
+#print axioms PrimeComplete.OEIS.A141399_order_le_13_of_certificates
+#print axioms PrimeComplete.OEIS.A141399_eq_catalogue_of_certificates
+#print axioms PrimeComplete.OEIS.A141399_indexed_order_le_13_eq_catalogue
+#print axioms PrimeComplete.OEIS.A141399_order_le_13_eq_catalogue
+#print axioms PrimeComplete.OEIS.A141399_order_le_13_card
+#print axioms PrimeComplete.OEIS.A141399_wall_excludes_order
+#print axioms PrimeComplete.OEIS.A141399_kernel_terminal_bound
+#print axioms PrimeComplete.OEIS.A141399_kernel_closure_of_wall
+#print axioms PrimeComplete.OEIS.A141399_kernel_card_of_wall
+#print axioms PrimeComplete.OEIS.A141399_kernel_greatest_of_wall

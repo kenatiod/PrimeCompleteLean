@@ -323,7 +323,12 @@
       "PrimeComplete.Track0.KernelSieve.cutoff_lt_37": [],
       "PrimeComplete.Track0.KernelSieve.scan_primeComplete_iff": [],
       "PrimeComplete.Track0.KernelSieve.pairSieve_spec": [],
-      "PrimeComplete.Track0.KernelSieve.mem_chunk": []
+      "PrimeComplete.Track0.KernelSieve.mem_chunk": [],
+      "PrimeComplete.OEIS.primeComplete_order_eq_card": [],
+      "PrimeComplete.OEIS.bounded_primeComplete_order_le_eleven": [],
+      "PrimeComplete.OEIS.order_le_13_eq_catalogue_of_certificates": [],
+      "PrimeComplete.OEIS.A141399_order_le_13_of_certificates": [],
+      "PrimeComplete.OEIS.A141399_eq_catalogue_of_certificates": []
     },
     "xyz": {
       "Track1.x1z_of_xyz": [],

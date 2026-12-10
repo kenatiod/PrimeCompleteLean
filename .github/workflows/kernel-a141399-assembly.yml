@@ -1,0 +1,86 @@
+name: Kernel A141399 mathematical assembly
+on:
+  push:
+    branches: ["bootstrap/kernel-classification"]
+    paths:
+      - 'PrimeComplete/OEIS/A141399Assembly.lean'
+      - 'PrimeComplete/OEIS/A141399Kernel*.lean'
+      - 'scripts/a141399_kernel_policy.json'
+      - '.github/workflows/kernel-a141399-assembly.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 360
+    env:
+      ARCHIVE_COMMIT: 0999c433fbb2649b2b499dc25279eb69cbe5a2f3
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+        with:
+          repository: kenatiod/LC_Solver
+          ref: 0999c433fbb2649b2b499dc25279eb69cbe5a2f3
+          path: lc-production
+          sparse-checkout: Certificates_v7
+          persist-credentials: false
+      - uses: leanprover/lean-action@v1
+      - name: Generate both independent certificate families
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p assembly-evidence/pell assembly-evidence/sieve
+          git -C lc-production rev-parse HEAD | tee assembly-evidence/archive-commit.txt
+          test "$(git -C lc-production rev-parse HEAD)" = "$ARCHIVE_COMMIT"
+          python3 scripts/import_pell_certificates.py --archive lc-production/Certificates_v7 --max-order 13 --kernel-only | tee assembly-evidence/pell/generate.log
+          python3 scripts/generate_kernel_sieve.py | tee assembly-evidence/sieve/generate.log
+          if grep -R -n --include='*.lean' native_decide PrimeComplete/Certificates/Generated/Through13 PrimeComplete/Track0/SieveGenerated; then
+            exit 1
+          fi
+      - name: Reproduce independent sieve and audit
+        shell: bash
+        run: |
+          set -euo pipefail
+          dir=PrimeComplete/Track0/SieveGenerated
+          for file in "$dir"/Chunk*.lean; do
+            name=$(basename "$file" .lean)
+            /usr/bin/time -v lake build "+PrimeComplete.Track0.SieveGenerated.$name" 2>&1 | tee "assembly-evidence/sieve/$name.log"
+          done
+          /usr/bin/time -v lake build +PrimeComplete.Track0.SieveGenerated.All 2>&1 | tee assembly-evidence/sieve/assembly.log
+          lake env lean "$dir/Audit.lean" 2>&1 | tee assembly-evidence/sieve/axioms.log
+          python3 scripts/check_axioms.py root assembly-evidence/sieve/axioms.log --policy "$dir/axiom_policy.json" --report assembly-evidence/sieve/axioms.json
+          cp "$dir/axiom_policy.json" assembly-evidence/sieve/
+      - name: Reproduce Pell bounds and audit
+        shell: bash
+        run: |
+          set -euo pipefail
+          dir=PrimeComplete/Certificates/Generated/Through13
+          prefix=PrimeComplete.Certificates.Generated.Through13
+          for ((r=1; r<=13; r++)); do
+            order=$(printf 'Order%02d' "$r")
+            echo "::group::$order"
+            for file in "$dir/$order"/Chunk*.lean; do
+              name=$(basename "$file" .lean)
+              /usr/bin/time -v lake build "+$prefix.$order.$name" 2>&1 | tee "assembly-evidence/pell/$order-$name.log"
+            done
+            /usr/bin/time -v lake build "+$prefix.$order" 2>&1 | tee "assembly-evidence/pell/$order.log"
+            echo "::endgroup::"
+          done
+          /usr/bin/time -v lake build "+$prefix.All" 2>&1 | tee assembly-evidence/pell/assembly.log
+          lake env lean "$dir/Audit.lean" 2>&1 | tee assembly-evidence/pell/axioms.log
+          python3 scripts/check_axioms.py root assembly-evidence/pell/axioms.log --policy "$dir/axiom_policy.json" --report assembly-evidence/pell/axioms.json
+          cp "$dir/axiom_policy.json" assembly-evidence/pell/
+      - name: Compile and strictly audit headline theorems
+        shell: bash
+        run: |
+          set -euo pipefail
+          /usr/bin/time -v lake build +PrimeComplete.OEIS.A141399Kernel 2>&1 | tee assembly-evidence/headline-build.log
+          lake env lean PrimeComplete/OEIS/A141399KernelAudit.lean 2>&1 | tee assembly-evidence/headline-axioms.log
+          python3 scripts/check_axioms.py root assembly-evidence/headline-axioms.log --policy scripts/a141399_kernel_policy.json --report assembly-evidence/headline-axioms.json
+          cp scripts/a141399_kernel_policy.json assembly-evidence/
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: kernel-a141399-assembly-evidence
+          path: assembly-evidence/
