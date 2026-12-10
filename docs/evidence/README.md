@@ -20,3 +20,4 @@ credentials or private log content.
 - [Production run interrupted at order 10](kernel-pell-production-attempt1.md)
 - [Structural coverage succeeds through order 10](kernel-pell-structural-through10.md)
 - [Full structural kernel-only certification through order 13](kernel-pell-structural-through13.md)
+- [Independent kernel sieve pilot](kernel-sieve-pilot.md)
