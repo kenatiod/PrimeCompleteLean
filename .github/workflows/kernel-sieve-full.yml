@@ -1,0 +1,48 @@
+name: Kernel sieve full catalogue
+on:
+  push:
+    branches: ["bootstrap/kernel-classification"]
+    paths:
+      - 'PrimeComplete/Track0/KernelSieveCatalogue.lean'
+      - 'scripts/generate_kernel_sieve.py'
+      - '.github/workflows/kernel-sieve-full.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+      - uses: leanprover/lean-action@v1
+      - name: Generate full independent catalogue
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p sieve-evidence
+          python3 scripts/generate_kernel_sieve.py | tee sieve-evidence/generate.log
+      - name: Check all 64 chunks sequentially and assemble
+        shell: bash
+        run: |
+          set -euo pipefail
+          for file in PrimeComplete/Track0/SieveGenerated/Chunk*.lean; do
+            name=$(basename "$file" .lean)
+            /usr/bin/time -v lake build "+PrimeComplete.Track0.SieveGenerated.$name" 2>&1 | tee "sieve-evidence/$name.log"
+          done
+          /usr/bin/time -v lake build +PrimeComplete.Track0.SieveGenerated.All 2>&1 | tee sieve-evidence/assembly.log
+      - name: Strict transitive axiom audit
+        shell: bash
+        run: |
+          set -euo pipefail
+          dir=PrimeComplete/Track0/SieveGenerated
+          lake env lean "$dir/Audit.lean" 2>&1 | tee sieve-evidence/axioms.log
+          python3 scripts/check_axioms.py root sieve-evidence/axioms.log --policy "$dir/axiom_policy.json" --report sieve-evidence/axioms.json
+          cp "$dir/axiom_policy.json" sieve-evidence/
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: kernel-sieve-full-evidence
+          path: |
+            sieve-evidence/
+            PrimeComplete/Track0/SieveGenerated/
