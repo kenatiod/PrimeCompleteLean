@@ -12,8 +12,8 @@ import Mathlib.Data.Finset.Lattice.Fold
 # Exact-integer support-deficit lemma (SDL)
 
 For a finite allowed prime support S and a decomposition M = D * z^2,
-let C = S \\ D.primeFactors be the complementary support and let
-R = C \\ z.primeFactors be the missing support. The supplied complementary
+let C = S \ D.primeFactors be the complementary support and let
+R = C \ z.primeFactors be the missing support. The supplied complementary
 primes have product dividing z. If at most d primes are missing, their
 product is at most H_d, the maximum product of a subset of C of cardinality
 at most d. For a set of primes, H_d is the product of the largest
@@ -36,11 +36,11 @@ open scoped BigOperators
 
 /-- Required primes not already carried by the squarefree core. -/
 def complementaryPrimes (S : Finset ℕ) (D : ℕ) : Finset ℕ :=
-  S \\ D.primeFactors
+  S \ D.primeFactors
 
 /-- Required primes not carried by either factor in D * z^2. -/
 def missingPrimes (S : Finset ℕ) (D z : ℕ) : Finset ℕ :=
-  complementaryPrimes S D \\ z.primeFactors
+  complementaryPrimes S D \ z.primeFactors
 
 /-- Number of missing required primes. -/
 def supportDeficit (S : Finset ℕ) (D z : ℕ) : ℕ :=
@@ -83,7 +83,7 @@ theorem suppliedComplement_dvd (C : Finset ℕ) (z : ℕ) :
     intro p hp
     exact (Finset.mem_inter.mp hp).2
   have hprod : (∏ p ∈ F, p) ∣ ∏ p ∈ z.primeFactors, p := by
-    refine ⟨∏ p ∈ z.primeFactors \\ F, p, ?_⟩
+    refine ⟨∏ p ∈ z.primeFactors \ F, p, ?_⟩
     rw [mul_comm]
     exact (Finset.prod_sdiff (f := fun p : ℕ => p) hF).symm
   exact hprod.trans (Nat.prod_primeFactors_dvd z)
@@ -98,7 +98,7 @@ theorem complementaryProduct_factor (S : Finset ℕ) (D z : ℕ) :
   have hF : F ⊆ C := by
     intro p hp
     exact (Finset.mem_inter.mp hp).1
-  have he : C \\ F = missingPrimes S D z := by
+  have he : C \ F = missingPrimes S D z := by
     ext p
     simp only [F, missingPrimes, C, Finset.mem_sdiff, Finset.mem_inter]
     tauto
@@ -147,7 +147,7 @@ theorem supportDeficit_pos_of_lt_complementaryProduct
 support and the prime factors of the product. -/
 theorem missingPrimes_eq_sdiff {S : Finset ℕ} {D z : ℕ}
     (hD : D ≠ 0) (hz : z ≠ 0) :
-    missingPrimes S D z = S \\ (D * z^2).primeFactors := by
+    missingPrimes S D z = S \ (D * z^2).primeFactors := by
   rw [Nat.primeFactors_mul hD (pow_ne_zero 2 hz),
     Nat.primeFactors_pow z (by decide : (2 : ℕ) ≠ 0)]
   ext p
@@ -174,7 +174,7 @@ theorem complementaryProduct_eq_primorial_div {r D : ℕ}
   rw [Nat.prod_primeFactors_of_squarefree hD] at h
   change complementaryProduct (primeSupport r) D * D = primorial r at h
   exact (Nat.div_eq_of_eq_mul_left (Nat.pos_of_ne_zero hD.ne_zero)
-    (by simpa [mul_comm] using h.symm)).symm
+    h.symm).symm
 
 /-- Exact-integer SDL in the notation E = P_r / D and Delta = r - omega(M).
 It works for any positive smooth product M = D * z^2 with squarefree D. -/
@@ -185,9 +185,9 @@ theorem refined_support_deficit {r D z d : ℕ}
       primorial r / D) :
     d + 1 ≤ r - (D * z^2).primeFactors.card := by
   have hDs : D.primeFactors ⊆ primeSupport r := by
-    apply Finset.Subset.trans _ hs
-    exact Nat.primeFactors_mono (dvd_mul_right D (z^2))
-      (mul_ne_zero hD.ne_zero (pow_ne_zero 2 hz.ne'))
+    intro p hp
+    exact hs (Nat.primeFactors_mono (dvd_mul_right D (z^2))
+      (mul_ne_zero hD.ne_zero (pow_ne_zero 2 hz.ne')) hp)
   rw [← complementaryProduct_eq_primorial_div hD hDs] at h
   rw [← supportDeficit_eq_order_sub_card hD.ne_zero hz.ne' hs]
   exact supportDeficit_ge_succ_of_mul_lt hz h
@@ -203,8 +203,9 @@ theorem not_primeComplete_of_supportDeficit_pos {r m D z : ℕ}
     ext p
     constructor
     · intro hp
-      exact (primeComplete_iff_support.mp hpc p (Nat.prime_of_mem_primeFactors hp)).mp
-        (hm ▸ Nat.dvd_of_mem_primeFactors hp)
+      have hdvd : p ∣ D*z^2 := Nat.dvd_of_mem_primeFactors hp
+      rw [← hm] at hdvd
+      exact (primeComplete_iff_support.mp hpc p (Nat.prime_of_mem_primeFactors hp)).mp hdvd
     · intro hp
       have hprime := (mem_primeSupport.mp hp).2
       have hdvd := (primeComplete_iff_support.mp hpc p hprime).mpr hp
