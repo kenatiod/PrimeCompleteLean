@@ -1,0 +1,15 @@
+{
+  "standard_axioms": [
+    "propext",
+    "Classical.choice",
+    "Quot.sound"
+  ],
+  "packages": {
+    "root": {
+      "PrimeComplete.Track0.KernelSieve.pairSieve_spec": [],
+      "PrimeComplete.Track0.KernelSieve.mem_chunk": [],
+      "PrimeComplete.Track0.KernelSieve.pilot_low": [],
+      "PrimeComplete.Track0.KernelSieve.pilot_high": []
+    }
+  }
+}

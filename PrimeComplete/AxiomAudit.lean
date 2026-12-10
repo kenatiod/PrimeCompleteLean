@@ -297,3 +297,15 @@ set_option pp.fullNames true
 #print axioms PrimeComplete.PellCertificate.Compact.maskRangeBounds_of_parameters
 #print axioms PrimeComplete.PellCertificate.Compact.maskRangeBounds_append
 #print axioms PrimeComplete.PellCertificate.Compact.orderBoundAt_of_maskRangeBounds
+
+-- Independent kernel sieve.
+#print axioms PrimeComplete.Track0.KernelSieve.strip_spec
+#print axioms PrimeComplete.Track0.KernelSieve.scan_spec
+#print axioms PrimeComplete.Track0.KernelSieve.primes_nodup
+#print axioms PrimeComplete.Track0.KernelSieve.primes_prime
+#print axioms PrimeComplete.Track0.KernelSieve.cutoff_prefix
+#print axioms PrimeComplete.Track0.KernelSieve.prefix_cutoff
+#print axioms PrimeComplete.Track0.KernelSieve.cutoff_lt_37
+#print axioms PrimeComplete.Track0.KernelSieve.scan_primeComplete_iff
+#print axioms PrimeComplete.Track0.KernelSieve.pairSieve_spec
+#print axioms PrimeComplete.Track0.KernelSieve.mem_chunk

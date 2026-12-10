@@ -313,7 +313,17 @@
       "PrimeComplete.PellCertificate.Compact.maskPrimes_check": [],
       "PrimeComplete.PellCertificate.Compact.maskRangeBounds_of_parameters": [],
       "PrimeComplete.PellCertificate.Compact.maskRangeBounds_append": [],
-      "PrimeComplete.PellCertificate.Compact.orderBoundAt_of_maskRangeBounds": []
+      "PrimeComplete.PellCertificate.Compact.orderBoundAt_of_maskRangeBounds": [],
+      "PrimeComplete.Track0.KernelSieve.strip_spec": [],
+      "PrimeComplete.Track0.KernelSieve.scan_spec": [],
+      "PrimeComplete.Track0.KernelSieve.primes_nodup": [],
+      "PrimeComplete.Track0.KernelSieve.primes_prime": [],
+      "PrimeComplete.Track0.KernelSieve.cutoff_prefix": [],
+      "PrimeComplete.Track0.KernelSieve.prefix_cutoff": [],
+      "PrimeComplete.Track0.KernelSieve.cutoff_lt_37": [],
+      "PrimeComplete.Track0.KernelSieve.scan_primeComplete_iff": [],
+      "PrimeComplete.Track0.KernelSieve.pairSieve_spec": [],
+      "PrimeComplete.Track0.KernelSieve.mem_chunk": []
     },
     "xyz": {
       "Track1.x1z_of_xyz": [],
