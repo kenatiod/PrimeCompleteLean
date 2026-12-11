@@ -23,3 +23,4 @@ credentials or private log content.
 - [Independent kernel sieve pilot](kernel-sieve-pilot.md)
 - [Successful 10,000-start kernel sieve benchmark](kernel-sieve-pilot-10k.md)
 - [Complete independent kernel sieve catalogue](kernel-sieve-full-catalogue.md)
+- [First integrated kernel assembly attempt: both certificate audits passed; cardinality bridge failed](kernel-assembly-attempt1.md)
