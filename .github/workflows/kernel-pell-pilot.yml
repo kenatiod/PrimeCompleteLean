@@ -1,0 +1,83 @@
+name: Kernel Pell pilot
+on:
+  push:
+    branches: ["bootstrap/kernel-pell-pilot"]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  pilot:
+    runs-on: ubuntu-latest
+    timeout-minutes: 180
+    env:
+      ARCHIVE_COMMIT: 0999c433fbb2649b2b499dc25279eb69cbe5a2f3
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+        with:
+          repository: kenatiod/LC_Solver
+          ref: ${{ env.ARCHIVE_COMMIT }}
+          path: lc-production
+          sparse-checkout: Certificates_v7
+          persist-credentials: false
+      - uses: leanprover/lean-action@v1
+      - name: Generate pinned production orders 1–13
+        run: |
+          test "$(git -C lc-production rev-parse HEAD)" = "$ARCHIVE_COMMIT"
+          python3 scripts/import_pell_certificates.py --archive lc-production/Certificates_v7 --max-order 8
+          python3 scripts/import_pell_certificates.py --archive lc-production/Certificates_v7 --max-order 13
+      - name: Verify every order through 8 with the kernel
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p kernel-pilot
+          dir=PrimeComplete/Certificates/Generated/Through08
+          find "$dir" -name '*.lean' -exec sed -i 's/^  native_decide$/  decide +kernel/' {} +
+          python3 - <<'PY'
+          import json
+          from pathlib import Path
+          p = Path("PrimeComplete/Certificates/Generated/Through08/axiom_policy.json")
+          policy = json.loads(p.read_text())
+          policy["packages"]["root"] = {k: [] for k in policy["packages"]["root"]}
+          p.write_text(json.dumps(policy, indent=2))
+          PY
+          for r in $(seq -w 1 8); do
+            order=$(printf "Order%02d" "$((10#$r))")
+            for file in "$dir/$order"/Chunk*.lean; do
+              name=$(basename "$file" .lean)
+              /usr/bin/time -v lake build "+PrimeComplete.Certificates.Generated.Through08.$order.$name" 2>&1 | tee "kernel-pilot/$order-$name.log"
+            done
+            /usr/bin/time -v lake build "+PrimeComplete.Certificates.Generated.Through08.$order" 2>&1 | tee "kernel-pilot/$order.log"
+          done
+          /usr/bin/time -v lake build +PrimeComplete.Certificates.Generated.Through08.All 2>&1 | tee kernel-pilot/through08-build.log
+          lake env lean "$dir/Audit.lean" 2>&1 | tee kernel-pilot/through08-axioms.log
+          python3 scripts/check_axioms.py root kernel-pilot/through08-axioms.log --policy "$dir/axiom_policy.json" --report kernel-pilot/through08-axioms.json
+      - name: Benchmark first and largest source chunks at order 13
+        if: success()
+        shell: bash
+        run: |
+          set -euo pipefail
+          dir=PrimeComplete/Certificates/Generated/Through13/Order13
+          largest=$(find "$dir" -name 'Chunk*.lean' -printf '%s %p\n' | sort -nr | sed -n '1p' | cut -d' ' -f2-)
+          for chunk in $(printf '%s\n' "$dir/Chunk0001.lean" "$largest" | sort -u); do
+            name=$(basename "$chunk" .lean)
+            sed -i 's/^  native_decide$/  decide +kernel/' "$chunk"
+            prefix="PrimeComplete.PellCertificate.Compact.Generated.Through13.Order13.$name"
+            printf '\n#print axioms %s.check\n#print axioms %s.bounds\n' "$prefix" "$prefix" >> "$chunk"
+            /usr/bin/time -v lake env lean "$chunk" 2>&1 | tee "kernel-pilot/order13-$name.log"
+            python3 - "$prefix" "kernel-pilot/order13-$name-policy.json" <<'PY'
+          import json, sys
+          from pathlib import Path
+          prefix, out = sys.argv[1:]
+          Path(out).write_text(json.dumps({
+              "standard_axioms": ["propext", "Classical.choice", "Quot.sound"],
+              "packages": {"root": {prefix+".check": [], prefix+".bounds": []}}
+          }))
+          PY
+            python3 scripts/check_axioms.py root "kernel-pilot/order13-$name.log" --policy "kernel-pilot/order13-$name-policy.json" --report "kernel-pilot/order13-$name-axioms.json"
+          done
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: kernel-pell-pilot
+          path: kernel-pilot/

@@ -289,3 +289,31 @@ set_option pp.fullNames true
 #print axioms PrimeComplete.refined_support_deficit
 #print axioms PrimeComplete.not_primeComplete_of_supportDeficit_pos
 #print axioms PrimeComplete.not_primeComplete_of_sdl
+
+-- Structural mask coverage.
+#print axioms PrimeComplete.PellCertificate.Compact.exists_maskParameter
+#print axioms PrimeComplete.PellCertificate.Compact.parameterSpace_exists_mask
+#print axioms PrimeComplete.PellCertificate.Compact.maskPrimes_check
+#print axioms PrimeComplete.PellCertificate.Compact.maskRangeBounds_of_parameters
+#print axioms PrimeComplete.PellCertificate.Compact.maskRangeBounds_append
+#print axioms PrimeComplete.PellCertificate.Compact.orderBoundAt_of_maskRangeBounds
+
+-- Independent kernel sieve.
+#print axioms PrimeComplete.Track0.KernelSieve.strip_spec
+#print axioms PrimeComplete.Track0.KernelSieve.scan_spec
+#print axioms PrimeComplete.Track0.KernelSieve.primes_nodup
+#print axioms PrimeComplete.Track0.KernelSieve.primes_prime
+#print axioms PrimeComplete.Track0.KernelSieve.cutoff_prefix
+#print axioms PrimeComplete.Track0.KernelSieve.prefix_cutoff
+#print axioms PrimeComplete.Track0.KernelSieve.cutoff_lt_37
+#print axioms PrimeComplete.Track0.KernelSieve.scan_primeComplete_iff
+#print axioms PrimeComplete.Track0.KernelSieve.pairSieve_spec
+#print axioms PrimeComplete.Track0.KernelSieve.mem_chunk
+
+-- Mathematical assembly of independent finite certificates.
+#print axioms PrimeComplete.OEIS.primeComplete_order_eq_card
+#print axioms PrimeComplete.OEIS.bounded_primeComplete_order_le_eleven
+#print axioms PrimeComplete.OEIS.order_le_13_eq_catalogue_of_certificates
+#print axioms PrimeComplete.OEIS.A141399_order_le_13_of_certificates
+#print axioms PrimeComplete.OEIS.A141399_eq_catalogue_of_certificates
+#print axioms PrimeComplete.OEIS.knownStarts_ncard

@@ -82,7 +82,7 @@ def balanced(items, combine):
     return combine(balanced(items[:mid],combine),balanced(items[mid:],combine))
 
 
-def generate(archive,repo,maximum,group):
+def generate(archive,repo,maximum,group,*,kernel_only=False):
     require(1<=maximum<=18 and group>=1,"invalid order or chunk grouping")
     archive=Path(archive)
     repo=Path(repo)
@@ -92,6 +92,7 @@ def generate(archive,repo,maximum,group):
     size=config["shard_size"]
     require(type(size) is int and size>0,"invalid shard size")
     tag=f"Through{maximum:02d}"
+    tactic = "decide +kernel" if kernel_only else "native_decide"
     module=f"PrimeComplete.Certificates.Generated.{tag}"
     ns=f"{NS}.{tag}"
     dest=repo/"PrimeComplete"/"Certificates"/"Generated"/tag
@@ -110,6 +111,7 @@ def generate(archive,repo,maximum,group):
             imports=[]
             params=[]
             proofs=[]
+            rangeproofs=[]
             owners=[]
             starts=list(range(1,1<<r,size))
             for i in range(0,len(starts),group):
@@ -124,13 +126,22 @@ def generate(archive,repo,maximum,group):
                 owner=f"{cn}.check"
                 owners.append(owner)
                 audits[owner]=[owner]
-                body="import PrimeComplete.PerOrderCertificate\n\n"
+                body=("import PrimeComplete.MaskCoverage\n\n" if kernel_only else "import PrimeComplete.PerOrderCertificate\n\n")
                 body+=f"namespace {cn}\n\n"
                 body+="def rows : List CompactRow := [\n"+",\n".join(s for _,s in records)+"\n]\n\n"
                 body+="def parameters : List ℕ := ["+", ".join(str(d) for d,_ in records)+"]\n\n"
                 body+="set_option maxRecDepth 8192 in\nset_option maxHeartbeats 0 in\n"
-                body+="theorem check : CompactRowsValid 633555 rows ∧ rows.map CompactRow.d = parameters := by\n  native_decide\n\n"
+                body+="theorem check : CompactRowsValid 633555 rows ∧ rows.map CompactRow.d = parameters := by\n  "+tactic+"\n\n"
                 body+="theorem bounds : ParameterBounds 633555 parameters := by\n  rw [← check.2]\n  exact parameterBounds_of_rows rows check.1\n\n"
+                if kernel_only:
+                    lo = starts[i]
+                    hi = min(starts[min(i+group,len(starts))-1]+size,1<<r)
+                    body+="set_option maxRecDepth 8192 in\nset_option maxHeartbeats 0 in\n"
+                    body+=f"theorem maskCheck : (List.range ({hi}-{lo} : ℕ)).map (fun j => maskParameter (maskPrimes {r}) ({lo}+j)) = parameters := by\n  decide +kernel\n\n"
+                    body+=f"theorem rangeBounds : MaskRangeBounds 633555 (maskPrimes {r}) {lo} {hi} :=\n  maskRangeBounds_of_parameters maskCheck bounds\n\n"
+                    rangeproofs.append(f"{chunk}.rangeBounds")
+                    audits[f"{cn}.maskCheck"]=[]
+                    audits[f"{cn}.rangeBounds"]=[]
                 body+=f"end {cn}\n"
                 write(stage/name/(chunk+".lean"),body)
                 total+=len(records)
@@ -142,25 +153,42 @@ def generate(archive,repo,maximum,group):
             audits[f"{prefix}.orderBoundAt"]=[*owners,cover]
             allowners.extend([*owners,cover])
             body="\n".join(imports)+f"\n\nnamespace {prefix}\n\n"
-            body+=f"def parameters : List ℕ := {plist}\n\n"
-            body+=f"theorem bounds : ParameterBounds 633555 parameters :=\n  {pproof}\n\n"
-            body+="set_option maxRecDepth 8192 in\nset_option maxHeartbeats 0 in\n"
-            body+=f"theorem coverage : parameterSpace (smallSupport {r}) ⊆ parameters.toFinset := by\n  native_decide\n\n"
-            body+=f"theorem orderBoundAt : OrderBoundAt {r} 633555 :=\n  orderBoundAt_of_parameterBounds (by decide) parameters coverage bounds\n\nend {prefix}\n"
+            if kernel_only:
+                rproof=balanced(rangeproofs,lambda a,b:f"(maskRangeBounds_append {a} {b})")
+                body+=f"theorem coverage : MaskRangeBounds 633555 (maskPrimes {r}) 1 {1<<r} :=\n  {rproof}\n\n"
+                body+=f"theorem orderBoundAt : OrderBoundAt {r} 633555 :=\n  orderBoundAt_of_maskRangeBounds (by decide) coverage\n\nend {prefix}\n"
+            else:
+                body+=f"def parameters : List ℕ := {plist}\n\n"
+                body+=f"theorem bounds : ParameterBounds 633555 parameters :=\n  {pproof}\n\n"
+                body+="set_option maxRecDepth 8192 in\nset_option maxHeartbeats 0 in\n"
+                body+=f"theorem coverage : parameterSpace (smallSupport {r}) ⊆ parameters.toFinset := by\n  "+tactic+"\n\n"
+                body+=f"theorem orderBoundAt : OrderBoundAt {r} 633555 :=\n  orderBoundAt_of_parameterBounds (by decide) parameters coverage bounds\n\nend {prefix}\n"
             write(stage/(name+".lean"),body)
             orders.append(name)
             print(f"order {r:2d}: {(1<<r)-1:7d} rows; {len(imports)} chunks",flush=True)
         allname=f"{ns}.all_orders"
         audits[allname]=allowners.copy()
-        body="\n".join(f"import {module}.{n}" for n in orders)+f"\n\nnamespace {ns}\n\n"
+        body="\n".join(f"import {module}.{n}" for n in orders)
+        if kernel_only and maximum==13:
+            body+="\nimport PrimeComplete.OEIS.A141399Basic"
+        body+=f"\n\nnamespace {ns}\n\n"
         body+=f"theorem all_orders : OrderBound {maximum} 633555 := by\n"
         body+="  apply orderBound_of_at\n  intro r hr hR\n  interval_cases r\n"
         body+="\n".join(f"  · exact {n}.orderBoundAt" for n in orders)+"\n"
         if maximum==13:
             body+="\ntheorem smallOrderCertificate_proved : SmallOrderCertificate := all_orders\n"
             audits[f"{ns}.smallOrderCertificate_proved"]=allowners.copy()
+            if kernel_only:
+                body+="\n/-- Under the Wall, the kernel-certified finite orders exclude every larger start. -/\n"
+                body+="theorem terminalPairBound_of_wall_certified (wall : wallConjecture) :\n    Brocard.TerminalPairBound :=\n  PrimeComplete.terminalPairBound_of_wall wall smallOrderCertificate_proved\n"
+                audits[f"{ns}.terminalPairBound_of_wall_certified"]=[]
+                body+="\n/-- The conditional terminal bound written directly in OEIS notation. -/\n"
+                body+="theorem A141399_no_term_above_of_wall\n    (wall : ∀ r : ℕ, 13 < r → A002072 r < A118478 r) :\n    ∀ m ∈ PrimeComplete.OEIS.A141399, m ≤ 633555 := by\n  intro m hm\n  by_contra hn\n  exact terminalPairBound_of_wall_certified wall m (by omega) hm.2\n"
+                audits[f"{ns}.A141399_no_term_above_of_wall"]=[]
         body+=f"\nend {ns}\n"
         write(stage/"All.lean",body)
+        if kernel_only:
+            audits = {name: [] for name in audits}
         write(stage/"Audit.lean",f"import {module}.All\n\nset_option pp.fullNames true\n\n"+
               "\n".join("#print axioms "+name for name in audits)+"\n")
         write(stage/"axiom_policy.json",json.dumps(
@@ -184,8 +212,10 @@ def main():
     p.add_argument("--max-order",type=int,default=13)
     p.add_argument("--group-shards",type=int,default=1,
                    help="number of v7 shards per Lean chunk (default 1)")
+    p.add_argument("--kernel-only", action="store_true",
+                   help="generate decide +kernel checks and forbid native computation in audit")
     a=p.parse_args()
-    generate(a.archive,a.repo,a.max_order,a.group_shards)
+    generate(a.archive,a.repo,a.max_order,a.group_shards,kernel_only=a.kernel_only)
 
 
 if __name__=="__main__":
