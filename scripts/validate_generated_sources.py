@@ -27,7 +27,7 @@ bounded_catalogue hp hb hc ext change constructor rintro obtain knownStarts_vali
 mpr mp PairPrimeComplete pairSieve_spec mem_chunk knownStarts_card
 """.split())
 INDEXED = re.compile(r"(?:Through[0-9]{2}|Order[0-9]{2}|Chunk[0-9]{3,4})\Z")
-TOKEN = re.compile(r"[A-Za-z_][A-Za-z_0-9]*|[0-9]+|[ \t\n]+|[ℕ∀∈∧≤↔←⟨⟩·→=:+.,()\[\]{}<>#-]")
+TOKEN = re.compile(r"[A-Za-z_][A-Za-z_0-9]*|[0-9]+|[ \t\n]+|[ℕ∀∈∧≤↔←⟨⟩·→=:+.,()\[\]{}<>#|-]")
 MODULE = re.compile(
     r"PrimeComplete\.(?:MaskCoverage|OEIS\.A141399Basic|Track0\.KernelSieveCatalogue|"
     r"Certificates\.Generated\.Through[0-9]{2}\.(?:All|Order[0-9]{2}(?:\.Chunk[0-9]{4})?)|"
