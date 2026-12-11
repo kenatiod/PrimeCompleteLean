@@ -22,6 +22,7 @@ jobs:
           set -euo pipefail
           mkdir -p sieve-evidence
           python3 scripts/generate_kernel_sieve.py | tee sieve-evidence/generate.log
+          python3 scripts/validate_generated_sources.py PrimeComplete/Track0/SieveGenerated | tee sieve-evidence/generated-source-validation.log
       - name: Check all 64 chunks sequentially and assemble
         shell: bash
         run: |
