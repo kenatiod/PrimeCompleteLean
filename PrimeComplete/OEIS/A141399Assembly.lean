@@ -107,7 +107,7 @@ theorem knownStarts_ncard : (knownStarts.toFinset : Set ℕ).ncard = 28 := by
   exact knownStarts_card
 
 /-- Every catalogue product has no prime divisor greater than 19.
-Check only divisibility by the first nine primes, using the already
+Check only divisibility by the ninth prime, using the already
 certified prime-completeness of catalogue members to exclude all higher
 orders. This avoids factoring large integers in kernel reduction. -/
 theorem knownStarts_not_dvd_23 :
@@ -124,7 +124,9 @@ theorem knownStarts_order_le_eight {m : ℕ} (hk : m ∈ knownStarts)
     have hsub : primeSupport 9 ⊆ primeSupport r := by
       intro p h
       rw [mem_primeSupport] at h ⊢
-      exact ⟨by omega, h.2⟩
+      have hmono := (Nat.nth_strictMono Nat.infinite_setOfPred_prime).monotone
+        (show 9 ≤ r by omega)
+      exact ⟨h.1.trans_le hmono, h.2⟩
     apply hsub
     rw [← PellCertificate.smallSupport_eq (r := 9) (by decide)]
     decide +kernel
