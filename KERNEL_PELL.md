@@ -14,10 +14,26 @@ python3 scripts/check_axioms.py root kernel-axioms.log --policy PrimeComplete/Ce
 For memory-constrained machines, build each chunk and each order in sequence,
 as in the kernel production workflow, rather than building All from scratch
 in parallel. The generated policy permits no native computation axioms.
-The existing default native mode is unchanged pending successful complete
-kernel verification.
+The native mode remains available for legacy verification. The kernel-only production verification through order 13 has succeeded.
 
-The target is the unconditional bound for every prime-complete pair of
-orders 1–13 (start at most 633555). Exact catalogue classification and
-independent-kernel comparison are separate milestones. In particular the
-existing Track0 catalogue audit is not converted by this option.
+The verified unconditional Pell bound is m <= 633555 for every prime-complete pair of orders 1–13. Here the cap is the d-smooth part of a Pell y-coordinate, not an index cap: the smooth fundamental y-coordinate divides it by Størmer's lemma and coprimality of the remaining cofactor. Structural mask coverage and divisors of the cap are checked by Lean.
+
+## Complete kernel classification
+
+The December 10 [assembly run](https://github.com/kenatiod/PrimeCompleteLean/actions/runs/48686817372) also verified the complementary kernel sieve and assembled the unconditional classification through order 13 and conditional global closure under the Wall. See [the mathematical note](docs/A141399.md).
+
+After generating the Pell modules as above, generate the sieve and build/audit the headline declarations:
+
+```sh
+python3 scripts/generate_kernel_sieve.py
+lake build +PrimeComplete.Track0.SieveGenerated.All
+lake env lean PrimeComplete/Track0/SieveGenerated/Audit.lean | tee sieve-axioms.log
+python3 scripts/check_axioms.py root sieve-axioms.log --policy PrimeComplete/Track0/SieveGenerated/axiom_policy.json
+lake build +PrimeComplete.OEIS.A141399Kernel
+lake env lean PrimeComplete/OEIS/A141399KernelAudit.lean | tee headline-axioms.log
+python3 scripts/check_axioms.py root headline-axioms.log --policy scripts/a141399_kernel_policy.json
+```
+
+Use a shell with pipefail enabled so failed Lean commands cannot be masked by tee. For sequential memory-conscious builds and the exact pinned archive checkout, follow the [assembly workflow](.github/workflows/kernel-a141399-assembly.yml). The original Track 0 native catalogue is not converted by this workflow; the new kernel sieve supplies the bounded catalogue separately.
+
+The full audit passed 810 Pell and 14 assembly declarations with zero native computation dependencies in those audits. The independent kernel replay and generated-source hashing/hardening remain outstanding. Claude Opus 5.5 independently reviewed the mathematical milestone and clarified the divisor-cap soundness argument, complementary certificate roles and remaining verification safeguards. See [credits and review](docs/A141399.md#attribution-and-review).
