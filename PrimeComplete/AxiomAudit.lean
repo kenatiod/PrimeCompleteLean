@@ -320,3 +320,6 @@ set_option pp.fullNames true
 #print axioms PrimeComplete.OEIS.A141399_order_le_13_of_certificates
 #print axioms PrimeComplete.OEIS.A141399_eq_catalogue_of_certificates
 #print axioms PrimeComplete.OEIS.knownStarts_ncard
+#print axioms PrimeComplete.OEIS.knownStarts_not_dvd_23
+#print axioms PrimeComplete.OEIS.knownStarts_order_le_eight
+#print axioms PrimeComplete.OEIS.A141399_order_gap_of_catalogue

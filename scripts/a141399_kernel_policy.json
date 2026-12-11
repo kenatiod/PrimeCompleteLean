@@ -19,7 +19,13 @@
       "PrimeComplete.OEIS.A141399_kernel_closure_of_wall": [],
       "PrimeComplete.OEIS.A141399_kernel_card_of_wall": [],
       "PrimeComplete.OEIS.A141399_kernel_greatest_of_wall": [],
-      "PrimeComplete.OEIS.knownStarts_ncard": []
+      "PrimeComplete.OEIS.knownStarts_ncard": [],
+      "PrimeComplete.OEIS.knownStarts_not_dvd_23": [],
+      "PrimeComplete.OEIS.knownStarts_order_le_eight": [],
+      "PrimeComplete.OEIS.A141399_order_gap_of_catalogue": [],
+      "PrimeComplete.OEIS.A141399_order_gap": [],
+      "PrimeComplete.OEIS.no_primeComplete_order_nine_through_thirteen": [],
+      "PrimeComplete.OEIS.A141399_new_start_order_ge_fourteen": []
     }
   }
 }

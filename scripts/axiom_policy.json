@@ -332,7 +332,10 @@
       "PrimeComplete.OEIS.order_le_13_eq_catalogue_of_certificates": [],
       "PrimeComplete.OEIS.A141399_order_le_13_of_certificates": [],
       "PrimeComplete.OEIS.A141399_eq_catalogue_of_certificates": [],
-      "PrimeComplete.OEIS.knownStarts_ncard": []
+      "PrimeComplete.OEIS.knownStarts_ncard": [],
+      "PrimeComplete.OEIS.knownStarts_not_dvd_23": [],
+      "PrimeComplete.OEIS.knownStarts_order_le_eight": [],
+      "PrimeComplete.OEIS.A141399_order_gap_of_catalogue": []
     },
     "xyz": {
       "Track1.x1z_of_xyz": [],

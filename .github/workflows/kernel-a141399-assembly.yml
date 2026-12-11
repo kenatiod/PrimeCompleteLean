@@ -1,7 +1,7 @@
 name: Kernel A141399 mathematical assembly
 on:
   push:
-    branches: ["bootstrap/kernel-classification"]
+    branches: ["bootstrap/kernel-classification", "bootstrap/order-nine-through-thirteen"]
     paths:
       - 'PrimeComplete/OEIS/A141399Assembly.lean'
       - 'PrimeComplete/OEIS/A141399Kernel*.lean'

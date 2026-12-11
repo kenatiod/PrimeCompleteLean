@@ -106,4 +106,47 @@ theorem knownStarts_ncard : (knownStarts.toFinset : Set ℕ).ncard = 28 := by
   rw [Set.ncard_coe_finset]
   exact knownStarts_card
 
+/-- Every catalogue product has no prime divisor greater than 19.
+Check only divisibility by the ninth prime, using the already
+certified prime-completeness of catalogue members to exclude all higher
+orders. This avoids factoring large integers in kernel reduction. -/
+theorem knownStarts_not_dvd_23 :
+    ∀ m ∈ knownStarts, ¬ 23 ∣ m*(m+1) := by decide +kernel
+
+/-- A catalogue member of A141399 has order at most eight. -/
+theorem knownStarts_order_le_eight {m : ℕ} (hk : m ∈ knownStarts)
+    (hm : m ∈ A141399) : (m*(m+1)).primeFactors.card ≤ 8 := by
+  have hp : Brocard.PairPrimeComplete m := hm.2
+  obtain ⟨r, hr, hc⟩ := (pairPrimeComplete_iff_exists_order m).mp hp
+  rw [primeComplete_order_eq_card hc]
+  by_contra hn
+  have h23 : 23 ∈ primeSupport r := by
+    have hsub : primeSupport 9 ⊆ primeSupport r := by
+      intro p h
+      rw [mem_primeSupport] at h ⊢
+      have hmono := (Nat.nth_strictMono Nat.infinite_setOfPred_prime).monotone
+        (show 9 ≤ r by omega)
+      exact ⟨h.1.trans_le hmono, h.2⟩
+    apply hsub
+    rw [← PellCertificate.smallSupport_eq (r := 9) (by decide)]
+    decide +kernel
+  exact knownStarts_not_dvd_23 m hk
+    ((primeComplete_iff_support.mp hc 23 (by decide)).mpr h23)
+
+/-- Exclusion of orders 9–13 from any verified classification through 13. -/
+theorem A141399_order_gap_of_catalogue
+    (hcat : {m : ℕ | m ∈ A141399 ∧ (m*(m+1)).primeFactors.card ≤ 13} =
+      (knownStarts.toFinset : Set ℕ))
+    {m : ℕ} (hm : m ∈ A141399) :
+    (m*(m+1)).primeFactors.card ≤ 8 ∨ 14 ≤ (m*(m+1)).primeFactors.card := by
+  by_cases h13 : (m*(m+1)).primeFactors.card ≤ 13
+  · left
+    have h : m ∈ {m : ℕ | m ∈ A141399 ∧ (m*(m+1)).primeFactors.card ≤ 13} :=
+      ⟨hm,h13⟩
+    rw [hcat] at h
+    change m ∈ knownStarts.toFinset at h
+    exact knownStarts_order_le_eight (List.mem_toFinset.mp h) hm
+  · right
+    omega
+
 end PrimeComplete.OEIS
