@@ -59,4 +59,30 @@ theorem A141399_kernel_greatest_of_wall
   · intro m hm
     change m ∈ knownStarts.toFinset at hm
     exact (knownStarts_valid m (List.mem_toFinset.mp hm)).2
+/-- No positive prime-complete consecutive product has order 9–13. -/
+theorem A141399_order_gap {m : ℕ} (hm : m ∈ A141399) :
+    (m*(m+1)).primeFactors.card ≤ 8 ∨ 14 ≤ (m*(m+1)).primeFactors.card :=
+  A141399_order_gap_of_catalogue A141399_order_le_13_eq_catalogue hm
+
+theorem no_primeComplete_order_nine_through_thirteen {r m : ℕ}
+    (hr9 : 9 ≤ r) (hr13 : r ≤ 13) : ¬ primeComplete r m := by
+  intro hc
+  have hm : m ∈ A141399 :=
+    ⟨smoothPairs_pos hc.1,
+      (pairPrimeComplete_iff_exists_order m).mpr ⟨r,by omega,hc⟩⟩
+  have h := A141399_order_gap hm
+  rw [primeComplete_order_eq_card hc] at h
+  omega
+
+/-- Any start outside the known catalogue must have order at least 14. -/
+theorem A141399_new_start_order_ge_fourteen {m : ℕ}
+    (hm : m ∈ A141399) (hk : m ∉ knownStarts) :
+    14 ≤ (m*(m+1)).primeFactors.card := by
+  by_contra hn
+  have h : m ∈ {m : ℕ | m ∈ A141399 ∧ (m*(m+1)).primeFactors.card ≤ 13} :=
+    ⟨hm,by omega⟩
+  rw [A141399_order_le_13_eq_catalogue] at h
+  change m ∈ knownStarts.toFinset at h
+  exact hk (List.mem_toFinset.mp h)
+
 end PrimeComplete.OEIS
