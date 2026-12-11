@@ -67,7 +67,7 @@ def validate(source, label="<source>"):
             fail(f"line {no}: unauthorized import")
         if "#" in line and not AUDIT.fullmatch(line):
             fail(f"line {no}: unauthorized command")
-        if not line[0].isspace() and not TOP.match(line):
+        if not line[0].isspace() and not TOP.match(line) and line != "]":
             fail(f"line {no}: unexpected top-level command")
         lines.append(line)
     code = "\n".join(lines)
