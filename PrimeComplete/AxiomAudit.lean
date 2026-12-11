@@ -241,6 +241,9 @@ set_option pp.fullNames true
 
 -- Shared OEIS predicate and conditional existence of a greatest term.
 #print axioms PrimeComplete.OEIS.A141399_nonempty
+#print axioms PrimeComplete.OEIS.consecutivePrimeDivisors_iff_isPrimeComplete
+#print axioms PrimeComplete.OEIS.mem_A141399_iff_consecutivePrimeDivisors
+#print axioms PrimeComplete.OEIS.A141399_eq_consecutivePrimeDivisors
 #print axioms PrimeComplete.OEIS.smoothPairs_mono_order
 #print axioms PrimeComplete.OEIS.A141399_finite_of_eventualWall
 #print axioms PrimeComplete.OEIS.A141399_finite_of_x1z
