@@ -16,3 +16,9 @@ set_option pp.fullNames true
 #print axioms PrimeComplete.OEIS.A141399_kernel_card_of_wall
 #print axioms PrimeComplete.OEIS.A141399_kernel_greatest_of_wall
 #print axioms PrimeComplete.OEIS.knownStarts_ncard
+#print axioms PrimeComplete.OEIS.knownStarts_not_dvd_23
+#print axioms PrimeComplete.OEIS.knownStarts_order_le_eight
+#print axioms PrimeComplete.OEIS.A141399_order_gap_of_catalogue
+#print axioms PrimeComplete.OEIS.A141399_order_gap
+#print axioms PrimeComplete.OEIS.no_primeComplete_order_nine_through_thirteen
+#print axioms PrimeComplete.OEIS.A141399_new_start_order_ge_fourteen
