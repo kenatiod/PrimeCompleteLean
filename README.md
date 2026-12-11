@@ -8,6 +8,8 @@ OEIS A141399, investigate the stronger conjectured inequality between
 A118478 and A002072, and formalize the conditional consequences for
 classical factorial and primorial equations.
 
+The December 10 milestone also received independent review and constructive assistance from Claude Opus 5.5 (Anthropic); see the collaboration credits below.
+
 This is deliberately a *collaborative* project. Neither the mathematical
 investigation nor its Lean development should be attributed to Ken or to
 ChatGPT working alone.
@@ -50,7 +52,19 @@ Neither track currently provides an unconditional proof of termination.
 See the [eventual-Wall proof](docs/EVENTUAL_WALL.md) and
 [exact conditional closure](docs/A141399.md).
 
-## Latest verified milestones — December 6–7, 2026
+## Latest verified milestone — December 10, 2026
+
+**Unconditional classification through order 13.** The starts in OEIS A141399 whose products have at most 13 distinct prime factors are exactly the 28 known starts. This is a kernel-only theorem, not an assumption or an extrapolation from a finite search.
+
+**Conditional global classification.** If A118478(r) > A002072(r) for every r > 13 (the open Wall conjecture), A141399 is exactly that catalogue, has cardinality 28, and has greatest element 633555.
+
+The principal declarations are [A141399_order_le_13_eq_catalogue and A141399_kernel_closure_of_wall](PrimeComplete/OEIS/A141399Kernel.lean). The complementary Pell and sieve certificates respectively establish a bound through order 13 and classify every start within that bound; neither independently proves the entire result. The reverse inclusion follows from the twelfth primorial cutoff.
+
+[Full verification run 48686817372](https://github.com/kenatiod/PrimeCompleteLean/actions/runs/48686817372) passed on [dc3a3de](https://github.com/kenatiod/PrimeCompleteLean/tree/dc3a3de29b826b01f998be9872cbaa4d4fe48b23), merged in [PR #23](https://github.com/kenatiod/PrimeCompleteLean/pull/23). The audit checked 810 Pell and 14 assembly declarations, with zero native-computation dependencies in those audits. The headline declarations use only `propext`, `Classical.choice` and `Quot.sound`. Other library theorems still use `native_decide`; kernel-only status applies to the audited dependency chain, not the entire repository.
+
+See [the mathematical note](docs/A141399.md), [kernel reproduction](KERNEL_PELL.md) and [verification evidence](docs/evidence/README.md). Independent review by Claude Opus 5.5 found no mathematical gap in the headline results. Independent kernel replay, generated-source hashes and further source hardening remain outstanding; unconditional global termination remains open.
+
+## Earlier verified milestones — December 6–7, 2026
 
 **Eventual Wall under x1z or xyz is Lean-verified.** The integrated build
 and audit at [commit f8372b6](https://github.com/kenatiod/PrimeCompleteLean/commit/f8372b606f8cf2361dd442193427c25a744fccb3)
@@ -115,8 +129,7 @@ An intriguing known example is
 
 whose product is prime-complete of order 8 (with greatest prime factor 19).
 We conjecture that no prime-complete consecutive pair occurs at any order
-greater than 8. Extensive computation supports this, but computation of
-many cases does **not** constitute a proof of the infinite assertion.
+greater than 8. The kernel classification through order 13 is now proved; independent arithmetic finds that the maximum order in the catalogue is 8. A dedicated kernel corollary excluding orders 9–13 is planned. The infinite assertion remains open.
 
 ### The proposed wall between two OEIS sequences
 
@@ -243,9 +256,8 @@ pair starts occur in the interval 1 through 633555. The pair catalogue
 and exact finite triple/quadruple filters give conditional global
 classifications of three- and four-factor products (13 and 7 starts,
 respectively), **assuming the terminal pair bound**. The numerical
-catalogue, short single-factorial and factorial-multiset audits use
-`native_decide`; these are compiled decision procedures, not purely
-symbolic kernel-only proofs.
+catalogue in the older Track 0 implementation, short single-factorial and factorial-multiset audits use
+`native_decide`; these are compiled decision procedures. The newer kernel sieve independently of Pell establishes the finite pair catalogue without native computation and is used in the December 10 headline theorems.
 
 | Verified source (pinned commit) | Main result |
 | --- | --- |
@@ -655,6 +667,8 @@ collaborator: developing consequences of proposed ideas, testing arguments
 for errors or counterexamples, proposing additional mathematical routes,
 writing and revising Lean definitions and proofs, and helping organize
 reproducible computational and formal checks.
+
+**Claude Opus 5.5 (Anthropic)** independently reviewed the December 10 kernel milestone: it examined the theorem statements, definitions, Pell and sieve soundness, importer, workflow and audit policy; independently recomputed the 28 starts; clarified the Pell divisor-cap argument and the complementary roles of the two certificate systems; and recommended documentation corrections, generated-source hardening, source hashes and independent kernel replay. This review did not constitute an independent kernel replay. Ken Clements originated the research program and directed it; ChatGPT assisted mathematical development, Lean implementation and CI. The attributed Størmer foundation retains its separate author credits.
 
 We expect *both* sides to challenge the other's reasoning. We do not treat
 an attractive heuristic as a theorem, nor an AI-produced argument or
