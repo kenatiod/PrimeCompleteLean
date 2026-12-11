@@ -517,7 +517,16 @@ For a nontrivial solution of
 a! b! = c!,       1 < a < b < c-1,
 ```
 
-put `k = c-b ≥ 2`. Division by `b!` yields
+One could initially allow `1 < a ≤ b < c-1`. The equality case `a = b`
+is impossible: if `(a!)² = c!`, both sides have the same greatest prime
+factor `q`. The exponent of `q` in `a!` is 1, so its exponent in `(a!)²`
+is 2, whereas its exponent in `c!` must be 1. This uses the fact that the
+greatest prime factor of any factorial of index at least 2 occurs exactly
+once, as established by Bertrand's postulate and formalized in
+[`factorial_fef`](PrimeComplete/Track0/Structural.lean). Thus we may require
+`a < b` without loss of generality.
+
+Put `k = c-b ≥ 2`. Division by `b!` yields
 
 ```text
 a! = (b+1)(b+2)⋯c.
@@ -527,6 +536,13 @@ The right-hand side must be prime-complete, because the left-hand side is a
 factorial. **Each integer in that block must also be composite**: a prime
 term `q > b` would divide the block but could not divide `a!`, as
 `a < b < q`.
+
+Both properties—that the block product is prime-complete and that every
+integer in the block is composite—are proved unconditionally in the Lean
+theorem [`factorial_block_reduction`](PrimeComplete/Track0/Factorials.lean),
+which establishes the more general result for a nonempty product of
+factorials whose indices are smaller than the start of the block (with
+largest factorial index at least 2).
 
 Here we need **an additional conjectural input**, not just the A141399
 terminal bound:
