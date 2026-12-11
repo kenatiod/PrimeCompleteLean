@@ -56,11 +56,13 @@ See the [eventual-Wall proof](docs/EVENTUAL_WALL.md) and
 
 **Unconditional classification through order 13.** The starts in OEIS A141399 whose products have at most 13 distinct prime factors are exactly the 28 known starts. This is a kernel-only theorem, not an assumption or an extrapolation from a finite search.
 
+**Unconditional order gap.** The kernel checks that none of the 28 catalogue products is divisible by 23, the ninth prime. Prime-completeness then forces each catalogue member to have order at most 8. Combined with the classification through order 13, this unconditionally excludes orders 9–13; any additional A141399 start must have order at least 14. See [`A141399_order_gap`](PrimeComplete/OEIS/A141399Kernel.lean) and [PR #26](https://github.com/kenatiod/PrimeCompleteLean/pull/26).
+
 **Conditional global classification.** If A118478(r) > A002072(r) for every r > 13 (the open Wall conjecture), A141399 is exactly that catalogue, has cardinality 28, and has greatest element 633555.
 
-The principal declarations are [A141399_order_le_13_eq_catalogue and A141399_kernel_closure_of_wall](PrimeComplete/OEIS/A141399Kernel.lean). The complementary Pell and sieve certificates respectively establish a bound through order 13 and classify every start within that bound; neither independently proves the entire result. The reverse inclusion follows from the twelfth primorial cutoff.
+The principal declarations are [A141399_order_le_13_eq_catalogue and A141399_kernel_closure_of_wall](PrimeComplete/OEIS/A141399Kernel.lean). The complementary Pell and sieve certificates respectively establish a bound through order 13 and classify every start within that bound; neither independently proves the entire result. The reverse inclusion follows from the twelfth primorial cutoff. The equivalence of the OEIS wording “consecutive primes” with our initial-segment definition for consecutive products is also formally proved in [`A141399_eq_consecutivePrimeDivisors`](PrimeComplete/OEIS/A141399Basic.lean) ([PR #25](https://github.com/kenatiod/PrimeCompleteLean/pull/25)).
 
-[Full verification run 48686817372](https://github.com/kenatiod/PrimeCompleteLean/actions/runs/48686817372) passed on [dc3a3de](https://github.com/kenatiod/PrimeCompleteLean/tree/dc3a3de29b826b01f998be9872cbaa4d4fe48b23), merged in [PR #23](https://github.com/kenatiod/PrimeCompleteLean/pull/23). The audit checked 810 Pell and 14 assembly declarations, with zero native-computation dependencies in those audits. The headline declarations use only `propext`, `Classical.choice` and `Quot.sound`. Other library theorems still use `native_decide`; kernel-only status applies to the audited dependency chain, not the entire repository.
+[Full verification run 48686817372](https://github.com/kenatiod/PrimeCompleteLean/actions/runs/48686817372) passed on [dc3a3de](https://github.com/kenatiod/PrimeCompleteLean/tree/dc3a3de29b826b01f998be9872cbaa4d4fe48b23), merged in [PR #23](https://github.com/kenatiod/PrimeCompleteLean/pull/23). The audit checked 810 Pell and 14 assembly declarations, with zero native-computation dependencies in those audits. The headline declarations use only `propext`, `Classical.choice` and `Quot.sound`. The [December 11 full kernel verification](https://github.com/kenatiod/PrimeCompleteLean/actions/runs/48838592589) subsequently checked 810 Pell and 20 assembly declarations with zero native-computation dependencies, including the new order-gap corollaries. Other library theorems still use `native_decide`; kernel-only status applies to the audited dependency chain, not the entire repository.
 
 See [the mathematical note](docs/A141399.md), [kernel reproduction](KERNEL_PELL.md) and [verification evidence](docs/evidence/README.md). Independent review by Claude Opus 5.5 found no mathematical gap in the headline results. Independent kernel replay, generated-source hashes and further source hardening remain outstanding; unconditional global termination remains open.
 
@@ -129,7 +131,7 @@ An intriguing known example is
 
 whose product is prime-complete of order 8 (with greatest prime factor 19).
 We conjecture that no prime-complete consecutive pair occurs at any order
-greater than 8. The kernel classification through order 13 is now proved; independent arithmetic finds that the maximum order in the catalogue is 8. A dedicated kernel corollary excluding orders 9–13 is planned. The infinite assertion remains open.
+greater than 8. The kernel classification through order 13 and exclusion of orders 9–13 are now proved. Independent arithmetic finds that the maximum order in the catalogue is 8; the kernel proves the upper bound of 8. The infinite assertion remains open.
 
 ### The proposed wall between two OEIS sequences
 
