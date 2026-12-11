@@ -15,3 +15,4 @@ set_option pp.fullNames true
 #print axioms PrimeComplete.OEIS.A141399_kernel_closure_of_wall
 #print axioms PrimeComplete.OEIS.A141399_kernel_card_of_wall
 #print axioms PrimeComplete.OEIS.A141399_kernel_greatest_of_wall
+#print axioms PrimeComplete.OEIS.knownStarts_ncard

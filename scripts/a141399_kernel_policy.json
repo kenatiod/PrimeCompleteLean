@@ -18,7 +18,8 @@
       "PrimeComplete.OEIS.A141399_kernel_terminal_bound": [],
       "PrimeComplete.OEIS.A141399_kernel_closure_of_wall": [],
       "PrimeComplete.OEIS.A141399_kernel_card_of_wall": [],
-      "PrimeComplete.OEIS.A141399_kernel_greatest_of_wall": []
+      "PrimeComplete.OEIS.A141399_kernel_greatest_of_wall": [],
+      "PrimeComplete.OEIS.knownStarts_ncard": []
     }
   }
 }

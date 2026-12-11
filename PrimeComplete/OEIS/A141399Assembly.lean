@@ -99,4 +99,11 @@ theorem A141399_eq_catalogue_of_certificates
   · rintro ⟨r,hr,_,h⟩
     exact ⟨smoothPairs_pos h.1,
       (pairPrimeComplete_iff_exists_order m).mpr ⟨r,hr,h⟩⟩
+
+/-- Convert the certified finite-list cardinality to the corresponding set
+cardinality without simplifying away the finset coercion. -/
+theorem knownStarts_ncard : (knownStarts.toFinset : Set ℕ).ncard = 28 := by
+  rw [Set.ncard_coe_finset]
+  exact knownStarts_card
+
 end PrimeComplete.OEIS

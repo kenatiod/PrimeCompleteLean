@@ -26,6 +26,12 @@ jobs:
           sparse-checkout: Certificates_v7
           persist-credentials: false
       - uses: leanprover/lean-action@v1
+      - name: Preflight mathematical assembly and cardinality bridge
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p assembly-evidence
+          lake build +PrimeComplete.OEIS.A141399Assembly 2>&1 | tee assembly-evidence/math-preflight.log
       - name: Generate both independent certificate families
         shell: bash
         run: |

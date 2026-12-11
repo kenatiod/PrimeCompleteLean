@@ -25,7 +25,7 @@ theorem A141399_order_le_13_eq_catalogue :
 theorem A141399_order_le_13_card :
     {m : ℕ | m ∈ A141399 ∧ (m*(m+1)).primeFactors.card ≤ 13}.ncard = 28 := by
   rw [A141399_order_le_13_eq_catalogue]
-  simpa using knownStarts_card
+  exact knownStarts_ncard
 
 theorem A141399_wall_excludes_order {r m : ℕ}
     (wall : A002072 r < A118478 r) : ¬ primeComplete r m :=
@@ -47,7 +47,7 @@ theorem A141399_kernel_card_of_wall
     (wall : ∀ r : ℕ, 13 < r → A002072 r < A118478 r) :
     A141399.ncard = 28 := by
   rw [A141399_kernel_closure_of_wall wall]
-  simpa using knownStarts_card
+  exact knownStarts_ncard
 
 theorem A141399_kernel_greatest_of_wall
     (wall : ∀ r : ℕ, 13 < r → A002072 r < A118478 r) :
