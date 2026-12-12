@@ -343,7 +343,20 @@
       "PrimeComplete.wallAt_of_effectiveX1Z": [],
       "PrimeComplete.wallAt_of_effectiveX1Z_theta": [],
       "PrimeComplete.wall_of_effectiveX1Z": [],
-      "PrimeComplete.OEIS.A141399_eq_catalogue_of_effectiveX1Z": []
+      "PrimeComplete.OEIS.A141399_eq_catalogue_of_effectiveX1Z": [],
+      "PrimeComplete.orderPrime_mono": [],
+      "PrimeComplete.orderPrime_le_orderCeiling": [],
+      "PrimeComplete.normalizedTail_antitone": [],
+      "PrimeComplete.normalizedTail_bounds": [],
+      "PrimeComplete.normalizedTail_separation": [],
+      "PrimeComplete.wallAt_of_normalizedTail": [],
+      "PrimeComplete.wall_tail_of_normalized_error": [],
+      "PrimeComplete.mathlibThetaError_antitone": [],
+      "PrimeComplete.mathlibThetaError_lower_bound": [],
+      "PrimeComplete.wall_tail_of_mathlibTheta": [],
+      "PrimeComplete.wallAt_of_A118478_lower_bound": [],
+      "PrimeComplete.wall_of_effectiveX1Z_regions": [],
+      "PrimeComplete.OEIS.A141399_eq_catalogue_of_effectiveX1Z_regions": []
     },
     "xyz": {
       "Track1.x1z_of_xyz": [],

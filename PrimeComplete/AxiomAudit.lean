@@ -333,3 +333,18 @@ set_option pp.fullNames true
 #print axioms PrimeComplete.wallAt_of_effectiveX1Z_theta
 #print axioms PrimeComplete.wall_of_effectiveX1Z
 #print axioms PrimeComplete.OEIS.A141399_eq_catalogue_of_effectiveX1Z
+
+-- Generalized monotone effective tail, including Mathlib specialization.
+#print axioms PrimeComplete.orderPrime_mono
+#print axioms PrimeComplete.orderPrime_le_orderCeiling
+#print axioms PrimeComplete.normalizedTail_antitone
+#print axioms PrimeComplete.normalizedTail_bounds
+#print axioms PrimeComplete.normalizedTail_separation
+#print axioms PrimeComplete.wallAt_of_normalizedTail
+#print axioms PrimeComplete.wall_tail_of_normalized_error
+#print axioms PrimeComplete.mathlibThetaError_antitone
+#print axioms PrimeComplete.mathlibThetaError_lower_bound
+#print axioms PrimeComplete.wall_tail_of_mathlibTheta
+#print axioms PrimeComplete.wallAt_of_A118478_lower_bound
+#print axioms PrimeComplete.wall_of_effectiveX1Z_regions
+#print axioms PrimeComplete.OEIS.A141399_eq_catalogue_of_effectiveX1Z_regions
