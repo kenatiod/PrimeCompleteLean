@@ -348,3 +348,15 @@ set_option pp.fullNames true
 #print axioms PrimeComplete.wallAt_of_A118478_lower_bound
 #print axioms PrimeComplete.wall_of_effectiveX1Z_regions
 #print axioms PrimeComplete.OEIS.A141399_eq_catalogue_of_effectiveX1Z_regions
+
+-- A118478 certification foundations.
+#print axioms PrimeComplete.A118478Certificate.admissible_iff_prime_allocations
+#print axioms PrimeComplete.A118478Certificate.lower_bound_of_exclusion
+#print axioms PrimeComplete.A118478Certificate.exact_of_exclusion
+#print axioms PrimeComplete.A118478Certificate.mod_eq_pred_of_dvd_succ
+#print axioms PrimeComplete.A118478Certificate.sum_modEq_of_pointwise
+#print axioms PrimeComplete.A118478Certificate.modEq_primorial_of_pointwise
+#print axioms PrimeComplete.A118478Certificate.allocation_complete
+#print axioms PrimeComplete.A118478Certificate.sum_rounding_bounds
+#print axioms PrimeComplete.A118478Certificate.circular_filter_complete
+#print axioms PrimeComplete.A118478Certificate.circular_filter_shift
