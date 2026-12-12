@@ -360,3 +360,24 @@ set_option pp.fullNames true
 #print axioms PrimeComplete.A118478Certificate.sum_rounding_bounds
 #print axioms PrimeComplete.A118478Certificate.circular_filter_complete
 #print axioms PrimeComplete.A118478Certificate.circular_filter_shift
+
+-- Mixed direct exclusion and effective hypotheses.
+#print axioms PrimeComplete.orderExcluded_of_wall
+#print axioms PrimeComplete.primeComplete_gpf_eq_orderPrime
+#print axioms PrimeComplete.tailEffectiveX1Z_of_global
+#print axioms PrimeComplete.orderExcluded_of_tail_separation
+#print axioms PrimeComplete.effectiveX1Z_necessary_parameter_bound
+#print axioms PrimeComplete.not_effectiveX1Z_of_counterexample
+#print axioms PrimeComplete.OEIS.A141399_eq_catalogue_of_exclusion
+#print axioms PrimeComplete.OEIS.A141399_eq_catalogue_of_effectiveX1Z_exclusion_regions
+#print axioms PrimeComplete.OEIS.A141399_eq_catalogue_of_tail_separation
+
+-- Hypothesis-independent separation and tail regions.
+#print axioms PrimeComplete.separation_of_theta
+#print axioms PrimeComplete.separation_of_A118478_lower_bound
+#print axioms PrimeComplete.separation_of_normalizedTail
+#print axioms PrimeComplete.separation_tail_of_mathlibTheta
+#print axioms PrimeComplete.separation_of_regions
+#print axioms PrimeComplete.tailEffectiveX1Z_necessary_parameter_bound
+#print axioms PrimeComplete.not_tailEffectiveX1Z_of_counterexample
+#print axioms PrimeComplete.OEIS.A141399_eq_catalogue_of_tail_regions

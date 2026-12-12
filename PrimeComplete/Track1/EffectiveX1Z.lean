@@ -88,12 +88,10 @@ theorem wallAt_of_effectiveX1Z {κ C B : ℝ} (hκ : 0 < κ) (hC : 0 ≤ C)
 
 /-- A sufficient tail test using only the primorial lower bound.
 The log 2 correction accounts for log(m+1) in the existing Chebyshev lemma. -/
-theorem wallAt_of_effectiveX1Z_theta {κ C B : ℝ} (hκ : 0 < κ) (hC : 0 ≤ C)
-    (hX : EffectiveX1Z κ C B) {r : ℕ} (hr : 0 < r)
+theorem separation_of_theta {κ C B : ℝ} {r : ℕ}
     (htail : 2 * (C * (orderPrime r : ℝ) ^ (1 / κ) + B + Real.log 2) <
       Chebyshev.theta (orderCeiling r : ℝ)) :
-    wallAt r := by
-  apply wallAt_of_effectiveX1Z hκ hC hX hr
+    C * (orderPrime r : ℝ) ^ (1 / κ) + B < Real.log (A118478 r : ℝ) := by
   have ha := (A118478_is_admissible r).1
   have ha1 : 1 ≤ (A118478 r : ℝ) := by exact_mod_cast (show 1 ≤ A118478 r by omega)
   have hap : 0 < (A118478 r : ℝ) := by positivity
@@ -104,6 +102,13 @@ theorem wallAt_of_effectiveX1Z_theta {κ C B : ℝ} (hκ : 0 < κ) (hC : 0 ≤ C
       _ = _ := Real.log_mul (by norm_num) hap.ne'
   have ht := theta_orderCeiling_le_log_A118478 r
   linarith
+
+theorem wallAt_of_effectiveX1Z_theta {κ C B : ℝ} (hκ : 0 < κ) (hC : 0 ≤ C)
+    (hX : EffectiveX1Z κ C B) {r : ℕ} (hr : 0 < r)
+    (htail : 2 * (C * (orderPrime r : ℝ) ^ (1 / κ) + B + Real.log 2) <
+      Chebyshev.theta (orderCeiling r : ℝ)) :
+    wallAt r := by
+  exact wallAt_of_effectiveX1Z hκ hC hX hr (separation_of_theta htail)
 
 /-- Split the global Wall obligation into a finite verified prefix and
 a quantitative tail. No numerical data are asserted by this theorem. -/
