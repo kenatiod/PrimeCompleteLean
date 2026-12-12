@@ -67,7 +67,7 @@ theorem sum_modEq_of_pointwise {ι : Type*} (s : Finset ι)
     (∑ i ∈ s, a i) ≡ (∑ i ∈ s, b i) [MOD p] := by
   classical
   induction s using Finset.induction_on with
-  | empty => simp
+  | empty => simp [Nat.ModEq]
   | @insert i s hi ih =>
       rw [Finset.sum_insert hi, Finset.sum_insert hi]
       exact (h i (Finset.mem_insert_self _ _)).add
@@ -155,11 +155,11 @@ theorem circular_filter_complete {P Q r U A E k K t : ℤ}
     (herr1 : Q*E-P*A ≤ P*r)
     (hupper : Q*K < P*(U+1)) :
     InCircularInterval Q r U A := by
-  refine ⟨t, ?_, ?_⟩
   have hidentity : Q*E-P*A = Q*k-P*(A-Q*t) := by rw [hcrt]; ring
   rw [hidentity] at herr0 herr1
   have hqk : 0 ≤ Q*k := mul_nonneg hQ.le hk
   have hqK := mul_le_mul_of_nonneg_left hK hQ.le
+  refine ⟨t, ?_, ?_⟩
   · by_contra hn
     have hh : A-Q*t < -r := lt_of_not_ge hn
     have hm := mul_lt_mul_of_pos_left hh hP
