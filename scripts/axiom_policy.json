@@ -375,7 +375,15 @@
       "PrimeComplete.not_effectiveX1Z_of_counterexample": [],
       "PrimeComplete.OEIS.A141399_eq_catalogue_of_exclusion": [],
       "PrimeComplete.OEIS.A141399_eq_catalogue_of_effectiveX1Z_exclusion_regions": [],
-      "PrimeComplete.OEIS.A141399_eq_catalogue_of_tail_separation": []
+      "PrimeComplete.OEIS.A141399_eq_catalogue_of_tail_separation": [],
+      "PrimeComplete.separation_of_theta": [],
+      "PrimeComplete.separation_of_A118478_lower_bound": [],
+      "PrimeComplete.separation_of_normalizedTail": [],
+      "PrimeComplete.separation_tail_of_mathlibTheta": [],
+      "PrimeComplete.separation_of_regions": [],
+      "PrimeComplete.tailEffectiveX1Z_necessary_parameter_bound": [],
+      "PrimeComplete.not_tailEffectiveX1Z_of_counterexample": [],
+      "PrimeComplete.OEIS.A141399_eq_catalogue_of_tail_regions": []
     },
     "xyz": {
       "Track1.x1z_of_xyz": [],

@@ -68,6 +68,24 @@ theorem not_effectiveX1Z_of_counterexample {κ C B : ℝ}
   have h := effectiveX1Z_necessary_parameter_bound hX hm
   linarith
 
+/-- Tail consistency screening uses only pairs above the cutoff. -/
+theorem tailEffectiveX1Z_necessary_parameter_bound {R : ℕ} {κ C B : ℝ}
+    (hX : TailEffectiveX1Z R κ C B) {m : ℕ} (hm : 0 < m)
+    (hg : orderPrime R < _root_.Track1.greatestPrimeFactor (m*(m+1))) :
+    Real.log (m : ℝ) -
+      C * (_root_.Track1.greatestPrimeFactor (m*(m+1)) : ℝ) ^ (1 / κ) ≤ B := by
+  have h := hX m hm hg
+  linarith
+
+theorem not_tailEffectiveX1Z_of_counterexample {R : ℕ} {κ C B : ℝ}
+    {m : ℕ} (hm : 0 < m)
+    (hg : orderPrime R < _root_.Track1.greatestPrimeFactor (m*(m+1)))
+    (hbad : C * (_root_.Track1.greatestPrimeFactor (m*(m+1)) : ℝ) ^ (1 / κ) + B <
+      Real.log (m : ℝ)) : ¬ TailEffectiveX1Z R κ C B := by
+  intro hX
+  have h := tailEffectiveX1Z_necessary_parameter_bound hX hm hg
+  linarith
+
 namespace OEIS
 open Track0.KernelSieve
 
@@ -133,6 +151,26 @@ theorem A141399_eq_catalogue_of_tail_separation {κ C B : ℝ}
   by_cases h : r ≤ R
   · exact hprefix r hr h
   · exact orderExcluded_of_tail_separation hX hR (by omega) (hsep r (by omega))
+
+/-- Tail-only hypothesis with finite lower-bound and theta regions and
+a single Mathlib tail test. No global x1z or Wall premise is required. -/
+theorem A141399_eq_catalogue_of_tail_regions {κ C B q : ℝ}
+    (hκ : 1 ≤ κ) (hC : 0 ≤ C)
+    (R S T : ℕ) (L : ℕ → ℕ) (hR : 0 < R)
+    (hX : TailEffectiveX1Z R κ C B)
+    (hprefix : ∀ r : ℕ, 13 < r → r ≤ R → OrderExcluded r)
+    (hlower : ∀ r : ℕ, R < r → r ≤ S →
+      0 < L r ∧ L r ≤ A118478 r ∧
+      C * (orderPrime r : ℝ) ^ (1 / κ) + B < Real.log (L r : ℝ))
+    (hexact : ∀ r : ℕ, S < r → r < T →
+      2 * (C * (orderPrime r : ℝ) ^ (1 / κ) + B + Real.log 2) <
+        Chebyshev.theta (orderPrime r : ℝ))
+    (hq : Real.exp 2 ≤ q) (hqT : q ≤ (orderPrime T : ℝ))
+    (htest : normalizedTail κ C B q < (Real.log 2 - mathlibThetaError q) / 2)
+    (small : SmallOrderCertificate) (catalogue : RangeCatalogue 1 633556) :
+    A141399 = (knownStarts.toFinset : Set ℕ) :=
+  A141399_eq_catalogue_of_tail_separation R hR hX hprefix
+    (separation_of_regions hκ hC R S T L hlower hexact hq hqT htest) small catalogue
 
 end OEIS
 end PrimeComplete

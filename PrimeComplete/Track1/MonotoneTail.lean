@@ -227,6 +227,75 @@ theorem wall_of_effectiveX1Z_regions {κ C B q : ℝ}
     exact wall_tail_of_mathlibTheta hκ hC hX hq htest (by omega)
       (hqT.trans (by exact_mod_cast hle))
 
+/-- Lower-bound separation is independent of the x1z hypothesis. -/
+theorem separation_of_A118478_lower_bound {κ C B : ℝ} {r L : ℕ}
+    (hL : 0 < L) (hbound : L ≤ A118478 r)
+    (hbox : C * (orderPrime r : ℝ) ^ (1 / κ) + B < Real.log (L : ℝ)) :
+    C * (orderPrime r : ℝ) ^ (1 / κ) + B < Real.log (A118478 r : ℝ) :=
+  hbox.trans_le (Real.log_le_log (by exact_mod_cast hL) (by exact_mod_cast hbound))
+
+theorem separation_of_normalizedTail {κ C B : ℝ}
+    {r : ℕ} (hr : 0 < r) (hp : 0 < (orderPrime r : ℝ))
+    (htest : normalizedTail κ C B (orderPrime r : ℝ) <
+      Chebyshev.theta (orderPrime r : ℝ) / (orderPrime r : ℝ) / 2) :
+    C * (orderPrime r : ℝ) ^ (1 / κ) + B < Real.log (A118478 r : ℝ) := by
+  have hb := normalizedTail_bounds (κ := κ) (C := C) (B := B) hp
+  have hh : (2 * (C * (orderPrime r : ℝ) ^ (1 / κ) + B + Real.log 2)) /
+      (orderPrime r : ℝ) <
+      Chebyshev.theta (orderPrime r : ℝ) / (orderPrime r : ℝ) := by
+    rw [mul_div_assoc]
+    linarith
+  have hstrict := (div_lt_div_iff_of_pos_right hp).mp hh
+  have hθ := Chebyshev.theta_mono
+    (show (orderPrime r : ℝ) ≤ (orderCeiling r : ℝ) by
+      exact_mod_cast orderPrime_le_orderCeiling hr)
+  apply separation_of_theta
+  linarith
+
+theorem separation_tail_of_mathlibTheta {κ C B q : ℝ}
+    (hκ : 1 ≤ κ) (hC : 0 ≤ C)
+    (hq : Real.exp 2 ≤ q)
+    (htest : normalizedTail κ C B q < (Real.log 2 - mathlibThetaError q) / 2)
+    {r : ℕ} (hr : 0 < r) (hqr : q ≤ (orderPrime r : ℝ)) :
+    C * (orderPrime r : ℝ) ^ (1 / κ) + B < Real.log (A118478 r : ℝ) := by
+  have hqpos : 0 < q := (Real.exp_pos _).trans_le hq
+  have hp := hqpos.trans_le hqr
+  apply separation_of_normalizedTail hr hp
+  have herr : AntitoneOn mathlibThetaError (Set.Ici q) := by
+    intro x hx y hy hxy
+    exact mathlibThetaError_antitone
+      (show x ∈ Set.Ici (Real.exp 2) from hq.trans hx)
+      (show y ∈ Set.Ici (Real.exp 2) from hq.trans hy) hxy
+  have hh := normalizedTail_separation hκ hC hqpos herr htest hqr
+  have hl := mathlibThetaError_lower_bound (n := orderPrime r) (by exact_mod_cast hp)
+  linarith
+
+/-- Three tail regions establish separation without any x1z premise. -/
+theorem separation_of_regions {κ C B q : ℝ}
+    (hκ : 1 ≤ κ) (hC : 0 ≤ C)
+    (R S T : ℕ) (L : ℕ → ℕ)
+    (hlower : ∀ r : ℕ, R < r → r ≤ S →
+      0 < L r ∧ L r ≤ A118478 r ∧
+      C * (orderPrime r : ℝ) ^ (1 / κ) + B < Real.log (L r : ℝ))
+    (hexact : ∀ r : ℕ, S < r → r < T →
+      2 * (C * (orderPrime r : ℝ) ^ (1 / κ) + B + Real.log 2) <
+        Chebyshev.theta (orderPrime r : ℝ))
+    (hq : Real.exp 2 ≤ q) (hqT : q ≤ (orderPrime T : ℝ))
+    (htest : normalizedTail κ C B q < (Real.log 2 - mathlibThetaError q) / 2) :
+    ∀ r : ℕ, R < r →
+      C * (orderPrime r : ℝ) ^ (1 / κ) + B < Real.log (A118478 r : ℝ) := by
+  intro r hr
+  by_cases hS : r ≤ S
+  · obtain ⟨hpos,hbound,hbox⟩ := hlower r hr hS
+    exact separation_of_A118478_lower_bound hpos hbound hbox
+  by_cases ht : r < T
+  · apply separation_of_theta
+    exact (hexact r (by omega) ht).trans_le
+      (Chebyshev.theta_mono (by exact_mod_cast orderPrime_le_orderCeiling (r := r) (by omega)))
+  · have hle : orderPrime T ≤ orderPrime r := orderPrime_mono (by omega)
+    exact separation_tail_of_mathlibTheta hκ hC hq htest (by omega)
+      (hqT.trans (by exact_mod_cast hle))
+
 namespace OEIS
 open Track0.KernelSieve
 
