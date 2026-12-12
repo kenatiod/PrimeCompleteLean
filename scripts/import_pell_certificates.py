@@ -71,7 +71,7 @@ def read_shard(archive,r,lo,hi):
 
 def write(path,s):
     path.parent.mkdir(parents=True,exist_ok=True)
-    path.write_text(s,encoding="utf-8")
+    path.write_bytes(s.encode("utf-8"))
 
 
 def balanced(items, combine):

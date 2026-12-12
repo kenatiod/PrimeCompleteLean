@@ -21,7 +21,7 @@ for i, lo in enumerate(range(1, 633556, 10000), 1):
     name = f"Chunk{i:03d}"
     chunks.append(name)
     ns = f"{NS}.{name}"
-    (BASE / f"{name}.lean").write_text(f"""import PrimeComplete.Track0.KernelSieveCatalogue
+    (BASE / f"{name}.lean").write_bytes(f"""import PrimeComplete.Track0.KernelSieveCatalogue
 
 namespace {ns}
 
@@ -35,7 +35,7 @@ theorem exactRange : RangeCatalogue {lo} {hi} :=
   rangeCatalogue_of_chunk (by decide) (by decide) check
 
 end {ns}
-""")
+""".encode("utf-8"))
     audit += [f"{ns}.check", f"{ns}.exactRange"]
 
 def balanced(items):
@@ -65,11 +65,11 @@ theorem bounded_catalogue :
     exact ⟨hp,hb,(finite_catalogue m hp hb).mpr hm⟩
 """
 body += f"\nend {NS}\n"
-(BASE / "All.lean").write_text(body)
+(BASE / "All.lean").write_bytes(body.encode("utf-8"))
 audit += [f"{NS}.{name}" for name in ("fullRange", "finite_catalogue", "bounded_catalogue")]
-(BASE / "Audit.lean").write_text(f"import {MODULE}.All\n\nset_option pp.fullNames true\n\n" +
-    "\n".join("#print axioms " + n for n in audit) + "\n")
-(BASE / "axiom_policy.json").write_text(json.dumps(
+(BASE / "Audit.lean").write_bytes((f"import {MODULE}.All\n\nset_option pp.fullNames true\n\n" +
+    "\n".join("#print axioms " + n for n in audit) + "\n").encode("utf-8"))
+(BASE / "axiom_policy.json").write_bytes((json.dumps(
     {"standard_axioms": ["propext", "Classical.choice", "Quot.sound"],
-     "packages": {"root": {n: [] for n in audit}}}, indent=2) + "\n")
+     "packages": {"root": {n: [] for n in audit}}}, indent=2) + "\n").encode("utf-8"))
 print(f"Generated {len(chunks)} chunks covering 633555 starts; {len(audit)} audit declarations")

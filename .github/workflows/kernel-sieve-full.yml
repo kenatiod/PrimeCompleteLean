@@ -23,6 +23,8 @@ jobs:
           mkdir -p sieve-evidence
           python3 scripts/generate_kernel_sieve.py | tee sieve-evidence/generate.log
           python3 scripts/validate_generated_sources.py PrimeComplete/Track0/SieveGenerated | tee sieve-evidence/generated-source-validation.log
+          python3 scripts/source_manifest.py write sieve-evidence/generated-sources.sha256 PrimeComplete/Track0/SieveGenerated | tee sieve-evidence/source-manifest.log
+          git rev-parse HEAD > sieve-evidence/repository-commit.txt
       - name: Check all 64 chunks sequentially and assemble
         shell: bash
         run: |
@@ -40,6 +42,11 @@ jobs:
           lake env lean "$dir/Audit.lean" 2>&1 | tee sieve-evidence/axioms.log
           python3 scripts/check_axioms.py root sieve-evidence/axioms.log --policy "$dir/axiom_policy.json" --report sieve-evidence/axioms.json
           cp "$dir/axiom_policy.json" sieve-evidence/
+      - name: Verify source manifest after kernel checks
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 scripts/source_manifest.py check sieve-evidence/generated-sources.sha256 PrimeComplete/Track0/SieveGenerated | tee -a sieve-evidence/source-manifest.log
       - uses: actions/upload-artifact@v4
         if: always()
         with:
