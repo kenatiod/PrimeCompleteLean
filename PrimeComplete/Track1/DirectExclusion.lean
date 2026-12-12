@@ -22,7 +22,7 @@ theorem primeComplete_gpf_eq_orderPrime {r m : ℕ} (h : primeComplete r m) :
   have hm := smoothPairs_pos h.1
   have hn : m*(m+1) ≠ 0 := by positivity
   apply le_antisymm (smooth_gpf_le_orderPrime h.1)
-  exact _root_.Track1.le_greatestPrimeFactor (by positivity : 0 < m*(m+1)) hp hd
+  exact _root_.Track1.le_greatestPrimeFactor hn hp hd
 
 /-- The hypothesis is global over positive starts above the GPF cutoff,
 not merely over prime-complete starts. -/
