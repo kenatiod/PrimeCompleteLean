@@ -323,3 +323,13 @@ set_option pp.fullNames true
 #print axioms PrimeComplete.OEIS.knownStarts_not_dvd_23
 #print axioms PrimeComplete.OEIS.knownStarts_order_le_eight
 #print axioms PrimeComplete.OEIS.A141399_order_gap_of_catalogue
+
+-- Effective Track 1 closure (all constants and numerical bounds explicit).
+#print axioms PrimeComplete.smooth_gpf_le_orderPrime
+#print axioms PrimeComplete.log_A002072_le_envelope
+#print axioms PrimeComplete.wallAt_of_effectiveEnvelope
+#print axioms PrimeComplete.effectiveX1Z_envelope_mono
+#print axioms PrimeComplete.wallAt_of_effectiveX1Z
+#print axioms PrimeComplete.wallAt_of_effectiveX1Z_theta
+#print axioms PrimeComplete.wall_of_effectiveX1Z
+#print axioms PrimeComplete.OEIS.A141399_eq_catalogue_of_effectiveX1Z
