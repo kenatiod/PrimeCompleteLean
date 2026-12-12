@@ -1,12 +1,14 @@
 name: Kernel A141399 mathematical assembly
 on:
   push:
-    branches: ["bootstrap/kernel-classification", "bootstrap/order-nine-through-thirteen"]
+    branches: ["bootstrap/kernel-classification", "bootstrap/order-nine-through-thirteen", "bootstrap/generated-source-guard"]
     paths:
       - 'PrimeComplete/OEIS/A141399Assembly.lean'
       - 'PrimeComplete/OEIS/A141399Kernel*.lean'
       - 'scripts/a141399_kernel_policy.json'
       - '.github/workflows/kernel-a141399-assembly.yml'
+      - 'scripts/validate_generated_sources.py'
+      - 'scripts/test_validate_generated_sources.py'
   workflow_dispatch:
 permissions:
   contents: read
@@ -41,9 +43,7 @@ jobs:
           test "$(git -C lc-production rev-parse HEAD)" = "$ARCHIVE_COMMIT"
           python3 scripts/import_pell_certificates.py --archive lc-production/Certificates_v7 --max-order 13 --kernel-only | tee assembly-evidence/pell/generate.log
           python3 scripts/generate_kernel_sieve.py | tee assembly-evidence/sieve/generate.log
-          if grep -R -n --include='*.lean' native_decide PrimeComplete/Certificates/Generated/Through13 PrimeComplete/Track0/SieveGenerated; then
-            exit 1
-          fi
+          python3 scripts/validate_generated_sources.py PrimeComplete/Certificates/Generated/Through13 PrimeComplete/Track0/SieveGenerated | tee assembly-evidence/generated-source-validation.log
       - name: Reproduce independent sieve and audit
         shell: bash
         run: |

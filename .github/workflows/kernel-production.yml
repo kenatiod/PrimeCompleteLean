@@ -40,10 +40,7 @@ jobs:
           echo "TAG=$tag" >> "$GITHUB_ENV"
           python3 scripts/import_pell_certificates.py --archive lc-production/Certificates_v7 --max-order "$MAX_ORDER" --kernel-only 2>&1 | tee kernel-production/import.log
           dir="PrimeComplete/Certificates/Generated/$tag"
-          if grep -R -n --include='*.lean' 'native_decide' "$dir"; then
-            echo "Unexpected native_decide in generated source"
-            exit 1
-          fi
+          python3 scripts/validate_generated_sources.py "$dir" | tee kernel-production/generated-source-validation.log
           cp "$dir/axiom_policy.json" kernel-production/axiom_policy.json
       - name: Verify chunks and coverage sequentially
         shell: bash

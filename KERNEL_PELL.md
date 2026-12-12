@@ -6,6 +6,7 @@ Run in a clean checkout (the importer refuses to overwrite generated modules):
 
 ```sh
 python3 scripts/import_pell_certificates.py --archive /path/to/Certificates_v7 --max-order 13 --kernel-only
+python3 scripts/validate_generated_sources.py PrimeComplete/Certificates/Generated/Through13
 lake build +PrimeComplete.Certificates.Generated.Through13.All
 lake env lean PrimeComplete/Certificates/Generated/Through13/Audit.lean | tee kernel-axioms.log
 python3 scripts/check_axioms.py root kernel-axioms.log --policy PrimeComplete/Certificates/Generated/Through13/axiom_policy.json
@@ -26,6 +27,7 @@ After generating the Pell modules as above, generate the sieve and build/audit t
 
 ```sh
 python3 scripts/generate_kernel_sieve.py
+python3 scripts/validate_generated_sources.py PrimeComplete/Track0/SieveGenerated
 lake build +PrimeComplete.Track0.SieveGenerated.All
 lake env lean PrimeComplete/Track0/SieveGenerated/Audit.lean | tee sieve-axioms.log
 python3 scripts/check_axioms.py root sieve-axioms.log --policy PrimeComplete/Track0/SieveGenerated/axiom_policy.json
@@ -36,4 +38,4 @@ python3 scripts/check_axioms.py root headline-axioms.log --policy scripts/a14139
 
 Use a shell with pipefail enabled so failed Lean commands cannot be masked by tee. For sequential memory-conscious builds and the exact pinned archive checkout, follow the [assembly workflow](.github/workflows/kernel-a141399-assembly.yml). The original Track 0 native catalogue is not converted by this workflow; the new kernel sieve supplies the bounded catalogue separately.
 
-The December 10 full audit passed 810 Pell and 14 assembly declarations with zero native computation dependencies in those audits. The [December 11 full kernel verification](https://github.com/kenatiod/PrimeCompleteLean/actions/runs/48838592589) repeated both certificate families and passed 810 Pell and 20 assembly declarations, again with zero native computation dependencies. The added corollaries unconditionally exclude orders 9–13 and prove that any new A141399 start must have order at least 14. The independent kernel replay and generated-source hashing/hardening remain outstanding. Claude Opus 5.5 independently reviewed the mathematical milestone and clarified the divisor-cap soundness argument, complementary certificate roles and remaining verification safeguards. See [credits and review](docs/A141399.md#attribution-and-review).
+The December 10 full audit passed 810 Pell and 14 assembly declarations with zero native computation dependencies in those audits. The [December 11 full kernel verification](https://github.com/kenatiod/PrimeCompleteLean/actions/runs/48838592589) repeated both certificate families and passed 810 Pell and 20 assembly declarations, again with zero native computation dependencies. The added corollaries unconditionally exclude orders 9–13 and prove that any new A141399 start must have order at least 14. The generated-source lexical guard now restricts imports, options, identifiers and command syntax before certificate compilation; it rejects unknown syntax rather than permitting it. This is defense in depth, not a Lean parser or a proof that all possible bypasses are excluded. Independent kernel replay and generated-source hashing remain outstanding. Claude Opus 5.5 independently reviewed the mathematical milestone and clarified the divisor-cap soundness argument, complementary certificate roles and remaining verification safeguards. See [credits and review](docs/A141399.md#attribution-and-review).
