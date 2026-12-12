@@ -1,0 +1,62 @@
+name: Independent kernel replay pilot
+on:
+  push:
+    branches: ["bootstrap/independent-replay-pilot"]
+    paths:
+      - '.github/workflows/independent-replay-pilot.yml'
+      - 'scripts/replay_pilot.py'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  replay:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+        with:
+          repository: leanprover/lean4export
+          ref: af5aa64bb914c3c2c781f378088dbd38acf4f804
+          path: replay-tools/exporter
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          repository: ammkrn/nanoda_lib
+          ref: 7aa17cf6d5aca6a298db935f5a317076db2d1e25
+          path: replay-tools/nanoda
+          persist-credentials: false
+      - uses: leanprover/lean-action@v1
+      - name: Build pinned replay tools
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p replay-evidence
+          git rev-parse HEAD > replay-evidence/repository-commit.txt
+          git -C replay-tools/exporter rev-parse HEAD > replay-evidence/exporter-commit.txt
+          git -C replay-tools/nanoda rev-parse HEAD > replay-evidence/nanoda-commit.txt
+          cmp lean-toolchain replay-tools/exporter/lean-toolchain
+          lean --version | tee replay-evidence/lean-version.txt
+          rustc --version | tee replay-evidence/rust-version.txt
+          cargo --version | tee replay-evidence/cargo-version.txt
+          (cd replay-tools/exporter && lake build) 2>&1 | tee replay-evidence/exporter-build.log
+          cargo build --locked --release --manifest-path replay-tools/nanoda/Cargo.toml 2>&1 | tee replay-evidence/nanoda-build.log
+      - name: Compile pilot certificates
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 scripts/make_pell_import_fixture.py /tmp/replay-fixture
+          python3 scripts/import_pell_certificates.py --archive /tmp/replay-fixture --max-order 2 --kernel-only
+          python3 scripts/generate_kernel_sieve.py
+          python3 scripts/validate_generated_sources.py PrimeComplete/Certificates/Generated/Through02 PrimeComplete/Track0/SieveGenerated
+          lake build +PrimeComplete.OEIS.A141399Basic +PrimeComplete.Certificates.Generated.Through02.All +PrimeComplete.Track0.SieveGenerated.Chunk001 2>&1 | tee replay-evidence/pilot-build.log
+      - name: Replay and export pilot proofs
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 scripts/replay_pilot.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: independent-replay-pilot
+          path: replay-evidence/
