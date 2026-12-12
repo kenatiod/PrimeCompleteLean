@@ -65,7 +65,7 @@ theorem normalizedTail_separation {κ C B c q : ℝ} {ε : ℝ → ℝ}
     {p : ℝ} (hp : q ≤ p) :
     normalizedTail κ C B p < (c - ε p) / 2 := by
   have hu := normalizedTail_antitone (B := B) hκ hC hq hp
-  have he : ε p ≤ ε q := herr (show q ∈ Set.Ici q from le_rfl)
+  have he : ε p ≤ ε q := herr (show q ∈ Set.Ici q from Set.mem_Ici.mpr (le_refl q))
     (show p ∈ Set.Ici q from hp) hp
   linarith
 
@@ -135,8 +135,12 @@ theorem mathlibThetaError_lower_bound {n : ℕ} (hn : 0 < n) :
     Real.log 2 - mathlibThetaError (n : ℝ) ≤
       Chebyshev.theta (n : ℝ) / (n : ℝ) := by
   let p : ℝ := n
-  have hp : 0 < p := by exact_mod_cast hn
-  have hp1 : 1 ≤ p := by exact_mod_cast (show 1 ≤ n by omega)
+  have hp : 0 < p := by
+    dsimp [p]
+    exact_mod_cast hn
+  have hp1 : 1 ≤ p := by
+    dsimp [p]
+    exact_mod_cast (show 1 ≤ n by omega)
   have hs : 0 < Real.sqrt p := Real.sqrt_pos.2 hp
   have hlog : Real.log (p+1) ≤ Real.log 2 + Real.log p := by
     calc
