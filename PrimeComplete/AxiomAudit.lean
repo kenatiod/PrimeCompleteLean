@@ -381,3 +381,10 @@ set_option pp.fullNames true
 #print axioms PrimeComplete.tailEffectiveX1Z_necessary_parameter_bound
 #print axioms PrimeComplete.not_tailEffectiveX1Z_of_counterexample
 #print axioms PrimeComplete.OEIS.A141399_eq_catalogue_of_tail_regions
+
+-- A118478 monotone block cover.
+#print axioms PrimeComplete.primeSupport_subset_of_le
+#print axioms PrimeComplete.A118478_mono
+#print axioms PrimeComplete.separation_of_A118478_block
+#print axioms PrimeComplete.separation_of_block_cover
+#print axioms PrimeComplete.OEIS.A141399_eq_catalogue_of_tail_block_regions

@@ -383,7 +383,12 @@
       "PrimeComplete.separation_of_regions": [],
       "PrimeComplete.tailEffectiveX1Z_necessary_parameter_bound": [],
       "PrimeComplete.not_tailEffectiveX1Z_of_counterexample": [],
-      "PrimeComplete.OEIS.A141399_eq_catalogue_of_tail_regions": []
+      "PrimeComplete.OEIS.A141399_eq_catalogue_of_tail_regions": [],
+      "PrimeComplete.primeSupport_subset_of_le": [],
+      "PrimeComplete.A118478_mono": [],
+      "PrimeComplete.separation_of_A118478_block": [],
+      "PrimeComplete.separation_of_block_cover": [],
+      "PrimeComplete.OEIS.A141399_eq_catalogue_of_tail_block_regions": []
     },
     "xyz": {
       "Track1.x1z_of_xyz": [],
