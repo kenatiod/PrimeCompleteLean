@@ -335,7 +335,15 @@
       "PrimeComplete.OEIS.knownStarts_ncard": [],
       "PrimeComplete.OEIS.knownStarts_not_dvd_23": [],
       "PrimeComplete.OEIS.knownStarts_order_le_eight": [],
-      "PrimeComplete.OEIS.A141399_order_gap_of_catalogue": []
+      "PrimeComplete.OEIS.A141399_order_gap_of_catalogue": [],
+      "PrimeComplete.smooth_gpf_le_orderPrime": [],
+      "PrimeComplete.log_A002072_le_envelope": [],
+      "PrimeComplete.wallAt_of_effectiveEnvelope": [],
+      "PrimeComplete.effectiveX1Z_envelope_mono": [],
+      "PrimeComplete.wallAt_of_effectiveX1Z": [],
+      "PrimeComplete.wallAt_of_effectiveX1Z_theta": [],
+      "PrimeComplete.wall_of_effectiveX1Z": [],
+      "PrimeComplete.OEIS.A141399_eq_catalogue_of_effectiveX1Z": []
     },
     "xyz": {
       "Track1.x1z_of_xyz": [],
