@@ -1,7 +1,7 @@
 name: Kernel A141399 mathematical assembly
 on:
   push:
-    branches: ["bootstrap/kernel-classification", "bootstrap/order-nine-through-thirteen", "bootstrap/generated-source-guard"]
+    branches: ["bootstrap/kernel-classification", "bootstrap/order-nine-through-thirteen", "bootstrap/generated-source-guard", "bootstrap/source-manifests"]
     paths:
       - 'PrimeComplete/OEIS/A141399Assembly.lean'
       - 'PrimeComplete/OEIS/A141399Kernel*.lean'
@@ -9,6 +9,8 @@ on:
       - '.github/workflows/kernel-a141399-assembly.yml'
       - 'scripts/validate_generated_sources.py'
       - 'scripts/test_validate_generated_sources.py'
+      - 'scripts/source_manifest.py'
+      - 'scripts/test_source_manifest.py'
   workflow_dispatch:
 permissions:
   contents: read
@@ -44,6 +46,8 @@ jobs:
           python3 scripts/import_pell_certificates.py --archive lc-production/Certificates_v7 --max-order 13 --kernel-only | tee assembly-evidence/pell/generate.log
           python3 scripts/generate_kernel_sieve.py | tee assembly-evidence/sieve/generate.log
           python3 scripts/validate_generated_sources.py PrimeComplete/Certificates/Generated/Through13 PrimeComplete/Track0/SieveGenerated | tee assembly-evidence/generated-source-validation.log
+          python3 scripts/source_manifest.py write assembly-evidence/generated-sources.sha256 PrimeComplete/Certificates/Generated/Through13 PrimeComplete/Track0/SieveGenerated | tee assembly-evidence/source-manifest.log
+          git rev-parse HEAD > assembly-evidence/repository-commit.txt
       - name: Reproduce independent sieve and audit
         shell: bash
         run: |
@@ -85,6 +89,11 @@ jobs:
           lake env lean PrimeComplete/OEIS/A141399KernelAudit.lean 2>&1 | tee assembly-evidence/headline-axioms.log
           python3 scripts/check_axioms.py root assembly-evidence/headline-axioms.log --policy scripts/a141399_kernel_policy.json --report assembly-evidence/headline-axioms.json
           cp scripts/a141399_kernel_policy.json assembly-evidence/
+      - name: Verify source manifest after kernel checks
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 scripts/source_manifest.py check assembly-evidence/generated-sources.sha256 PrimeComplete/Certificates/Generated/Through13 PrimeComplete/Track0/SieveGenerated | tee -a assembly-evidence/source-manifest.log
       - uses: actions/upload-artifact@v4
         if: always()
         with:
