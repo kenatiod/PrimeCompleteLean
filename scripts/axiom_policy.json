@@ -356,7 +356,17 @@
       "PrimeComplete.wall_tail_of_mathlibTheta": [],
       "PrimeComplete.wallAt_of_A118478_lower_bound": [],
       "PrimeComplete.wall_of_effectiveX1Z_regions": [],
-      "PrimeComplete.OEIS.A141399_eq_catalogue_of_effectiveX1Z_regions": []
+      "PrimeComplete.OEIS.A141399_eq_catalogue_of_effectiveX1Z_regions": [],
+      "PrimeComplete.A118478Certificate.admissible_iff_prime_allocations": [],
+      "PrimeComplete.A118478Certificate.lower_bound_of_exclusion": [],
+      "PrimeComplete.A118478Certificate.exact_of_exclusion": [],
+      "PrimeComplete.A118478Certificate.mod_eq_pred_of_dvd_succ": [],
+      "PrimeComplete.A118478Certificate.sum_modEq_of_pointwise": [],
+      "PrimeComplete.A118478Certificate.modEq_primorial_of_pointwise": [],
+      "PrimeComplete.A118478Certificate.allocation_complete": [],
+      "PrimeComplete.A118478Certificate.sum_rounding_bounds": [],
+      "PrimeComplete.A118478Certificate.circular_filter_complete": [],
+      "PrimeComplete.A118478Certificate.circular_filter_shift": []
     },
     "xyz": {
       "Track1.x1z_of_xyz": [],
