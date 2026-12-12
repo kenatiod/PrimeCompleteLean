@@ -25,14 +25,14 @@ theorem smooth_gpf_le_orderPrime {r m : ℕ} (hm : m ∈ smoothPairs r) :
   have hp : p.Prime := _root_.Track1.greatestPrimeFactor_prime hprod
   have hs := (smoothPairs_iff.mp hm) p hp
     (_root_.Track1.greatestPrimeFactor_dvd (n := m*(m+1)))
-  have hlt := (mem_primeSupport.mp hs).1
+  have hlt : p < Nat.nth Nat.Prime r := (mem_primeSupport.mp hs).1
   have he : Nat.nth Nat.Prime (Nat.count Nat.Prime p) = p := Nat.nth_count hp
   have hmono := Nat.nth_strictMono Nat.infinite_setOfPred_prime
   have hc : Nat.count Nat.Prime p < r := by
     by_contra hn
-    have hh := hmono.monotone (show r ≤ Nat.count Nat.Prime p by omega)
-    rw [he] at hh
-    omega
+    have hh : Nat.nth Nat.Prime r ≤ Nat.nth Nat.Prime (Nat.count Nat.Prime p) :=
+      hmono.monotone (show r ≤ Nat.count Nat.Prime p by omega)
+    exact (not_le_of_gt hlt) (hh.trans (le_of_eq he))
   unfold orderPrime
   change p ≤ Nat.nth Nat.Prime (r - 1)
   calc
@@ -75,8 +75,10 @@ theorem wallAt_of_effectiveEnvelope {F : ℝ → ℝ} (hF : EffectiveEnvelope F)
 theorem effectiveX1Z_envelope_mono {κ C B : ℝ} (hκ : 0 < κ) (hC : 0 ≤ C)
     (x y : ℝ) (hx : 0 ≤ x) (hxy : x ≤ y) :
     C * x ^ (1 / κ) + B ≤ C * y ^ (1 / κ) + B := by
-  exact add_le_add_right
-    (mul_le_mul_of_nonneg_left (Real.rpow_le_rpow hx hxy (by positivity)) hC) B
+  have hexp : 0 ≤ (1 / κ : ℝ) := by positivity
+  have hp : x ^ (1 / κ) ≤ y ^ (1 / κ) := Real.rpow_le_rpow hx hxy hexp
+  have hm := mul_le_mul_of_nonneg_left hp hC
+  linarith
 
 theorem wallAt_of_effectiveX1Z {κ C B : ℝ} (hκ : 0 < κ) (hC : 0 ≤ C)
     (hX : EffectiveX1Z κ C B) {r : ℕ} (hr : 0 < r)
