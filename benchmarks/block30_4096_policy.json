@@ -1,0 +1,12 @@
+{
+  "standard_axioms": [
+    "propext",
+    "Classical.choice",
+    "Quot.sound"
+  ],
+  "packages": {
+    "root": {
+      "PrimeComplete.A118478Certificate.ThresholdTree.benchmark30_4096": []
+    }
+  }
+}

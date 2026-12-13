@@ -1,0 +1,58 @@
+name: Threshold certificate benchmark
+
+on:
+  workflow_dispatch:
+  pull_request:
+    branches: [main]
+    paths:
+      - '.github/workflows/threshold-benchmark.yml'
+      - 'benchmarks/Block30_*.lean'
+      - 'benchmarks/block30_*_policy.json'
+
+jobs:
+  benchmark:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        leaves: [4096, 8192, 16384]
+    steps:
+      - uses: actions/checkout@v4
+      - name: Set up pinned Lean and Mathlib cache
+        shell: bash
+        run: |
+          set -euo pipefail
+          curl -sSf https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh | sh -s -- -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+          export PATH="$HOME/.elan/bin:$PATH"
+          lake exe cache get
+          lake build +PrimeComplete.A118478Certificate.Block30Data
+      - name: Isolated kernel benchmark
+        shell: bash
+        env:
+          LEAVES: ${{ matrix.leaves }}
+        run: |
+          set -euo pipefail
+          mkdir -p benchmark-results
+          {
+            git rev-parse HEAD
+            cat lean-toolchain
+            lake env lean --version
+            uname -a
+            lscpu
+            free -h
+          } > benchmark-results/environment.txt
+          /usr/bin/time -v -o benchmark-results/time.txt \
+            lake env lean "benchmarks/Block30_${LEAVES}.lean" \
+            2>&1 | tee benchmark-results/axioms.log
+          cat benchmark-results/time.txt
+          python3 scripts/check_axioms.py root benchmark-results/axioms.log \
+            --policy "benchmarks/block30_${LEAVES}_policy.json" \
+            --report benchmark-results/axioms.json
+      - name: Upload measurements and audit
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: threshold-benchmark-${{ matrix.leaves }}
+          path: benchmark-results/

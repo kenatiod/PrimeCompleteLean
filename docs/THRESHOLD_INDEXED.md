@@ -35,7 +35,7 @@ or root audit. Reproduce separately, after the usual cache setup:
 ```sh
 /usr/bin/time -v lake build +PrimeComplete.A118478Certificate.Block22Unpartitioned
 lake env lean benchmarks/ThresholdBenchmarkAudit.lean > benchmark-axioms.log
-python3 scripts/check_axioms.py root benchmark-axioms.log --policy benchmarks/threshold_axiom_policy.json
+python3 scripts/check_axioms.py root benchmark-axioms.log --policy benchmarks/threshold_axiom_policy.json --report benchmark-axioms.json
 ```
 On macOS use /usr/bin/time -l instead of -v.
 
@@ -50,3 +50,29 @@ width theorem combines the exact interval [0,32). The generator
 is not trusted; all steps, ranges, support and exclusions are checked.
 Local heartbeat cap 20M per chunk, recursion cap 8192.
 No isolated performance or memory result yet.
+
+## Block 30–34: scaling experiment
+
+T=2^111, depth 18, 262144 terminal leaves, 524286 non-root
+nodes. The production prefix has depth 6; 64 indexed subtrees
+of 4096 leaves are grouped in 32 width-two certificates.
+Each module has 8192 leaves and an 80M heartbeat cap.
+The full range [0,64) is assembled with indexChecks_uniform.
+An independent exact BigInt traversal found no admissible
+candidate before submission; only the Lean certificate establishes
+the theorem in the kernel.
+
+The Threshold certificate benchmark workflow runs independent
+matrix jobs for 4096, 8192 and 16384 leaves, using the same
+initial index range starting at zero and common data. It records
+elapsed time, peak RSS, CPU/memory environment, commit/toolchain
+and strict axiom audit. The measured command excludes cache
+setup and dependency compilation, but includes Lean startup
+and audit printing. The three sizes use finite limits of
+40M, 80M and 160M heartbeats. The workflow runs on this PR
+when benchmark files change, and can be dispatched manually
+after merge. Benchmark-only declarations are not imported
+into the root library.
+
+The previously documented Block22 reproduction command is
+corrected to supply the required --report option.

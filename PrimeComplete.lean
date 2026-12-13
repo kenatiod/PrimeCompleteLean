@@ -42,3 +42,4 @@ import PrimeComplete.A118478Certificate.ThresholdCut
 import PrimeComplete.A118478Certificate.Block22Assembly
 import PrimeComplete.A118478Certificate.Block24Assembly
 import PrimeComplete.A118478Certificate.Block27Assembly
+import PrimeComplete.A118478Certificate.Block30Assembly
