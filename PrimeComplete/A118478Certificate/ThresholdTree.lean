@@ -166,7 +166,7 @@ theorem pilot_exact : A118478 3 = 5 := by
     rw [mem_primeSupport, Nat.nth_prime_three_eq_seven] at hp
     have hlt := hp.1
     have hprime := hp.2
-    interval_cases p <;> norm_num at hprime ⊢
+    interval_cases p <;> (norm_num at hprime <;> norm_num)
   have hle := A118478_le_of_admissible had
   have hlo := pilot_exclusion
   omega
