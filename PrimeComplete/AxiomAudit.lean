@@ -418,3 +418,17 @@ set_option pp.fullNames true
 #print axioms PrimeComplete.A118478Certificate.ThresholdTree.pilot_positive_control
 #print axioms PrimeComplete.A118478Certificate.ThresholdTree.pilot_exhaustion_control
 #print axioms PrimeComplete.A118478Certificate.ThresholdTree.pilot_exact
+
+-- Complete CRT cuts and production pilot.
+#print axioms PrimeComplete.A118478Certificate.ThresholdTree.parent_excluded
+#print axioms PrimeComplete.A118478Certificate.ThresholdTree.frontier_length
+#print axioms PrimeComplete.A118478Certificate.ThresholdTree.cutModulus_pos
+#print axioms PrimeComplete.A118478Certificate.ThresholdTree.frontier_canonical
+#print axioms PrimeComplete.A118478Certificate.ThresholdTree.cut_sound
+#print axioms PrimeComplete.A118478Certificate.ThresholdTree.cut_exclusion
+#print axioms PrimeComplete.A118478Certificate.ThresholdTree.bad_coefficients_control
+#print axioms PrimeComplete.A118478Certificate.ThresholdTree.repeated_prime_control
+#print axioms PrimeComplete.A118478Certificate.ThresholdTree.subset_order_control
+#print axioms PrimeComplete.A118478Certificate.ThresholdTree.cut_pilot
+#print axioms PrimeComplete.A118478Certificate.ThresholdTree.block20_support
+#print axioms PrimeComplete.A118478Certificate.ThresholdTree.block20_exclusion
