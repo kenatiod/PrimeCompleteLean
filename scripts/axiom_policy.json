@@ -414,7 +414,19 @@
       "PrimeComplete.A118478Certificate.ThresholdTree.pilot_exclusion": [],
       "PrimeComplete.A118478Certificate.ThresholdTree.pilot_positive_control": [],
       "PrimeComplete.A118478Certificate.ThresholdTree.pilot_exhaustion_control": [],
-      "PrimeComplete.A118478Certificate.ThresholdTree.pilot_exact": []
+      "PrimeComplete.A118478Certificate.ThresholdTree.pilot_exact": [],
+      "PrimeComplete.A118478Certificate.ThresholdTree.parent_excluded": [],
+      "PrimeComplete.A118478Certificate.ThresholdTree.frontier_length": [],
+      "PrimeComplete.A118478Certificate.ThresholdTree.cutModulus_pos": [],
+      "PrimeComplete.A118478Certificate.ThresholdTree.frontier_canonical": [],
+      "PrimeComplete.A118478Certificate.ThresholdTree.cut_sound": [],
+      "PrimeComplete.A118478Certificate.ThresholdTree.cut_exclusion": [],
+      "PrimeComplete.A118478Certificate.ThresholdTree.bad_coefficients_control": [],
+      "PrimeComplete.A118478Certificate.ThresholdTree.repeated_prime_control": [],
+      "PrimeComplete.A118478Certificate.ThresholdTree.subset_order_control": [],
+      "PrimeComplete.A118478Certificate.ThresholdTree.cut_pilot": [],
+      "PrimeComplete.A118478Certificate.ThresholdTree.block20_support": [],
+      "PrimeComplete.A118478Certificate.ThresholdTree.block20_exclusion": []
     },
     "xyz": {
       "Track1.x1z_of_xyz": [],
