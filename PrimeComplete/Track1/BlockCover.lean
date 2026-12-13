@@ -37,7 +37,7 @@ theorem separation_of_A118478_block {κ C B : ℝ} {s r e L : ℕ}
     (hL : 0 < L) (hbound : L ≤ A118478 s)
     (hbox : C * (orderPrime e : ℝ) ^ (1 / κ) + B < Real.log (L : ℝ)) :
     C * (orderPrime r : ℝ) ^ (1 / κ) + B < Real.log (A118478 r : ℝ) := by
-  have hu := effectiveX1Z_envelope_mono hκ hC
+  have hu := effectiveX1Z_envelope_mono (B := B) hκ hC
     (orderPrime r : ℝ) (orderPrime e : ℝ) (by positivity)
     (by exact_mod_cast orderPrime_mono hre)
   exact separation_of_A118478_lower_bound hL
