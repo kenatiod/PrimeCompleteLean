@@ -139,10 +139,10 @@ theorem block20_support : ∀ p ∈ block20Primes, p ∈ primeSupport 20 := by
   simp [block20Primes] at hp
   rcases hp with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl <;> norm_num
 
-/-- First unpartitioned production pilot. Resource limits are deliberately
-local. The theorem is an exact exclusion, not a timing assertion. -/
 set_option maxRecDepth 8192 in
 set_option maxHeartbeats 0 in
+/-- First unpartitioned production pilot. Resource limits are deliberately
+local. The theorem is an exact exclusion, not a timing assertion. -/
 theorem block20_exclusion : (2 : ℕ)^65 < A118478 20 := by
   apply exclusion_of_check block20_support (ss := block20Steps)
   · decide +kernel
