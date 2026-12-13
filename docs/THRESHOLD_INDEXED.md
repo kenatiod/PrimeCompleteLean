@@ -76,3 +76,24 @@ into the root library.
 
 The previously documented Block22 reproduction command is
 corrected to supply the required --report option.
+
+## Terminal prime ordering experiment
+
+Claude observed that branch primes are guaranteed to pass the
+terminal allocation tests. The alternate block-24 benchmark lists
+the nine non-branch primes first, descending, followed by the 15
+branch primes in their original order. Both variants check exactly
+indices [0,2), using unchanged CRT steps, threshold and prime set.
+The paired workflow runs four measurements of each on one runner,
+alternating order and using fresh Lean processes, with identical
+20M heartbeat limits. It audits each result independently.
+These are benchmark declarations, not production support or
+validity certificates; existing production proofs are unchanged.
+No measured speedup is claimed before the workflow completes.
+
+Pre-optimization block-30 isolated measurements, PR #43 original
+commit 053cd4461a9d49014225fc602e88b3847300bc5e, run 49179272200:
+4096 leaves: 11.85 s, 8369208 KiB peak RSS;
+8192 leaves: 20.15 s, 9515408 KiB;
+16384 leaves: 36.89 s, 11888576 KiB.
+All three benchmark audits passed.

@@ -1,0 +1,55 @@
+name: Threshold prime ordering benchmark
+
+on:
+  workflow_dispatch:
+  pull_request:
+    branches: [main]
+    paths:
+      - '.github/workflows/threshold-order-benchmark.yml'
+      - 'benchmarks/Block24*.lean'
+      - 'benchmarks/block24_*_policy.json'
+
+jobs:
+  paired:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - name: Set up pinned Lean and Mathlib cache
+        shell: bash
+        run: |
+          set -euo pipefail
+          curl -sSf https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh | sh -s -- -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+          export PATH="$HOME/.elan/bin:$PATH"
+          lake exe cache get
+          lake build +PrimeComplete.A118478Certificate.Block24Data
+      - name: Paired isolated measurements
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p benchmark-results
+          {
+            git rev-parse HEAD
+            cat lean-toolchain
+            lake env lean --version
+            uname -a
+            lscpu
+            free -h
+          } > benchmark-results/environment.txt
+          # Alternate order to reduce warm-cache bias; fresh Lean process each time.
+          for trial in 1 2 3 4; do
+            if (( trial % 2 )); then order="Original Reordered"; else order="Reordered Original"; fi
+            for variant in $order; do
+              stem="benchmark-results/${trial}-${variant}"
+              /usr/bin/time -v -o "$stem.time" lake env lean "benchmarks/Block24${variant}.lean" 2>&1 | tee "$stem.log"
+              cat "$stem.time"
+              python3 scripts/check_axioms.py root "$stem.log" --policy "benchmarks/block24_${variant,,}_policy.json" --report "$stem.json"
+            done
+          done
+      - name: Upload paired results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: block24-prime-order-benchmark
+          path: benchmark-results/
