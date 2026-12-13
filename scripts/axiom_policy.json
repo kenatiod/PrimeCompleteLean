@@ -402,7 +402,19 @@
       "PrimeComplete.ExactThreshold.primary_35_38_threshold": [],
       "PrimeComplete.ExactThreshold.primary_39_44_threshold": [],
       "PrimeComplete.ExactThreshold.primary_45_50_threshold": [],
-      "PrimeComplete.ExactThreshold.primary_51_58_threshold": []
+      "PrimeComplete.ExactThreshold.primary_51_58_threshold": [],
+      "PrimeComplete.A118478Certificate.ThresholdTree.allAlloc_of_Alloc": [],
+      "PrimeComplete.A118478Certificate.ThresholdTree.lift_lt": [],
+      "PrimeComplete.A118478Certificate.ThresholdTree.lift_complete": [],
+      "PrimeComplete.A118478Certificate.ThresholdTree.terminal_unique": [],
+      "PrimeComplete.A118478Certificate.ThresholdTree.terminal_sound": [],
+      "PrimeComplete.A118478Certificate.ThresholdTree.check_sound": [],
+      "PrimeComplete.A118478Certificate.ThresholdTree.exclusion_of_check": [],
+      "PrimeComplete.A118478Certificate.ThresholdTree.pilot_support": [],
+      "PrimeComplete.A118478Certificate.ThresholdTree.pilot_exclusion": [],
+      "PrimeComplete.A118478Certificate.ThresholdTree.pilot_positive_control": [],
+      "PrimeComplete.A118478Certificate.ThresholdTree.pilot_exhaustion_control": [],
+      "PrimeComplete.A118478Certificate.ThresholdTree.pilot_exact": []
     },
     "xyz": {
       "Track1.x1z_of_xyz": [],
