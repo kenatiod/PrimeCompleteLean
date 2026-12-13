@@ -39,5 +39,6 @@ import PrimeComplete.Track1.BlockCover
 import PrimeComplete.Track1.ExactThreshold
 import PrimeComplete.A118478Certificate.ThresholdTree
 import PrimeComplete.A118478Certificate.ThresholdCut
-import PrimeComplete.A118478Certificate.Block22Unpartitioned
 import PrimeComplete.A118478Certificate.Block22Assembly
+import PrimeComplete.A118478Certificate.Block24Assembly
+import PrimeComplete.A118478Certificate.Block27Assembly
