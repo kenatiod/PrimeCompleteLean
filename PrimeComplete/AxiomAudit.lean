@@ -388,3 +388,19 @@ set_option pp.fullNames true
 #print axioms PrimeComplete.separation_of_A118478_block
 #print axioms PrimeComplete.separation_of_block_cover
 #print axioms PrimeComplete.OEIS.A141399_eq_catalogue_of_tail_block_regions
+
+-- Exact integer threshold arithmetic.
+#print axioms PrimeComplete.ExactThreshold.log_two_lower
+#print axioms PrimeComplete.ExactThreshold.cubeTest_sound
+#print axioms PrimeComplete.ExactThreshold.orderPrime_eq_of_count
+#print axioms PrimeComplete.ExactThreshold.cubeTest_order_sound
+#print axioms PrimeComplete.ExactThreshold.block_of_cubeTest
+#print axioms PrimeComplete.ExactThreshold.primary_20_21_threshold
+#print axioms PrimeComplete.ExactThreshold.primary_22_23_threshold
+#print axioms PrimeComplete.ExactThreshold.primary_24_26_threshold
+#print axioms PrimeComplete.ExactThreshold.primary_27_29_threshold
+#print axioms PrimeComplete.ExactThreshold.primary_30_34_threshold
+#print axioms PrimeComplete.ExactThreshold.primary_35_38_threshold
+#print axioms PrimeComplete.ExactThreshold.primary_39_44_threshold
+#print axioms PrimeComplete.ExactThreshold.primary_45_50_threshold
+#print axioms PrimeComplete.ExactThreshold.primary_51_58_threshold
