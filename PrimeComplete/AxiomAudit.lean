@@ -432,3 +432,20 @@ set_option pp.fullNames true
 #print axioms PrimeComplete.A118478Certificate.ThresholdTree.cut_pilot
 #print axioms PrimeComplete.A118478Certificate.ThresholdTree.block20_support
 #print axioms PrimeComplete.A118478Certificate.ThresholdTree.block20_exclusion
+
+-- Indexed cut soundness and block 22 comparison.
+#print axioms PrimeComplete.A118478Certificate.ThresholdTree.mem_frontier_iff_index
+#print axioms PrimeComplete.A118478Certificate.ThresholdTree.indexed_cut_exclusion
+#print axioms PrimeComplete.A118478Certificate.ThresholdTree.indexChecks_append
+#print axioms PrimeComplete.A118478Certificate.ThresholdTree.indexChecks_singleton
+#print axioms PrimeComplete.A118478Certificate.ThresholdTree.indexed_range_exclusion
+#print axioms PrimeComplete.A118478Certificate.ThresholdTree.block22_support
+#print axioms PrimeComplete.A118478Certificate.ThresholdTree.block22_pre_valid
+#print axioms PrimeComplete.A118478Certificate.ThresholdTree.block22_post_valid
+#print axioms PrimeComplete.A118478Certificate.ThresholdTree.block22_depth
+#print axioms PrimeComplete.A118478Certificate.ThresholdTree.block22_unpartitioned
+#print axioms PrimeComplete.A118478Certificate.ThresholdTree.block22_chunk0
+#print axioms PrimeComplete.A118478Certificate.ThresholdTree.block22_chunk1
+#print axioms PrimeComplete.A118478Certificate.ThresholdTree.block22_chunk2
+#print axioms PrimeComplete.A118478Certificate.ThresholdTree.block22_chunk3
+#print axioms PrimeComplete.A118478Certificate.ThresholdTree.block22_indexed
