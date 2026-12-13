@@ -71,6 +71,8 @@ theorem block_of_cubeTest {a s e p n : ℕ} {b : ℤ}
         Real.log (((2 : ℕ) ^ n : ℕ) : ℝ) :=
   ⟨by positivity, hex.le, cubeTest_order_sound hp h⟩
 
+set_option maxRecDepth 8192 in
+set_option maxHeartbeats 2000000 in
 theorem primary_20_21_threshold :
     (67 : ℝ) / 20 * (orderPrime 21 : ℝ) ^ (1 / (3 / 2 : ℝ)) + (-27 / 2 : ℝ) <
       Real.log (((2 : ℕ) ^ 65 : ℕ) : ℝ) := by
@@ -80,6 +82,8 @@ theorem primary_20_21_threshold :
     norm_num [CubeTest, delta]
   convert cubeTest_order_sound hp h using 1 <;> norm_num
 
+set_option maxRecDepth 8192 in
+set_option maxHeartbeats 2000000 in
 theorem primary_22_23_threshold :
     (67 : ℝ) / 20 * (orderPrime 23 : ℝ) ^ (1 / (3 / 2 : ℝ)) + (-27 / 2 : ℝ) <
       Real.log (((2 : ℕ) ^ 73 : ℕ) : ℝ) := by
@@ -89,6 +93,8 @@ theorem primary_22_23_threshold :
     norm_num [CubeTest, delta]
   convert cubeTest_order_sound hp h using 1 <;> norm_num
 
+set_option maxRecDepth 8192 in
+set_option maxHeartbeats 2000000 in
 theorem primary_24_26_threshold :
     (67 : ℝ) / 20 * (orderPrime 26 : ℝ) ^ (1 / (3 / 2 : ℝ)) + (-27 / 2 : ℝ) <
       Real.log (((2 : ℕ) ^ 86 : ℕ) : ℝ) := by
@@ -98,6 +104,8 @@ theorem primary_24_26_threshold :
     norm_num [CubeTest, delta]
   convert cubeTest_order_sound hp h using 1 <;> norm_num
 
+set_option maxRecDepth 8192 in
+set_option maxHeartbeats 2000000 in
 theorem primary_27_29_threshold :
     (67 : ℝ) / 20 * (orderPrime 29 : ℝ) ^ (1 / (3 / 2 : ℝ)) + (-27 / 2 : ℝ) <
       Real.log (((2 : ℕ) ^ 91 : ℕ) : ℝ) := by
@@ -107,6 +115,8 @@ theorem primary_27_29_threshold :
     norm_num [CubeTest, delta]
   convert cubeTest_order_sound hp h using 1 <;> norm_num
 
+set_option maxRecDepth 8192 in
+set_option maxHeartbeats 2000000 in
 theorem primary_30_34_threshold :
     (67 : ℝ) / 20 * (orderPrime 34 : ℝ) ^ (1 / (3 / 2 : ℝ)) + (-27 / 2 : ℝ) <
       Real.log (((2 : ℕ) ^ 111 : ℕ) : ℝ) := by
@@ -116,6 +126,8 @@ theorem primary_30_34_threshold :
     norm_num [CubeTest, delta]
   convert cubeTest_order_sound hp h using 1 <;> norm_num
 
+set_option maxRecDepth 8192 in
+set_option maxHeartbeats 2000000 in
 theorem primary_35_38_threshold :
     (67 : ℝ) / 20 * (orderPrime 38 : ℝ) ^ (1 / (3 / 2 : ℝ)) + (-27 / 2 : ℝ) <
       Real.log (((2 : ℕ) ^ 125 : ℕ) : ℝ) := by
@@ -125,6 +137,8 @@ theorem primary_35_38_threshold :
     norm_num [CubeTest, delta]
   convert cubeTest_order_sound hp h using 1 <;> norm_num
 
+set_option maxRecDepth 8192 in
+set_option maxHeartbeats 2000000 in
 theorem primary_39_44_threshold :
     (67 : ℝ) / 20 * (orderPrime 44 : ℝ) ^ (1 / (3 / 2 : ℝ)) + (-27 / 2 : ℝ) <
       Real.log (((2 : ℕ) ^ 142 : ℕ) : ℝ) := by
@@ -134,6 +148,8 @@ theorem primary_39_44_threshold :
     norm_num [CubeTest, delta]
   convert cubeTest_order_sound hp h using 1 <;> norm_num
 
+set_option maxRecDepth 8192 in
+set_option maxHeartbeats 2000000 in
 theorem primary_45_50_threshold :
     (67 : ℝ) / 20 * (orderPrime 50 : ℝ) ^ (1 / (3 / 2 : ℝ)) + (-27 / 2 : ℝ) <
       Real.log (((2 : ℕ) ^ 162 : ℕ) : ℝ) := by
@@ -143,6 +159,8 @@ theorem primary_45_50_threshold :
     norm_num [CubeTest, delta]
   convert cubeTest_order_sound hp h using 1 <;> norm_num
 
+set_option maxRecDepth 8192 in
+set_option maxHeartbeats 2000000 in
 theorem primary_51_58_threshold :
     (67 : ℝ) / 20 * (orderPrime 58 : ℝ) ^ (1 / (3 / 2 : ℝ)) + (-27 / 2 : ℝ) <
       Real.log (((2 : ℕ) ^ 183 : ℕ) : ℝ) := by
