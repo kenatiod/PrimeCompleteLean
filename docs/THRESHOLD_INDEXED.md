@@ -19,3 +19,34 @@ The index coverage equivalence does not assert uniqueness of residues
 for arbitrary invalid step lists; soundness requires valid prefixes
 and suffixes. Full index range coverage is checked by the assembly
 theorem, not by trusting a manifest or generator.
+
+## Recorded CI comparison
+
+PR #41, commit 6a11510d78ce24c44c37f80e4c163fe8f46530d4,
+push run 49156186624, job 151214175539, ubuntu-latest.
+Module wall times: unpartitioned 18 s; chunk 0 8.8 s, chunk 1 8.7 s,
+chunk 2 8.7 s, chunk 3 5.8 s; assembly 3.2 s; data 3.4 s;
+general indexed module 3.2 s. Parallel scheduling and module
+overhead confound these measurements; RSS was not measured.
+The order-20 pilot module took 10 s in run 49141498595.
+
+The duplicate benchmark is no longer imported by the default root
+or root audit. Reproduce separately, after the usual cache setup:
+```sh
+/usr/bin/time -v lake build +PrimeComplete.A118478Certificate.Block22Unpartitioned
+lake env lean benchmarks/ThresholdBenchmarkAudit.lean > benchmark-axioms.log
+python3 scripts/check_axioms.py root benchmark-axioms.log --policy benchmarks/threshold_axiom_policy.json
+```
+On macOS use /usr/bin/time -l instead of -v.
+
+## Uniform width and production pilots
+
+Blocks 24–26 and 27–29 each have depth 15, 32768 leaves,
+65534 non-root nodes. Prefix depth 5 gives 32 indexed subtrees.
+Sixteen separate modules each certify two adjacent indices
+(2048 terminal leaves total), using a bounded List.range Boolean
+check and the general indexChecks_of_range theorem. A uniform
+width theorem combines the exact interval [0,32). The generator
+is not trusted; all steps, ranges, support and exclusions are checked.
+Local heartbeat cap 20M per chunk, recursion cap 8192.
+No isolated performance or memory result yet.

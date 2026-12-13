@@ -1,0 +1,2 @@
+import PrimeComplete.A118478Certificate.Block22Unpartitioned
+#print axioms PrimeComplete.A118478Certificate.ThresholdTree.block22_unpartitioned
