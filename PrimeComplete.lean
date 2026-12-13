@@ -37,3 +37,4 @@ import PrimeComplete.A118478Certificate.Foundations
 import PrimeComplete.Track1.DirectExclusion
 import PrimeComplete.Track1.BlockCover
 import PrimeComplete.Track1.ExactThreshold
+import PrimeComplete.A118478Certificate.ThresholdTree

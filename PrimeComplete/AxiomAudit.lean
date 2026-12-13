@@ -404,3 +404,17 @@ set_option pp.fullNames true
 #print axioms PrimeComplete.ExactThreshold.primary_39_44_threshold
 #print axioms PrimeComplete.ExactThreshold.primary_45_50_threshold
 #print axioms PrimeComplete.ExactThreshold.primary_51_58_threshold
+
+-- CRT threshold tree soundness and pilot controls.
+#print axioms PrimeComplete.A118478Certificate.ThresholdTree.allAlloc_of_Alloc
+#print axioms PrimeComplete.A118478Certificate.ThresholdTree.lift_lt
+#print axioms PrimeComplete.A118478Certificate.ThresholdTree.lift_complete
+#print axioms PrimeComplete.A118478Certificate.ThresholdTree.terminal_unique
+#print axioms PrimeComplete.A118478Certificate.ThresholdTree.terminal_sound
+#print axioms PrimeComplete.A118478Certificate.ThresholdTree.check_sound
+#print axioms PrimeComplete.A118478Certificate.ThresholdTree.exclusion_of_check
+#print axioms PrimeComplete.A118478Certificate.ThresholdTree.pilot_support
+#print axioms PrimeComplete.A118478Certificate.ThresholdTree.pilot_exclusion
+#print axioms PrimeComplete.A118478Certificate.ThresholdTree.pilot_positive_control
+#print axioms PrimeComplete.A118478Certificate.ThresholdTree.pilot_exhaustion_control
+#print axioms PrimeComplete.A118478Certificate.ThresholdTree.pilot_exact
