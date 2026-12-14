@@ -1,0 +1,40 @@
+name: Threshold parallel memory benchmark
+
+on:
+  workflow_dispatch:
+  pull_request:
+    branches: [main]
+    paths:
+      - '.github/workflows/threshold-parallel-memory.yml'
+      - 'scripts/threshold_parallel_memory.py'
+      - 'benchmarks/Block35Memory*.lean'
+
+jobs:
+  memory:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        workers: [1, 2, 4, 8]
+    steps:
+      - uses: actions/checkout@v4
+      - name: Set up pinned Lean and Mathlib
+        shell: bash
+        run: |
+          set -euo pipefail
+          curl -sSf https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh | sh -s -- -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+          export PATH="$HOME/.elan/bin:$PATH"
+          lake exe cache get
+          lake build +PrimeComplete.A118478Certificate.Block35Data
+      - name: Measure parallel memory
+        run: |
+          mkdir -p memory-results
+          { git rev-parse HEAD; cat lean-toolchain; lscpu; free -h; } > memory-results/environment.txt
+          python3 scripts/threshold_parallel_memory.py --workers ${{ matrix.workers }} --out memory-results
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: threshold-memory-${{ matrix.workers }}
+          path: memory-results/

@@ -1,0 +1,114 @@
+#!/usr/bin/env python3
+"""Build/export one fixed block-35 shard or verify and assemble all shards.
+
+Compiled artifacts are not untrusted mathematical proofs: they must come
+from this pinned trusted CI build. SHA256 checks are integrity checks only.
+The final kernel assembly checks index coverage; independent source replay
+remains available and is the stronger reproducibility check.
+"""
+import argparse
+import hashlib
+import json
+from pathlib import Path
+import shutil
+import subprocess
+
+PREFIX = "PrimeComplete/A118478Certificate/"
+LIB = Path(".lake/build/lib/lean")
+NS = "PrimeComplete.A118478Certificate.ThresholdTree."
+
+
+def run(*args):
+    subprocess.run(args, check=True)
+
+
+def sha(path):
+    return hashlib.sha256(path.read_bytes()).hexdigest()
+
+
+def pin():
+    return dict(commit=subprocess.check_output(["git","rev-parse","HEAD"], text=True).strip(),
+                toolchain=Path("lean-toolchain").read_text().strip(),
+                manifest=sha(Path("lake-manifest.json")),
+                shared_data=sha(LIB / (PREFIX+"Block35Data.olean")))
+
+
+def names(shard):
+    return [f"Block35Chunk{i:02}" for i in range(8*shard,8*(shard+1))]
+
+
+def replay_data():
+    run("lake","env","leanchecker","-v",(PREFIX+"Block35Data").replace("/","."))
+
+
+def build(shard, out):
+    replay_data()
+    out.mkdir(parents=True, exist_ok=True)
+    targets = names(shard)
+    for name in targets:
+        module = (PREFIX+name).replace("/",".")
+        run("lake","build","+"+module)
+        run("lake","env","leanchecker","-v",module)
+    audit = out/"audit.lean"
+    audit.write_text("".join(f"import {(PREFIX+n).replace('/', '.')}\n" for n in targets)
+        + "".join(f"#print axioms {NS}block35_chunk{i:02}\n" for i in range(8*shard,8*(shard+1))))
+    with (out/"audit.log").open("w") as f:
+        subprocess.run(["lake","env","lean",str(audit)],stdout=f,stderr=subprocess.STDOUT,check=True)
+    policy = json.loads(Path("benchmarks/block35_axiom_policy.json").read_text())
+    policy["packages"]["root"] = {NS+f"block35_chunk{i:02}":[] for i in range(8*shard,8*(shard+1))}
+    (out/"policy.json").write_text(json.dumps(policy))
+    run("python3","scripts/check_axioms.py","root",str(out/"audit.log"),
+        "--policy",str(out/"policy.json"),"--report",str(out/"audit.json"))
+    records = []
+    for name in targets:
+        rel = Path(PREFIX+name+".olean")
+        src = Path(PREFIX+name+".lean")
+        dest = out/rel
+        dest.parent.mkdir(parents=True, exist_ok=True)
+        shutil.copyfile(LIB/rel,dest)
+        records.append(dict(path=str(rel),sha256=sha(dest),source_sha256=sha(src)))
+    (out/"manifest.json").write_text(json.dumps(dict(pin=pin(),shard=shard,records=records),indent=2))
+
+
+def assemble(root):
+    replay_data()
+    seen = set()
+    for shard in range(4):
+        folder = root/f"block35-shard-{shard}"
+        m = json.loads((folder/"manifest.json").read_text())
+        if m["pin"] != pin() or m["shard"] != shard:
+            raise ValueError("pin or shard mismatch")
+        expected = {PREFIX+n+".olean" for n in names(shard)}
+        paths = [r["path"] for r in m["records"]]
+        if len(paths)!=len(expected) or set(paths)!=expected or seen.intersection(paths):
+            raise ValueError("incomplete, duplicate or unexpected shard records")
+        for r in m["records"]:
+            rel = Path(r["path"])
+            if sha(folder/rel)!=r["sha256"] or sha(rel.with_suffix(".lean"))!=r["source_sha256"]:
+                raise ValueError("artifact/source mismatch")
+            dest=LIB/rel
+            dest.parent.mkdir(parents=True,exist_ok=True)
+            shutil.copyfile(folder/rel,dest)
+        seen.update(paths)
+    # Do not run lake build on the assembly: missing build traces would
+    # cause recompilation. Invoke Lean directly with all imported oleans.
+    assembly=Path(PREFIX+"Block35Assembly.lean")
+    target=LIB/assembly.with_suffix(".olean")
+    run("lake","env","lean","-o",str(target),str(assembly))
+    run("lake","env","leanchecker","-v",(PREFIX+"Block35Assembly").replace("/","."))
+    with Path("block35-axioms.log").open("w") as f:
+        subprocess.run(["lake","env","lean","benchmarks/Block35Audit.lean"],
+                       stdout=f,stderr=subprocess.STDOUT,check=True)
+    run("python3","scripts/check_axioms.py","root","block35-axioms.log",
+        "--policy","benchmarks/block35_axiom_policy.json","--report","block35-axioms.json")
+    print("PASS complete block35 coverage: 32 chunk modules, 37 audited declarations")
+
+
+if __name__ == "__main__":
+    p=argparse.ArgumentParser()
+    sub=p.add_subparsers(dest="cmd",required=True)
+    b=sub.add_parser("build"); b.add_argument("shard",type=int,choices=range(4)); b.add_argument("out",type=Path)
+    a=sub.add_parser("assemble"); a.add_argument("root",type=Path)
+    args=p.parse_args()
+    if args.cmd=="build": build(args.shard,args.out)
+    else: assemble(args.root)

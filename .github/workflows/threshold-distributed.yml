@@ -1,0 +1,86 @@
+name: Distributed threshold certificates
+
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '37 8 * * 1'
+  push:
+    branches: [main]
+    paths:
+      - 'lean-toolchain'
+      - 'lake-manifest.json'
+      - 'lakefile.lean'
+      - 'PrimeComplete/**/*.lean'
+      - 'scripts/check_axioms.py'
+      - '.github/workflows/threshold-distributed.yml'
+      - 'scripts/threshold_shard.py'
+      - 'benchmarks/Block35Audit.lean'
+      - 'benchmarks/block35_axiom_policy.json'
+  pull_request:
+    branches: [main]
+    paths:
+      - 'lean-toolchain'
+      - 'lake-manifest.json'
+      - 'lakefile.lean'
+      - 'PrimeComplete/**/*.lean'
+      - 'scripts/check_axioms.py'
+      - '.github/workflows/threshold-distributed.yml'
+      - 'scripts/threshold_shard.py'
+      - 'benchmarks/Block35Audit.lean'
+      - 'benchmarks/block35_axiom_policy.json'
+
+jobs:
+  shard:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [0, 1, 2, 3]
+    steps:
+      - uses: actions/checkout@v4
+      - name: Set up pinned Lean and Mathlib
+        shell: bash
+        run: |
+          set -euo pipefail
+          curl -sSf https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh | sh -s -- -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+          export PATH="$HOME/.elan/bin:$PATH"
+          lake exe cache get
+          lake build +PrimeComplete.A118478Certificate.Block35Data
+      - name: Build and audit fixed shard
+        run: python3 scripts/threshold_shard.py build ${{ matrix.shard }} shard-output
+      - uses: actions/upload-artifact@v4
+        with:
+          name: block35-shard-${{ matrix.shard }}
+          path: shard-output/
+          overwrite: true
+  assemble:
+    needs: shard
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - name: Set up pinned Lean and Mathlib
+        shell: bash
+        run: |
+          set -euo pipefail
+          curl -sSf https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh | sh -s -- -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+          export PATH="$HOME/.elan/bin:$PATH"
+          lake exe cache get
+          lake build +PrimeComplete.A118478Certificate.Block35Data
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: block35-shard-*
+          path: shards
+      - name: Check pinned artifacts and assemble
+        run: python3 scripts/threshold_shard.py assemble shards
+      - uses: actions/upload-artifact@v4
+        with:
+          name: block35-final-audit
+          path: |
+            block35-axioms.log
+            block35-axioms.json
+            .lake/build/lib/lean/PrimeComplete/A118478Certificate/Block35Assembly.olean
+          include-hidden-files: true
