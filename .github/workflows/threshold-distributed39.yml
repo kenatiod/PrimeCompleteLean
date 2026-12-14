@@ -1,0 +1,95 @@
+name: Distributed block 39 certificates
+
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '37 9 * * 1'
+  push:
+    branches: [main]
+    paths:
+      - 'lean-toolchain'
+      - 'lake-manifest.json'
+      - 'lakefile.lean'
+      - 'PrimeComplete/A118478Certificate/**'
+      - 'PrimeComplete/Spine.lean'
+      - 'PrimeComplete/Definitions.lean'
+      - 'PrimeComplete/PrimorialPairs.lean'
+      - 'PrimeComplete/Core/**'
+      - 'scripts/check_axioms.py'
+      - '.github/workflows/threshold-distributed39.yml'
+      - 'scripts/threshold_shard39.py'
+      - 'benchmarks/Block39Audit.lean'
+      - 'benchmarks/block39_axiom_policy.json'
+  pull_request:
+    branches: [main]
+    paths:
+      - 'lean-toolchain'
+      - 'lake-manifest.json'
+      - 'lakefile.lean'
+      - 'PrimeComplete/A118478Certificate/**'
+      - 'PrimeComplete/Spine.lean'
+      - 'PrimeComplete/Definitions.lean'
+      - 'PrimeComplete/PrimorialPairs.lean'
+      - 'PrimeComplete/Core/**'
+      - 'scripts/check_axioms.py'
+      - '.github/workflows/threshold-distributed39.yml'
+      - 'scripts/threshold_shard39.py'
+      - 'benchmarks/Block39Audit.lean'
+      - 'benchmarks/block39_axiom_policy.json'
+
+jobs:
+  shard:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15]
+      max-parallel: 8
+    steps:
+      - uses: actions/checkout@v4
+      - name: Set up pinned Lean and Mathlib
+        shell: bash
+        run: |
+          set -euo pipefail
+          curl -sSf https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh | sh -s -- -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+          export PATH="$HOME/.elan/bin:$PATH"
+          lake exe cache get
+          lake build +PrimeComplete.A118478Certificate.Block39Data
+      - name: Build and audit fixed shard
+        run: python3 scripts/threshold_shard39.py build ${{ matrix.shard }} shard-output
+      - uses: actions/upload-artifact@v4
+        with:
+          name: block39-shard-${{ matrix.shard }}
+          path: shard-output/
+          overwrite: true
+  assemble:
+    needs: shard
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - name: Set up pinned Lean and Mathlib
+        shell: bash
+        run: |
+          set -euo pipefail
+          curl -sSf https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh | sh -s -- -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+          export PATH="$HOME/.elan/bin:$PATH"
+          lake exe cache get
+          lake build +PrimeComplete.A118478Certificate.Block39Data
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: block39-shard-*
+          path: shards
+      - name: Check pinned artifacts and assemble
+        run: python3 scripts/threshold_shard39.py assemble shards
+      - uses: actions/upload-artifact@v4
+        with:
+          name: block39-final-audit
+          path: |
+            block39-axioms.log
+            block39-axioms.json
+            .lake/build/lib/lean/PrimeComplete/A118478Certificate/Block39Assembly.olean
+          include-hidden-files: true
