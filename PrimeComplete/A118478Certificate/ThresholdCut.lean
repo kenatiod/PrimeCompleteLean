@@ -1,5 +1,4 @@
 import PrimeComplete.A118478Certificate.ThresholdTree
-import PrimeComplete.Track1.ExactThreshold
 
 /-! Complete cuts of the CRT tree. The frontier is generated from
 the checked steps themselves; neither residues nor branch coverage

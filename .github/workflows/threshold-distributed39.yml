@@ -10,11 +10,19 @@ on:
       - 'lean-toolchain'
       - 'lake-manifest.json'
       - 'lakefile.lean'
-      - 'PrimeComplete/A118478Certificate/**'
+      - 'PrimeComplete/A118478Certificate/Threshold*.lean'
+      - 'PrimeComplete/A118478Certificate/Foundations.lean'
+      - 'PrimeComplete/A118478Certificate/Block39*.lean'
       - 'PrimeComplete/Spine.lean'
+      - 'PrimeComplete/WallConjecture.lean'
+      - 'PrimeComplete/ExponentCodes.lean'
+      - 'PrimeComplete/StormerBridge.lean'
       - 'PrimeComplete/Definitions.lean'
-      - 'PrimeComplete/PrimorialPairs.lean'
-      - 'PrimeComplete/Core/**'
+      - 'PrimeComplete/External/Stormer.lean'
+      - 'PrimeComplete/Brocard.lean'
+      - 'PrimeComplete/Core/Brocard.lean'
+      - 'PrimeComplete/Core/PrimeComplete.lean'
+      - 'PrimeComplete/Track0/Support.lean'
       - 'scripts/check_axioms.py'
       - '.github/workflows/threshold-distributed39.yml'
       - 'scripts/threshold_shard39.py'
@@ -26,11 +34,19 @@ on:
       - 'lean-toolchain'
       - 'lake-manifest.json'
       - 'lakefile.lean'
-      - 'PrimeComplete/A118478Certificate/**'
+      - 'PrimeComplete/A118478Certificate/Threshold*.lean'
+      - 'PrimeComplete/A118478Certificate/Foundations.lean'
+      - 'PrimeComplete/A118478Certificate/Block39*.lean'
       - 'PrimeComplete/Spine.lean'
+      - 'PrimeComplete/WallConjecture.lean'
+      - 'PrimeComplete/ExponentCodes.lean'
+      - 'PrimeComplete/StormerBridge.lean'
       - 'PrimeComplete/Definitions.lean'
-      - 'PrimeComplete/PrimorialPairs.lean'
-      - 'PrimeComplete/Core/**'
+      - 'PrimeComplete/External/Stormer.lean'
+      - 'PrimeComplete/Brocard.lean'
+      - 'PrimeComplete/Core/Brocard.lean'
+      - 'PrimeComplete/Core/PrimeComplete.lean'
+      - 'PrimeComplete/Track0/Support.lean'
       - 'scripts/check_axioms.py'
       - '.github/workflows/threshold-distributed39.yml'
       - 'scripts/threshold_shard39.py'
@@ -64,8 +80,39 @@ jobs:
           name: block39-shard-${{ matrix.shard }}
           path: shard-output/
           overwrite: true
-  assemble:
+  replay:
     needs: shard
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15]
+      max-parallel: 8
+    steps:
+      - uses: actions/checkout@v4
+      - name: Set up pinned Lean and Mathlib
+        shell: bash
+        run: |
+          set -euo pipefail
+          curl -sSf https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh | sh -s -- -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+          export PATH="$HOME/.elan/bin:$PATH"
+          lake exe cache get
+          lake build +PrimeComplete.A118478Certificate.Block39Data
+      - uses: actions/download-artifact@v4
+        with:
+          name: block39-shard-${{ matrix.shard }}
+          path: downloaded
+      - name: Replay downloaded shard and bind receipt
+        run: python3 scripts/threshold_shard39.py replay ${{ matrix.shard }} downloaded receipt.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: block39-replay-${{ matrix.shard }}
+          path: receipt.json
+          overwrite: true
+  assemble:
+    needs: [shard, replay]
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
@@ -83,8 +130,12 @@ jobs:
         with:
           pattern: block39-shard-*
           path: shards
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: block39-replay-*
+          path: receipts
       - name: Check pinned artifacts and assemble
-        run: python3 scripts/threshold_shard39.py assemble shards
+        run: python3 scripts/threshold_shard39.py assemble shards receipts
       - uses: actions/upload-artifact@v4
         with:
           name: block39-final-audit
