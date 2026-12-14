@@ -37,7 +37,12 @@ def names(shard):
     return [f"Block35Chunk{i:02}" for i in range(8*shard,8*(shard+1))]
 
 
+def replay_data():
+    run("lake","env","leanchecker","-v",(PREFIX+"Block35Data").replace("/","."))
+
+
 def build(shard, out):
+    replay_data()
     out.mkdir(parents=True, exist_ok=True)
     targets = names(shard)
     for name in targets:
@@ -66,6 +71,7 @@ def build(shard, out):
 
 
 def assemble(root):
+    replay_data()
     seen = set()
     for shard in range(4):
         folder = root/f"block35-shard-{shard}"

@@ -76,3 +76,22 @@ were observed concurrently and whether aggregate sampled RSS
 reaches at least 90% of the largest individual peak. This is a
 sanity check, not a guarantee of precise simultaneous peaks.
 Do not interpret private-memory scaling when validation is false.
+
+### Follow-up review
+Replay the shared Block35Data module on each producer and the assembler,
+in addition to replaying chunks and assembly. The final two blocks must
+also replay downloaded artifacts on separate runner jobs before acceptance.
+Future large-block workflows should have precise dependency triggers and
+scheduled verification, with repository Actions failure notifications
+confirmed by the maintainer. Full closure assembly remains outstanding.
+
+Revised memory run 49186088184: all worker counts observed and all sampling
+validation flags true. GiB, rounded:
+workers / RSS / PSS / USS / cgroup / initial available / minimum available
+1 / 8.65 / 7.98 / 7.31 / 13.60 / 14.35 / 12.80
+2 / 17.20 / 9.49 / 7.53 / 14.69 / 14.49 / 11.15
+4 / 34.46 / 12.51 / 6.05 / 14.70 / 14.40 / 7.71
+8 / 61.97 / 12.14 / 7.74 / 14.79 / 14.43 / 4.76
+Elapsed seconds: 10.9172, 12.8169, 20.0114, 54.9794 respectively.
+Separate Linux runners, sampled peaks not necessarily coincident.
+These replace the undercounted process-level measurements for inference.
