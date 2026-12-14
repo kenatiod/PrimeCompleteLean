@@ -21,15 +21,21 @@ def read_kib(path, key):
 
 
 def descendants(root):
+    # stat's PPid is the process parent, regardless of which thread spawned it.
+    parents = {}
+    for entry in Path("/proc").iterdir():
+        if not entry.name.isdigit():
+            continue
+        try:
+            stat = (entry / "stat").read_text()
+            fields = stat[stat.rfind(")") + 2:].split()
+            parents.setdefault(int(fields[1]), []).append(int(entry.name))
+        except (OSError, ValueError, IndexError):
+            continue
     result = set()
     pending = [root]
     while pending:
-        pid = pending.pop()
-        try:
-            children = Path(f"/proc/{pid}/task/{pid}/children").read_text().split()
-        except (FileNotFoundError, ProcessLookupError):
-            continue
-        for child in map(int, children):
+        for child in parents.get(pending.pop(), []):
             if child not in result:
                 result.add(child)
                 pending.append(child)
@@ -37,7 +43,8 @@ def descendants(root):
 
 
 def aggregate():
-    totals = dict(rss_kib=0, pss_kib=0, uss_kib=0, processes=0)
+    totals = dict(rss_kib=0, pss_kib=0, uss_kib=0, processes=0,
+                  lean_processes=0, detail=[])
     for pid in descendants(os.getpid()):
         try:
             rows = Path(f"/proc/{pid}/smaps_rollup").read_text().splitlines()
@@ -49,6 +56,16 @@ def aggregate():
         totals["pss_kib"] += vals.get("Pss", 0)
         totals["uss_kib"] += vals.get("Private_Clean", 0) + vals.get("Private_Dirty", 0)
         totals["processes"] += 1
+        try:
+            exe = Path(os.readlink(f"/proc/{pid}/exe")).name
+            cmd = Path(f"/proc/{pid}/cmdline").read_bytes().replace(b"\0", b" ").decode(errors="replace")
+        except OSError:
+            exe, cmd = "unknown", ""
+        if exe == "lean":
+            totals["lean_processes"] += 1
+        totals["detail"].append(dict(pid=pid, exe=exe, cmd=cmd,
+                                     rss_kib=vals.get("Rss", 0),
+                                     pss_kib=vals.get("Pss", 0)))
     totals["available_kib"] = read_kib("/proc/meminfo", "MemAvailable")
     totals["swap_free_kib"] = read_kib("/proc/meminfo", "SwapFree")
     return totals
@@ -78,7 +95,8 @@ def main():
             log = (args.out / f"chunk{j:02}.log").open("w")
             logs.append(log)
             jobs.append(subprocess.Popen(
-                ["lake", "env", "lean", f"benchmarks/Block35Memory{j:02}.lean"],
+                ["/usr/bin/time", "-v", "-o", str(args.out / f"chunk{j:02}.time"),
+                 "lake", "env", "lean", f"benchmarks/Block35Memory{j:02}.lean"],
                 stdout=log, stderr=subprocess.STDOUT, start_new_session=True))
         while any(job.poll() is None for job in jobs):
             sample = aggregate()
@@ -115,6 +133,19 @@ def main():
         report["peak_"+key] = max((s.get(key, 0) for s in samples), default=0)
     report["min_available_kib"] = min((s["available_kib"] for s in samples),
                                       default=baseline["available_kib"])
+    report["max_observed_lean_processes"] = max((s["lean_processes"] for s in samples), default=0)
+    report["individual_peak_rss_kib"] = []
+    for j in range(args.workers):
+        path = args.out / f"chunk{j:02}.time"
+        if path.exists():
+            for row in path.read_text().splitlines():
+                if "Maximum resident set size (kbytes):" in row:
+                    report["individual_peak_rss_kib"].append(int(row.split(":")[-1]))
+    report["process_sampling_validated"] = (
+        status == "completed" and
+        report["max_observed_lean_processes"] == args.workers and
+        len(report["individual_peak_rss_kib"]) == args.workers and
+        report["peak_rss_kib"] >= 0.9 * max(report["individual_peak_rss_kib"], default=0))
     (args.out / "memory.json").write_text(json.dumps(report, indent=2)+"\n")
     print(json.dumps({k: v for k,v in report.items() if k != "samples"}, indent=2))
     if status == "memory_guard":

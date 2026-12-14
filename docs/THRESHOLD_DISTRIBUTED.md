@@ -41,3 +41,38 @@ memory_guard, explicitly incomplete, rather than claiming success.
 The guard is best effort; an OOM can still occur between samples.
 Results on hosted Linux cannot establish macOS memory behavior.
 The 16384-leaf production choice is provisional pending measurements.
+
+## Review corrections (Claude, PR #44)
+
+Each shard manifest now pins the shared Block35Data.olean SHA256,
+and assembly checks it against its own build. A mismatch fails closed.
+Each shard replays its compiled modules with the bundled checker:
+```sh
+lake env leanchecker -v PrimeComplete.A118478Certificate.Block35Chunk00
+```
+The final assembly is also replayed. This is the same Lean kernel,
+not an independent implementation, and the replay is performed on
+the producing runner, not after transfer. Artifact hashes still
+protect the transfer; a separately sharded replay of downloaded
+artifacts or external kernel replay remains a future strengthening.
+The distributed workflow now runs weekly and on main pushes or PRs
+affecting any local Lean source, dependency pin, or its audit/build
+scripts. The eventual full closure module must import all block
+assemblies and have its own production verification workflow.
+That closure theorem is not yet implemented.
+
+Original memory run 49182875507 (GiB):
+workers / RSS / PSS / USS / cgroup peak / min MemAvailable
+1 / 0.802 / 0.798 / 0.798 / 13.62 / 12.76
+2 / 1.578 / 0.871 / 0.171 / 14.61 / 11.12
+4 / 3.200 / 1.019 / 0.290 / 14.69 / 7.71
+8 / 6.448 / 1.294 / 0.557 / 14.82 / 3.68
+All 15 benchmark audits passed, but process-level memory is suspect.
+The revised sampler scans process PPid relationships rather than
+only the main thread's children file, records executable and PID
+details, and independently measures per-command peak RSS using
+GNU time. The report explicitly marks whether all Lean workers
+were observed concurrently and whether aggregate sampled RSS
+reaches at least 90% of the largest individual peak. This is a
+sanity check, not a guarantee of precise simultaneous peaks.
+Do not interpret private-memory scaling when validation is false.

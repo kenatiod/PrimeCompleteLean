@@ -2,11 +2,29 @@ name: Distributed threshold certificates
 
 on:
   workflow_dispatch:
+  schedule:
+    - cron: '37 8 * * 1'
+  push:
+    branches: [main]
+    paths:
+      - 'lean-toolchain'
+      - 'lake-manifest.json'
+      - 'lakefile.lean'
+      - 'PrimeComplete/**/*.lean'
+      - 'scripts/check_axioms.py'
+      - '.github/workflows/threshold-distributed.yml'
+      - 'scripts/threshold_shard.py'
+      - 'benchmarks/Block35Audit.lean'
+      - 'benchmarks/block35_axiom_policy.json'
   pull_request:
     branches: [main]
     paths:
+      - 'lean-toolchain'
+      - 'lake-manifest.json'
+      - 'lakefile.lean'
+      - 'PrimeComplete/**/*.lean'
+      - 'scripts/check_axioms.py'
       - '.github/workflows/threshold-distributed.yml'
-      - 'PrimeComplete/A118478Certificate/Block35*.lean'
       - 'scripts/threshold_shard.py'
       - 'benchmarks/Block35Audit.lean'
       - 'benchmarks/block35_axiom_policy.json'

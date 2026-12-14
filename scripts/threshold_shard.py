@@ -29,7 +29,8 @@ def sha(path):
 def pin():
     return dict(commit=subprocess.check_output(["git","rev-parse","HEAD"], text=True).strip(),
                 toolchain=Path("lean-toolchain").read_text().strip(),
-                manifest=sha(Path("lake-manifest.json")))
+                manifest=sha(Path("lake-manifest.json")),
+                shared_data=sha(LIB / (PREFIX+"Block35Data.olean")))
 
 
 def names(shard):
@@ -42,6 +43,7 @@ def build(shard, out):
     for name in targets:
         module = (PREFIX+name).replace("/",".")
         run("lake","build","+"+module)
+        run("lake","env","leanchecker","-v",module)
     audit = out/"audit.lean"
     audit.write_text("".join(f"import {(PREFIX+n).replace('/', '.')}\n" for n in targets)
         + "".join(f"#print axioms {NS}block35_chunk{i:02}\n" for i in range(8*shard,8*(shard+1))))
@@ -87,6 +89,7 @@ def assemble(root):
     assembly=Path(PREFIX+"Block35Assembly.lean")
     target=LIB/assembly.with_suffix(".olean")
     run("lake","env","lean","-o",str(target),str(assembly))
+    run("lake","env","leanchecker","-v",(PREFIX+"Block35Assembly").replace("/","."))
     with Path("block35-axioms.log").open("w") as f:
         subprocess.run(["lake","env","lean","benchmarks/Block35Audit.lean"],
                        stdout=f,stderr=subprocess.STDOUT,check=True)
