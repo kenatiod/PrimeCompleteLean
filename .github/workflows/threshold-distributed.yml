@@ -79,8 +79,39 @@ jobs:
           name: block35-shard-${{ matrix.shard }}
           path: shard-output/
           overwrite: true
-  assemble:
+  replay:
     needs: shard
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [0, 1, 2, 3]
+      max-parallel: 4
+    steps:
+      - uses: actions/checkout@v4
+      - name: Set up pinned Lean and Mathlib
+        shell: bash
+        run: |
+          set -euo pipefail
+          curl -sSf https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh | sh -s -- -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+          export PATH="$HOME/.elan/bin:$PATH"
+          lake exe cache get
+          lake build +PrimeComplete.A118478Certificate.Block35Data
+      - uses: actions/download-artifact@v4
+        with:
+          name: block35-shard-${{ matrix.shard }}
+          path: downloaded
+      - name: Replay downloaded shard and bind receipt
+        run: python3 scripts/threshold_shard.py replay ${{ matrix.shard }} downloaded receipt.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: block35-replay-${{ matrix.shard }}
+          path: receipt.json
+          overwrite: true
+  assemble:
+    needs: [shard, replay]
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
@@ -98,8 +129,12 @@ jobs:
         with:
           pattern: block35-shard-*
           path: shards
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: block35-replay-*
+          path: receipts
       - name: Check pinned artifacts and assemble
-        run: python3 scripts/threshold_shard.py assemble shards
+        run: python3 scripts/threshold_shard.py assemble shards receipts
       - uses: actions/upload-artifact@v4
         with:
           name: block35-final-audit

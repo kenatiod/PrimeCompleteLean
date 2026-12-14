@@ -24,3 +24,14 @@ controlled paired benchmark. Mathlib is already broadly imported via
 Core.PrimeComplete, so removing the unused Track1 import need not reduce
 Mathlib memory materially. Scheduled-failure notifications remain to
 be confirmed. Blocks 45–58 and final conditional closure are not included.
+
+## Review follow-up
+The import scanner now rejects recognized import commands after the header
+ends, including those following an unsupported module header. It scans
+certificate subdirectories recursively and requires every Block*Assembly
+to be registered either in the ordinary root build or a distributed
+workflow. Root block 20 is separately checked via ThresholdCut.
+Block 35 also has a four-job independent replay matrix and four required
+manifest-bound receipts, using the same trust boundary as block 39.
+The optional Spine decomposition is deferred to avoid an unrelated API
+refactor. Scheduled workflow notifications remain a maintainer check.

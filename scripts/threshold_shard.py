@@ -70,26 +70,47 @@ def build(shard, out):
     (out/"manifest.json").write_text(json.dumps(dict(pin=pin(),shard=shard,records=records),indent=2))
 
 
-def assemble(root):
+def import_shard(folder, shard):
+    manifest_path = folder/"manifest.json"
+    m = json.loads(manifest_path.read_text())
+    if m["pin"] != pin() or m["shard"] != shard:
+        raise ValueError("pin or shard mismatch")
+    expected = {PREFIX+n+".olean" for n in names(shard)}
+    paths = [r["path"] for r in m["records"]]
+    if len(paths)!=len(expected) or set(paths)!=expected:
+        raise ValueError("incomplete, duplicate or unexpected shard records")
+    for r in m["records"]:
+        rel = Path(r["path"])
+        if sha(folder/rel)!=r["sha256"] or sha(rel.with_suffix(".lean"))!=r["source_sha256"]:
+            raise ValueError("artifact/source mismatch")
+        dest=LIB/rel
+        dest.parent.mkdir(parents=True,exist_ok=True)
+        shutil.copyfile(folder/rel,dest)
+        if sha(dest)!=r["sha256"]:
+            raise ValueError("installed artifact mismatch")
+    return dict(pin=m["pin"], shard=shard, manifest_sha256=sha(manifest_path))
+
+
+def replay(shard, folder, receipt):
     replay_data()
-    seen = set()
+    record = import_shard(folder, shard)
+    for name in names(shard):
+        run("lake","env","leanchecker","-v",(PREFIX+name).replace("/","."))
+    # No Lake build of downloaded modules: replay the exact installed bytes.
+    if import_shard(folder, shard) != record:
+        raise ValueError("manifest changed during replay")
+    receipt.write_text(json.dumps(record,indent=2))
+    print(f"PASS cross-runner replay shard {shard}")
+
+
+def assemble(root, receipts):
+    replay_data()
     for shard in range(4):
-        folder = root/f"block35-shard-{shard}"
-        m = json.loads((folder/"manifest.json").read_text())
-        if m["pin"] != pin() or m["shard"] != shard:
-            raise ValueError("pin or shard mismatch")
-        expected = {PREFIX+n+".olean" for n in names(shard)}
-        paths = [r["path"] for r in m["records"]]
-        if len(paths)!=len(expected) or set(paths)!=expected or seen.intersection(paths):
-            raise ValueError("incomplete, duplicate or unexpected shard records")
-        for r in m["records"]:
-            rel = Path(r["path"])
-            if sha(folder/rel)!=r["sha256"] or sha(rel.with_suffix(".lean"))!=r["source_sha256"]:
-                raise ValueError("artifact/source mismatch")
-            dest=LIB/rel
-            dest.parent.mkdir(parents=True,exist_ok=True)
-            shutil.copyfile(folder/rel,dest)
-        seen.update(paths)
+        record = import_shard(root/f"block35-shard-{shard}", shard)
+        receipt = json.loads((receipts/f"block35-replay-{shard}"/"receipt.json").read_text())
+        if record != receipt:
+            raise ValueError("missing or mismatched replay receipt")
+    print("PASS exact replay receipt coverage: 4 shards, 32 chunks")
     # Do not run lake build on the assembly: missing build traces would
     # cause recompilation. Invoke Lean directly with all imported oleans.
     assembly=Path(PREFIX+"Block35Assembly.lean")
@@ -108,7 +129,9 @@ if __name__ == "__main__":
     p=argparse.ArgumentParser()
     sub=p.add_subparsers(dest="cmd",required=True)
     b=sub.add_parser("build"); b.add_argument("shard",type=int,choices=range(4)); b.add_argument("out",type=Path)
-    a=sub.add_parser("assemble"); a.add_argument("root",type=Path)
+    a=sub.add_parser("assemble"); a.add_argument("root",type=Path); a.add_argument("receipts",type=Path)
+    r=sub.add_parser("replay"); r.add_argument("shard",type=int,choices=range(4)); r.add_argument("folder",type=Path); r.add_argument("receipt",type=Path)
     args=p.parse_args()
     if args.cmd=="build": build(args.shard,args.out)
-    else: assemble(args.root)
+    elif args.cmd=="replay": replay(args.shard,args.folder,args.receipt)
+    else: assemble(args.root,args.receipts)

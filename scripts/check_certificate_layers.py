@@ -31,13 +31,17 @@ def imports(path):
             i += 1
     if depth:
         raise ValueError(f"unclosed comment: {path}")
+    header = True
     for line in "".join(out).splitlines():
         line = line.strip()
         if not line or line == "prelude":
             continue
         match = re.fullmatch(r"(?:(?:public|private|meta)\s+)*import\s+(.+)", line)
         if not match:
-            break
+            header = False
+            continue
+        if not header:
+            raise ValueError(f"import after unsupported header or body: {path}: {line}")
         for name in match[1].split():
             if name == "PrimeComplete" or name.startswith("PrimeComplete."):
                 yield Path(name.replace(".", "/")+".lean")
@@ -71,11 +75,25 @@ def matches(path, pattern):
     return re.fullmatch(regex, path.as_posix()) is not None
 
 def main():
-    for path in sorted(ROOT.glob("*.lean")):
+    for path in sorted(ROOT.rglob("*.lean")):
         bad = [p for p in closure(path) if p.as_posix().startswith("PrimeComplete/Track1/")]
         if bad:
             raise ValueError(f"conditional dependency: {path}: {bad}")
-    for block, workflow in [(35,"threshold-distributed.yml"),(39,"threshold-distributed39.yml")]:
+    # Earlier assemblies are explicitly registered in the ordinary root build.
+    root_blocks = {22, 24, 27, 30}
+    distributed = {35: "threshold-distributed.yml", 39: "threshold-distributed39.yml"}
+    actual = {int(p.stem.removeprefix("Block").removesuffix("Assembly"))
+              for p in ROOT.rglob("Block*Assembly.lean")}
+    if actual != root_blocks | distributed.keys():
+        raise ValueError(f"unregistered or missing assemblies: {actual ^ (root_blocks | distributed.keys())}")
+    root_deps = closure(Path("PrimeComplete.lean"))
+    for block in root_blocks:
+        if ROOT/f"Block{block}Assembly.lean" not in root_deps:
+            raise ValueError(f"root assembly not imported: {block}")
+    # Block 20 is an unpartitioned theorem in ThresholdCut, not an assembly.
+    if ROOT/"ThresholdCut.lean" not in root_deps:
+        raise ValueError("root block 20 not imported")
+    for block, workflow in distributed.items():
         deps = closure(ROOT/f"Block{block}Assembly.lean")
         for event in ["push","pull_request"]:
             pats = patterns(Path(".github/workflows")/workflow,event)
