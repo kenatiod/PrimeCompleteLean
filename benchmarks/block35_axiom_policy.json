@@ -1,0 +1,48 @@
+{
+  "standard_axioms": [
+    "propext",
+    "Classical.choice",
+    "Quot.sound"
+  ],
+  "packages": {
+    "root": {
+      "PrimeComplete.A118478Certificate.ThresholdTree.block35_support": [],
+      "PrimeComplete.A118478Certificate.ThresholdTree.block35_pre_valid": [],
+      "PrimeComplete.A118478Certificate.ThresholdTree.block35_post_valid": [],
+      "PrimeComplete.A118478Certificate.ThresholdTree.block35_depth": [],
+      "PrimeComplete.A118478Certificate.ThresholdTree.block35_chunk00": [],
+      "PrimeComplete.A118478Certificate.ThresholdTree.block35_chunk01": [],
+      "PrimeComplete.A118478Certificate.ThresholdTree.block35_chunk02": [],
+      "PrimeComplete.A118478Certificate.ThresholdTree.block35_chunk03": [],
+      "PrimeComplete.A118478Certificate.ThresholdTree.block35_chunk04": [],
+      "PrimeComplete.A118478Certificate.ThresholdTree.block35_chunk05": [],
+      "PrimeComplete.A118478Certificate.ThresholdTree.block35_chunk06": [],
+      "PrimeComplete.A118478Certificate.ThresholdTree.block35_chunk07": [],
+      "PrimeComplete.A118478Certificate.ThresholdTree.block35_chunk08": [],
+      "PrimeComplete.A118478Certificate.ThresholdTree.block35_chunk09": [],
+      "PrimeComplete.A118478Certificate.ThresholdTree.block35_chunk10": [],
+      "PrimeComplete.A118478Certificate.ThresholdTree.block35_chunk11": [],
+      "PrimeComplete.A118478Certificate.ThresholdTree.block35_chunk12": [],
+      "PrimeComplete.A118478Certificate.ThresholdTree.block35_chunk13": [],
+      "PrimeComplete.A118478Certificate.ThresholdTree.block35_chunk14": [],
+      "PrimeComplete.A118478Certificate.ThresholdTree.block35_chunk15": [],
+      "PrimeComplete.A118478Certificate.ThresholdTree.block35_chunk16": [],
+      "PrimeComplete.A118478Certificate.ThresholdTree.block35_chunk17": [],
+      "PrimeComplete.A118478Certificate.ThresholdTree.block35_chunk18": [],
+      "PrimeComplete.A118478Certificate.ThresholdTree.block35_chunk19": [],
+      "PrimeComplete.A118478Certificate.ThresholdTree.block35_chunk20": [],
+      "PrimeComplete.A118478Certificate.ThresholdTree.block35_chunk21": [],
+      "PrimeComplete.A118478Certificate.ThresholdTree.block35_chunk22": [],
+      "PrimeComplete.A118478Certificate.ThresholdTree.block35_chunk23": [],
+      "PrimeComplete.A118478Certificate.ThresholdTree.block35_chunk24": [],
+      "PrimeComplete.A118478Certificate.ThresholdTree.block35_chunk25": [],
+      "PrimeComplete.A118478Certificate.ThresholdTree.block35_chunk26": [],
+      "PrimeComplete.A118478Certificate.ThresholdTree.block35_chunk27": [],
+      "PrimeComplete.A118478Certificate.ThresholdTree.block35_chunk28": [],
+      "PrimeComplete.A118478Certificate.ThresholdTree.block35_chunk29": [],
+      "PrimeComplete.A118478Certificate.ThresholdTree.block35_chunk30": [],
+      "PrimeComplete.A118478Certificate.ThresholdTree.block35_chunk31": [],
+      "PrimeComplete.A118478Certificate.ThresholdTree.block35_indexed": []
+    }
+  }
+}
