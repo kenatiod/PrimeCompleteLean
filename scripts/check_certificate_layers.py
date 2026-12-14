@@ -34,7 +34,7 @@ def imports(path):
     header = True
     for line in "".join(out).splitlines():
         line = line.strip()
-        if not line or line == "prelude":
+        if not line or line in ("prelude", "module"):
             continue
         match = re.fullmatch(r"(?:(?:public|private|meta)\s+)*import\s+(.+)", line)
         if not match:
