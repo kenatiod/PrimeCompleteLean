@@ -1,0 +1,150 @@
+name: Distributed block 45 certificates
+
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '37 10 * * 1'
+  push:
+    branches: [main]
+    paths:
+      - 'lean-toolchain'
+      - 'lake-manifest.json'
+      - 'lakefile.lean'
+      - 'PrimeComplete/A118478Certificate/Threshold*.lean'
+      - 'PrimeComplete/A118478Certificate/Foundations.lean'
+      - 'PrimeComplete/A118478Certificate/Block45*.lean'
+      - 'PrimeComplete/Spine.lean'
+      - 'PrimeComplete/WallConjecture.lean'
+      - 'PrimeComplete/ExponentCodes.lean'
+      - 'PrimeComplete/StormerBridge.lean'
+      - 'PrimeComplete/Definitions.lean'
+      - 'PrimeComplete/External/Stormer.lean'
+      - 'PrimeComplete/Brocard.lean'
+      - 'PrimeComplete/Core/Brocard.lean'
+      - 'PrimeComplete/Core/PrimeComplete.lean'
+      - 'PrimeComplete/Track0/Support.lean'
+      - 'scripts/check_axioms.py'
+      - 'scripts/check_production_headlines.py'
+      - 'scripts/production_headlines.json'
+      - '.github/workflows/threshold-distributed45.yml'
+      - 'scripts/threshold_shard45.py'
+      - 'benchmarks/Block45Audit.lean'
+      - 'benchmarks/block45_axiom_policy.json'
+  pull_request:
+    branches: [main]
+    paths:
+      - 'lean-toolchain'
+      - 'lake-manifest.json'
+      - 'lakefile.lean'
+      - 'PrimeComplete/A118478Certificate/Threshold*.lean'
+      - 'PrimeComplete/A118478Certificate/Foundations.lean'
+      - 'PrimeComplete/A118478Certificate/Block45*.lean'
+      - 'PrimeComplete/Spine.lean'
+      - 'PrimeComplete/WallConjecture.lean'
+      - 'PrimeComplete/ExponentCodes.lean'
+      - 'PrimeComplete/StormerBridge.lean'
+      - 'PrimeComplete/Definitions.lean'
+      - 'PrimeComplete/External/Stormer.lean'
+      - 'PrimeComplete/Brocard.lean'
+      - 'PrimeComplete/Core/Brocard.lean'
+      - 'PrimeComplete/Core/PrimeComplete.lean'
+      - 'PrimeComplete/Track0/Support.lean'
+      - 'scripts/check_axioms.py'
+      - 'scripts/check_production_headlines.py'
+      - 'scripts/production_headlines.json'
+      - '.github/workflows/threshold-distributed45.yml'
+      - 'scripts/threshold_shard45.py'
+      - 'benchmarks/Block45Audit.lean'
+      - 'benchmarks/block45_axiom_policy.json'
+
+jobs:
+  shard:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31]
+      max-parallel: 16
+    steps:
+      - uses: actions/checkout@v4
+      - name: Set up pinned Lean and Mathlib
+        shell: bash
+        run: |
+          set -euo pipefail
+          curl -sSf https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh | sh -s -- -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+          export PATH="$HOME/.elan/bin:$PATH"
+          lake exe cache get
+          lake build +PrimeComplete.A118478Certificate.Block45Data
+      - name: Build and audit fixed shard
+        run: python3 scripts/threshold_shard45.py build ${{ matrix.shard }} shard-output
+      - uses: actions/upload-artifact@v4
+        with:
+          name: block45-shard-${{ matrix.shard }}
+          path: shard-output/
+          overwrite: true
+  replay:
+    needs: shard
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31]
+      max-parallel: 16
+    steps:
+      - uses: actions/checkout@v4
+      - name: Set up pinned Lean and Mathlib
+        shell: bash
+        run: |
+          set -euo pipefail
+          curl -sSf https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh | sh -s -- -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+          export PATH="$HOME/.elan/bin:$PATH"
+          lake exe cache get
+          lake build +PrimeComplete.A118478Certificate.Block45Data
+      - uses: actions/download-artifact@v4
+        with:
+          name: block45-shard-${{ matrix.shard }}
+          path: downloaded
+      - name: Replay downloaded shard and bind receipt
+        run: python3 scripts/threshold_shard45.py replay ${{ matrix.shard }} downloaded receipt.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: block45-replay-${{ matrix.shard }}
+          path: receipt.json
+          overwrite: true
+  assemble:
+    needs: [shard, replay]
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+      - name: Set up pinned Lean and Mathlib
+        shell: bash
+        run: |
+          set -euo pipefail
+          curl -sSf https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh | sh -s -- -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+          export PATH="$HOME/.elan/bin:$PATH"
+          lake exe cache get
+          lake build +PrimeComplete.A118478Certificate.Block45Data
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: block45-shard-*
+          path: shards
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: block45-replay-*
+          path: receipts
+      - name: Check pinned artifacts and assemble
+        run: python3 scripts/threshold_shard45.py assemble shards receipts
+      - uses: actions/upload-artifact@v4
+        with:
+          name: block45-final-audit
+          path: |
+            block45-axioms.log
+            block45-axioms.json
+            .lake/build/lib/lean/PrimeComplete/A118478Certificate/Block45Assembly.olean
+          include-hidden-files: true

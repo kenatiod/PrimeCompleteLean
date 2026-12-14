@@ -1,0 +1,22 @@
+{
+  "classification": [
+    "PrimeComplete.OEIS.A141399_order_le_13_eq_catalogue"
+  ],
+  "root": [
+    "PrimeComplete.A118478Certificate.ThresholdTree.block20_exclusion",
+    "PrimeComplete.A118478Certificate.ThresholdTree.block22_indexed",
+    "PrimeComplete.A118478Certificate.ThresholdTree.block24_indexed",
+    "PrimeComplete.A118478Certificate.ThresholdTree.block27_indexed",
+    "PrimeComplete.A118478Certificate.ThresholdTree.block30_indexed",
+    "PrimeComplete.OEIS.A141399_eq_catalogue_of_tail_block_regions"
+  ],
+  "block35": [
+    "PrimeComplete.A118478Certificate.ThresholdTree.block35_indexed"
+  ],
+  "block39": [
+    "PrimeComplete.A118478Certificate.ThresholdTree.block39_indexed"
+  ],
+  "block45": [
+    "PrimeComplete.A118478Certificate.ThresholdTree.block45_indexed"
+  ]
+}
