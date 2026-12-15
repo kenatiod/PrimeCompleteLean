@@ -92,25 +92,19 @@ theorem A141399_eq_catalogue_of_R17_block_regions {q : ℝ}
       (Real.log 2 - mathlibThetaError q) / 2)
     (small : SmallOrderCertificate) (catalogue : RangeCatalogue 1 633556) :
     A141399 = (knownStarts.toFinset : Set ℕ) := by
-  apply A141399_eq_catalogue_of_tail_block_regions
-    (by norm_num : (1 : ℝ) ≤ 3/2) (by norm_num : (0 : ℝ) ≤ 67/20)
-    19 S T (by decide) (TailEffectiveX1Z.mono_cutoff (by decide : 17 ≤ 19) hX)
-  · intro r hr h19
+  have hprefix19 : ∀ r : ℕ, 13 < r → r ≤ 19 → OrderExcluded r := by
+    intro r hr h19
     by_cases h17 : r ≤ 17
     · exact hprefix r hr h17
     · have h : r = 18 ∨ r = 19 := by omega
       rcases h with rfl | rfl
       · exact R17.exclude18 hX
       · exact R17.exclude19 hX
-  · exact blocks
-  · exact hvalid
-  · exact hcover
-  · exact hexact
-  · exact hq
-  · exact hqT
-  · exact htest
-  · exact small
-  · exact catalogue
+  exact A141399_eq_catalogue_of_tail_block_regions
+    (κ := 3/2) (C := 67/20) (B := -27/2) (q := q)
+    (by norm_num) (by norm_num) 19 S T (by decide)
+    (TailEffectiveX1Z.mono_cutoff (by decide : 17 ≤ 19) hX)
+    hprefix19 blocks hvalid hcover hexact hq hqT htest small catalogue
 
 end OEIS
 end PrimeComplete
