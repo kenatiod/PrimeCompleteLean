@@ -6,14 +6,17 @@
 #       Builds and audits the main theorem (A402105.lean). Takes minutes once
 #       the Mathlib cache is downloaded.
 #
+#   From inside a checkout of the track2/a402105 branch:
+#       PrimeComplete/OEIS/build_A402105.sh .
+#
 #   ./build_A402105.sh /path/to/PrimeCompleteLean --kernel /path/to/LC_Solver
 #       Also builds the kernel corollary (A402105Kernel.lean). This regenerates
 #       and kernel-checks the order 1-13 certificates exactly as CI does, so it
 #       can take hours.
 #
 # Put A402105.lean and A402105Kernel.lean in the same folder as this script.
-# The script copies them into PrimeComplete/OEIS/ in your clone. It commits
-# nothing; `git status` shows the new files afterwards.
+# If that folder is not the clone's PrimeComplete/OEIS/, the script copies them
+# there. It commits nothing.
 
 set -euo pipefail
 
@@ -48,10 +51,15 @@ cd "$REPO"
 echo "repo:      $REPO ($(git rev-parse --short HEAD 2>/dev/null || echo 'not a git checkout'))"
 echo "toolchain: $(cat lean-toolchain)"
 
-# 2. Copy the proof files into the library.
-say "Copying proof files into PrimeComplete/OEIS/"
-cp "$HERE/A402105.lean"       PrimeComplete/OEIS/A402105.lean
-cp "$HERE/A402105Kernel.lean" PrimeComplete/OEIS/A402105Kernel.lean
+# 2. Copy the proof files into the library, unless the script is already
+#    running from that folder (as it does inside the repository).
+if [ "$HERE" = "$REPO/PrimeComplete/OEIS" ]; then
+  say "Proof files already in place in PrimeComplete/OEIS/"
+else
+  say "Copying proof files into PrimeComplete/OEIS/"
+  cp "$HERE/A402105.lean"       PrimeComplete/OEIS/A402105.lean
+  cp "$HERE/A402105Kernel.lean" PrimeComplete/OEIS/A402105Kernel.lean
+fi
 
 # 3. Fetch prebuilt Mathlib. Without the cache, Mathlib builds from source for hours.
 say "Fetching the Mathlib cache (the first run downloads a few GB)"
