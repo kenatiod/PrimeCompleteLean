@@ -1,0 +1,57 @@
+name: Final block 51 kernel pilot
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - 'PrimeComplete/A118478Certificate/Block51*.lean'
+      - 'PrimeComplete/A118478Certificate/Threshold*.lean'
+      - 'PrimeComplete/A118478Certificate/Foundations.lean'
+      - 'PrimeComplete/Spine.lean'
+      - 'PrimeComplete/External/Stormer.lean'
+      - 'lean-toolchain'
+      - 'lake-manifest.json'
+      - 'lakefile.lean'
+      - 'scripts/check_axioms.py'
+      - '.github/workflows/block51-pilot.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  pilot:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        index: ['0000', '2048', '4096', '8188']
+    steps:
+      - uses: actions/checkout@v4
+      - name: Set up pinned Lean and Mathlib
+        shell: bash
+        run: |
+          set -euo pipefail
+          curl -sSf https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh | sh -s -- -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+          export PATH="$HOME/.elan/bin:$PATH"
+          lake exe cache get
+          lake build +PrimeComplete.A118478Certificate.Block51Data
+      - name: Measure kernel compilation and replay
+        shell: bash
+        env:
+          IDX: ${{ matrix.index }}
+        run: |
+          set -euo pipefail
+          mkdir -p evidence
+          module="PrimeComplete.A118478Certificate.Block51Pilot${IDX}"
+          /usr/bin/time -v lake build "+$module" 2>&1 | tee evidence/build.log
+          /usr/bin/time -v lake env leanchecker -v "$module" 2>&1 | tee evidence/replay.log
+          lake env leanchecker -v PrimeComplete.A118478Certificate.Block51Data 2>&1 | tee evidence/data-replay.log
+          printf 'import %s\n#print axioms PrimeComplete.A118478Certificate.ThresholdTree.block51_pilot%s\n' "$module" "$IDX" > evidence/Audit.lean
+          lake env lean evidence/Audit.lean 2>&1 | tee evidence/axioms.log
+          python3 -c 'import json,sys; print(json.dumps({"standard_axioms":["propext","Classical.choice","Quot.sound"],"packages":{"root":{"PrimeComplete.A118478Certificate.ThresholdTree.block51_pilot"+sys.argv[1]:[]}}}))' "$IDX" > evidence/policy.json
+          python3 scripts/check_axioms.py root evidence/axioms.log --policy evidence/policy.json --report evidence/axioms.json
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: block51-pilot-${{ matrix.index }}
+          path: evidence/
