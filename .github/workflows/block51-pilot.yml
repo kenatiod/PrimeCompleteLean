@@ -42,16 +42,43 @@ jobs:
         run: |
           set -euo pipefail
           mkdir -p evidence
-          module="PrimeComplete.A118478Certificate.Block51Pilot${IDX}"
+          # Preserve the committed width-four pilot sources as the baseline.
+          # Derive an independent width-two module at the same starting index.
+          python3 - "$IDX" <<'PY'
+          import pathlib
+          import sys
+
+          idx = sys.argv[1]
+          lo = int(idx)
+          root = pathlib.Path("PrimeComplete/A118478Certificate")
+          original = root / f"Block51Pilot{idx}.lean"
+          target = root / f"Block51PilotW2_{idx}.lean"
+          source = original.read_text()
+          substitutions = [
+              (f"block51_pilot{idx}", f"block51_pilotW2_{idx}"),
+              (f"block51Post {lo} {lo+4} := by", f"block51Post {lo} {lo+2} := by"),
+              ("(len := 4)", "(len := 2)"),
+          ]
+          for before, after in substitutions:
+              if source.count(before) != 1:
+                  raise ValueError(f"Unexpected width-four source: {before}")
+              source = source.replace(before, after)
+          if target.exists():
+              raise ValueError(f"Unexpected existing module: {target}")
+          target.write_text(source)
+          (pathlib.Path("evidence") / target.name).write_text(source)
+          print(f"Width-two interval [{lo}, {lo+2})")
+          PY
+          module="PrimeComplete.A118478Certificate.Block51PilotW2_${IDX}"
           /usr/bin/time -v lake build "+$module" 2>&1 | tee evidence/build.log
           /usr/bin/time -v lake env leanchecker -v "$module" 2>&1 | tee evidence/replay.log
           lake env leanchecker -v PrimeComplete.A118478Certificate.Block51Data 2>&1 | tee evidence/data-replay.log
-          printf 'import %s\n#print axioms PrimeComplete.A118478Certificate.ThresholdTree.block51_pilot%s\n' "$module" "$IDX" > evidence/Audit.lean
+          printf 'import %s\n#print axioms PrimeComplete.A118478Certificate.ThresholdTree.block51_pilotW2_%s\n' "$module" "$IDX" > evidence/Audit.lean
           lake env lean evidence/Audit.lean 2>&1 | tee evidence/axioms.log
-          python3 -c 'import json,sys; print(json.dumps({"standard_axioms":["propext","Classical.choice","Quot.sound"],"packages":{"root":{"PrimeComplete.A118478Certificate.ThresholdTree.block51_pilot"+sys.argv[1]:[]}}}))' "$IDX" > evidence/policy.json
+          python3 -c 'import json,sys; print(json.dumps({"standard_axioms":["propext","Classical.choice","Quot.sound"],"packages":{"root":{"PrimeComplete.A118478Certificate.ThresholdTree.block51_pilotW2_"+sys.argv[1]:[]}}}))' "$IDX" > evidence/policy.json
           python3 scripts/check_axioms.py root evidence/axioms.log --policy evidence/policy.json --report evidence/axioms.json
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: block51-pilot-${{ matrix.index }}
+          name: block51-width2-pilot-${{ matrix.index }}
           path: evidence/
