@@ -533,3 +533,10 @@ set_option pp.fullNames true
 #print axioms PrimeComplete.A118478Certificate.ThresholdTree.block30_chunk30
 #print axioms PrimeComplete.A118478Certificate.ThresholdTree.block30_chunk31
 #print axioms PrimeComplete.A118478Certificate.ThresholdTree.block30_indexed
+
+-- R=17 arithmetic and conditional closure.
+#print axioms PrimeComplete.A118478Certificate.ThresholdTree.order18_exclusion
+#print axioms PrimeComplete.A118478Certificate.ThresholdTree.order19_witness_exclusion
+#print axioms PrimeComplete.A118478Certificate.ThresholdTree.order19_no_witness_control
+#print axioms PrimeComplete.A118478Certificate.ThresholdTree.order19_wrong_witness_control
+#print axioms PrimeComplete.OEIS.A141399_eq_catalogue_of_R17_block_regions

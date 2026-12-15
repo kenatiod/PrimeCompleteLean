@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Source-only check of local Lean import closure and CI path coverage."""
 import fnmatch
+import json
 from pathlib import Path
 import re
 import sys
@@ -88,6 +89,28 @@ def main():
               for p in ROOT.rglob("Block*Assembly.lean")}
     if actual != root_blocks | distributed.keys():
         raise ValueError(f"unregistered or missing assemblies: {actual ^ (root_blocks | distributed.keys())}")
+    # Every assembly has one conventional production headline, in its
+    # actual audit scope. Reject missing, misplaced or duplicate entries.
+    registry = json.loads(Path("scripts/production_headlines.json").read_text())
+    flat = [name for names in registry.values() for name in names]
+    if len(flat) != len(set(flat)):
+        raise ValueError("duplicate production headline across scopes")
+    namespace = "PrimeComplete.A118478Certificate.ThresholdTree."
+    for path in sorted(ROOT.rglob("Block*Assembly.lean")):
+        block = int(path.stem.removeprefix("Block").removesuffix("Assembly"))
+        names = re.findall(r"(?m)^theorem (block"+str(block)+r"_\w+)\b", path.read_text())
+        if not names:
+            raise ValueError(f"no production theorem found: {path}")
+        scope = "root" if block in root_blocks else f"block{block}"
+        for name in names:
+            if namespace+name not in registry.get(scope, []):
+                raise ValueError(f"unregistered production headline: {namespace+name} in {scope}")
+    for name in ("block20_exclusion", "order18_exclusion", "order19_witness_exclusion"):
+        if namespace+name not in registry.get("root", []):
+            raise ValueError(f"unregistered root headline: {namespace+name}")
+    if "PrimeComplete.OEIS.A141399_eq_catalogue_of_R17_block_regions" not in registry.get("root", []):
+        raise ValueError("missing R17 closure headline")
+    print("PASS production headline registry completeness")
     root_deps = closure(Path("PrimeComplete.lean"))
     for block in root_blocks:
         if ROOT/f"Block{block}Assembly.lean" not in root_deps:
@@ -112,6 +135,23 @@ def main():
         "scripts/check_axioms.py", "scripts/a141399_kernel_policy.json",
         "scripts/production_headlines.json", "scripts/check_production_headlines.py",
         str(headline)])
+    # Generated sources are absent from ordinary checkouts. Test their
+    # concrete directory shapes even there; inspect every actual generated
+    # file and its imports when called by the kernel workflow after generation.
+    generated_dirs = [
+        Path("PrimeComplete/Certificates/Generated/Through13"),
+        Path("PrimeComplete/Track0/SieveGenerated"),
+    ]
+    deps.update(Path(p) for p in [
+        "PrimeComplete/Certificates/Generated/Through13/Order13/Chunk0001.lean",
+        "PrimeComplete/Certificates/Generated/Through13/Order13.lean",
+        "PrimeComplete/Certificates/Generated/Through13/Audit.lean",
+        "PrimeComplete/Track0/SieveGenerated/Chunk0001.lean",
+        "PrimeComplete/Track0/SieveGenerated/Audit.lean",
+    ])
+    for directory in generated_dirs:
+        for path in sorted(directory.rglob("*.lean")):
+            deps.update(closure(path))
     for event in ["push", "pull_request"]:
         pats = patterns(headline,event)
         missing = sorted(p for p in deps if not any(matches(p,pat) for pat in pats))

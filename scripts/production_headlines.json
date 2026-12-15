@@ -8,7 +8,10 @@
     "PrimeComplete.A118478Certificate.ThresholdTree.block24_indexed",
     "PrimeComplete.A118478Certificate.ThresholdTree.block27_indexed",
     "PrimeComplete.A118478Certificate.ThresholdTree.block30_indexed",
-    "PrimeComplete.OEIS.A141399_eq_catalogue_of_tail_block_regions"
+    "PrimeComplete.OEIS.A141399_eq_catalogue_of_tail_block_regions",
+    "PrimeComplete.A118478Certificate.ThresholdTree.order18_exclusion",
+    "PrimeComplete.A118478Certificate.ThresholdTree.order19_witness_exclusion",
+    "PrimeComplete.OEIS.A141399_eq_catalogue_of_R17_block_regions"
   ],
   "block35": [
     "PrimeComplete.A118478Certificate.ThresholdTree.block35_indexed"
