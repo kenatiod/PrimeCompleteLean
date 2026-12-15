@@ -25,7 +25,10 @@ theorem A141399_classification (wall : wallConjecture) {m : ℕ}
   Track0.pair_classification (A141399_terminal_bound wall)
     Track0.finite_pair_catalogue hm
 
-/-- Exact set equality, not just a bound or a statement about known terms. -/
+/-- Historical computational closure under the Wall. This route uses native
+computation (including the finite catalogue). For kernel-only production
+classification and conditional closure see A141399_order_le_13_eq_catalogue
+and A141399_kernel_closure_of_wall in PrimeComplete.OEIS.A141399Kernel. -/
 theorem A141399_eq_catalogue (wall : wallConjecture) :
     A141399 = (Track0.pairStarts : Set ℕ) := by
   ext m

@@ -127,6 +127,7 @@ def assemble(root, receipts):
                        stdout=f,stderr=subprocess.STDOUT,check=True)
     run("python3","scripts/check_axioms.py","root","block39-axioms.log",
         "--policy","benchmarks/block39_axiom_policy.json","--report","block39-axioms.json")
+    run("python3","scripts/check_production_headlines.py","block39","block39-axioms.json")
     print("PASS complete block39 coverage: 128 chunk modules, 16 groups, 149 audited declarations")
 
 

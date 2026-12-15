@@ -1,16 +1,29 @@
 name: Kernel A141399 mathematical assembly
 on:
   push:
-    branches: ["bootstrap/kernel-classification", "bootstrap/order-nine-through-thirteen", "bootstrap/generated-source-guard", "bootstrap/source-manifests"]
+    branches: [main]
     paths:
-      - 'PrimeComplete/OEIS/A141399Assembly.lean'
-      - 'PrimeComplete/OEIS/A141399Kernel*.lean'
-      - 'scripts/a141399_kernel_policy.json'
+      - 'lean-toolchain'
+      - 'lake-manifest.json'
+      - 'lakefile.lean'
+      - 'PrimeComplete.lean'
+      - 'PrimeComplete/*.lean'
+      - 'PrimeComplete/**/*.lean'
+      - 'scripts/**'
       - '.github/workflows/kernel-a141399-assembly.yml'
-      - 'scripts/validate_generated_sources.py'
-      - 'scripts/test_validate_generated_sources.py'
-      - 'scripts/source_manifest.py'
-      - 'scripts/test_source_manifest.py'
+  pull_request:
+    branches: [main]
+    paths:
+      - 'lean-toolchain'
+      - 'lake-manifest.json'
+      - 'lakefile.lean'
+      - 'PrimeComplete.lean'
+      - 'PrimeComplete/*.lean'
+      - 'PrimeComplete/**/*.lean'
+      - 'scripts/**'
+      - '.github/workflows/kernel-a141399-assembly.yml'
+  schedule:
+    - cron: '17 7 * * 1'
   workflow_dispatch:
 permissions:
   contents: read
@@ -88,6 +101,7 @@ jobs:
           /usr/bin/time -v lake build +PrimeComplete.OEIS.A141399Kernel 2>&1 | tee assembly-evidence/headline-build.log
           lake env lean PrimeComplete/OEIS/A141399KernelAudit.lean 2>&1 | tee assembly-evidence/headline-axioms.log
           python3 scripts/check_axioms.py root assembly-evidence/headline-axioms.log --policy scripts/a141399_kernel_policy.json --report assembly-evidence/headline-axioms.json
+          python3 scripts/check_production_headlines.py classification assembly-evidence/headline-axioms.json
           cp scripts/a141399_kernel_policy.json assembly-evidence/
       - name: Verify source manifest after kernel checks
         shell: bash
