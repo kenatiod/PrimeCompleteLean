@@ -64,6 +64,7 @@ jobs:
           python3 scripts/import_pell_certificates.py --archive lc-production/Certificates_v7 --max-order 13 --kernel-only | tee assembly-evidence/pell/generate.log
           python3 scripts/generate_kernel_sieve.py | tee assembly-evidence/sieve/generate.log
           python3 scripts/validate_generated_sources.py PrimeComplete/Certificates/Generated/Through13 PrimeComplete/Track0/SieveGenerated | tee assembly-evidence/generated-source-validation.log
+          python3 scripts/check_certificate_layers.py | tee assembly-evidence/generated-dependency-lint.log
           python3 scripts/source_manifest.py write assembly-evidence/generated-sources.sha256 PrimeComplete/Certificates/Generated/Through13 PrimeComplete/Track0/SieveGenerated | tee assembly-evidence/source-manifest.log
           git rev-parse HEAD > assembly-evidence/repository-commit.txt
       - name: Reproduce independent sieve and audit
