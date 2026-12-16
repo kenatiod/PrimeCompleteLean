@@ -540,3 +540,9 @@ set_option pp.fullNames true
 #print axioms PrimeComplete.A118478Certificate.ThresholdTree.order19_no_witness_control
 #print axioms PrimeComplete.A118478Certificate.ThresholdTree.order19_wrong_witness_control
 #print axioms PrimeComplete.OEIS.A141399_eq_catalogue_of_R17_block_regions
+
+-- Exact analytic region (also used by R13).
+#print axioms PrimeComplete.R17.theta_59_539
+#print axioms PrimeComplete.R17.tail_test_3907
+#print axioms PrimeComplete.R17.separation_from_540
+#print axioms PrimeComplete.R17.separation_from_59

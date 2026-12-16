@@ -11,7 +11,11 @@
     "PrimeComplete.OEIS.A141399_eq_catalogue_of_tail_block_regions",
     "PrimeComplete.A118478Certificate.ThresholdTree.order18_exclusion",
     "PrimeComplete.A118478Certificate.ThresholdTree.order19_witness_exclusion",
-    "PrimeComplete.OEIS.A141399_eq_catalogue_of_R17_block_regions"
+    "PrimeComplete.OEIS.A141399_eq_catalogue_of_R17_block_regions",
+    "PrimeComplete.R17.theta_59_539",
+    "PrimeComplete.R17.tail_test_3907",
+    "PrimeComplete.R17.separation_from_540",
+    "PrimeComplete.R17.separation_from_59"
   ],
   "block35": [
     "PrimeComplete.A118478Certificate.ThresholdTree.block35_indexed"

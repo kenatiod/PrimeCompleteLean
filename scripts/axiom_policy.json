@@ -526,7 +526,11 @@
       "PrimeComplete.A118478Certificate.ThresholdTree.order19_witness_exclusion": [],
       "PrimeComplete.A118478Certificate.ThresholdTree.order19_no_witness_control": [],
       "PrimeComplete.A118478Certificate.ThresholdTree.order19_wrong_witness_control": [],
-      "PrimeComplete.OEIS.A141399_eq_catalogue_of_R17_block_regions": []
+      "PrimeComplete.OEIS.A141399_eq_catalogue_of_R17_block_regions": [],
+      "PrimeComplete.R17.theta_59_539": [],
+      "PrimeComplete.R17.tail_test_3907": [],
+      "PrimeComplete.R17.separation_from_540": [],
+      "PrimeComplete.R17.separation_from_59": []
     },
     "xyz": {
       "Track1.x1z_of_xyz": [],
