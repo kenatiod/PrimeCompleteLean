@@ -1,0 +1,38 @@
+# R17 finite Chebyshev interval cover
+
+Claude's independently computed exact interval cover for orders 59–539
+(2026-12-16). The target is the finite theta premise of the R17 closure
+interface. Both the ceiling and theta are monotone in the prime order.
+
+For each closed interval [a,b], certify the endpoint identities
+p_a and p_b, CubeTest 67 (-135) p_b k, and 2^(2k+2) <= primorial(p_a)
+(using Mathlib's computable cutoff primorial). The strict ceiling bound
+combined with the logarithm of the primorial comparison proves the
+theta inequality throughout the interval.
+
+| a | b | k | p_a | p_b |
+|---:|---:|---:|---:|---:|
+|59|59|186|277|277|
+|60|61|189|281|283|
+|62|62|194|293|293|
+|63|63|201|307|307|
+|64|66|206|311|317|
+|67|68|215|331|337|
+|69|72|225|347|359|
+|73|79|244|367|401|
+|80|91|272|409|467|
+|92|110|325|479|601|
+|111|146|411|607|839|
+|147|221|580|853|1381|
+|222|419|963|1399|2897|
+|420|539|1176|2903|3889|
+
+GPT-6 independently checked every row using the actual repository
+CubeTest integer scale (6931/10000, rather than the stronger decimal
+log-two bound) and exact integer products. All 14 rows pass both tests.
+The last cutoff primorial has 4116 bits, versus 2^2354.
+
+The first PR stage pilots [420,539] before generating the remaining
+interval lemmas. Do not treat the finite region as certified until
+the full cover and strict audit pass. The analytic tail at p_540=3907
+will be instantiated separately within this work.

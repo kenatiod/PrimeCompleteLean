@@ -1,0 +1,16 @@
+{
+  "standard_axioms": [
+    "propext",
+    "Classical.choice",
+    "Quot.sound"
+  ],
+  "packages": {
+    "root": {
+      "PrimeComplete.R17.theta_interval_of_cubeTest": [],
+      "PrimeComplete.R17.prime_420": [],
+      "PrimeComplete.R17.prime_539": [],
+      "PrimeComplete.R17.primorial_420_bound": [],
+      "PrimeComplete.R17.theta_420_539": []
+    }
+  }
+}
