@@ -66,3 +66,30 @@ It does not yet certify p_420 or the complete 420–539 inequality. Once this
 passes, the full finite region can be assembled from small checked blocks.
 The original isolated long-count modules remain as diagnostic references
 and are not built by the new pilot.
+
+## Full finite region and tail (pending CI)
+
+The bounded pilot passed at 5ba003d (run 49823435520): classifier build
+5.74 s/replay 4.01 s; three-block build 6.03 s/replay 4.40 s;
+9/9 declarations audited, zero native dependencies.
+
+The production extension partitions [1,3908) into 95 adjacent blocks
+of at most 64 integers, with boundaries at every required prime-count and
+primorial endpoint. The omission of 0 is accounted for by count(1)=0 and
+primorial(0)=1. Each block count and product is checked with the verified
+classifier; Mathlib's count_add and primorial_add compose all prefixes.
+12 modules contain at most eight blocks each. Endpoint primality is
+checked separately using smallPrime_iff. The generated numbers were also
+independently checked with exact integer arithmetic before committing.
+
+ChebyshevEndpoints supplies all 26 distinct endpoint prime identities
+(including order 540) and fourteen primorial bounds. ChebyshevIntervals
+proves the common monotone interval lemma and theta_59_539. R17Tail3907
+instantiates the exact rational tail test (Claude's bounds) using the same
+certified prime_540, with no further long prime count. R17AnalyticRegion
+combines both regions in separation_from_59, without an x1z premise.
+This analytic result applies unchanged to the cutoff-41 route.
+
+The dedicated workflow builds and independently replays each module,
+then audits all 457 new theorem declarations for standard axioms only.
+No claim of full certification until the complete workflow passes.
