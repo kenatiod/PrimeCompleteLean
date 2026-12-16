@@ -20,7 +20,9 @@
     "PrimeComplete.A118478Certificate.ThresholdTree.r13Order15_exclusion",
     "PrimeComplete.A118478Certificate.ThresholdTree.r13Order16_exclusion",
     "PrimeComplete.A118478Certificate.ThresholdTree.r13Order17_exclusion",
-    "PrimeComplete.R13.exclude14_17"
+    "PrimeComplete.R13.exclude14_17",
+    "PrimeComplete.R13.separation_20_58",
+    "PrimeComplete.R13.exclude_above13"
   ],
   "block35": [
     "PrimeComplete.A118478Certificate.ThresholdTree.block35_indexed"
@@ -33,5 +35,10 @@
   ],
   "block51": [
     "PrimeComplete.A118478Certificate.ThresholdTree.block51_indexed"
+  ],
+  "r13_closure": [
+    "PrimeComplete.OEIS.A141399_kernel_closure_of_R13",
+    "PrimeComplete.OEIS.A141399_kernel_card_of_R13",
+    "PrimeComplete.OEIS.A141399_kernel_greatest_of_R13"
   ]
 }

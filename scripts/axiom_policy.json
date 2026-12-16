@@ -578,7 +578,9 @@
       "PrimeComplete.R13.exclude16": [],
       "PrimeComplete.R13.order17_threshold": [],
       "PrimeComplete.R13.exclude17": [],
-      "PrimeComplete.R13.exclude14_17": []
+      "PrimeComplete.R13.exclude14_17": [],
+      "PrimeComplete.R13.separation_20_58": [],
+      "PrimeComplete.R13.exclude_above13": []
     },
     "xyz": {
       "Track1.x1z_of_xyz": [],

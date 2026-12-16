@@ -596,3 +596,7 @@ set_option pp.fullNames true
 #print axioms PrimeComplete.R13.order17_threshold
 #print axioms PrimeComplete.R13.exclude17
 #print axioms PrimeComplete.R13.exclude14_17
+
+-- R13 complete mathematical spine (distributed bounds explicit here).
+#print axioms PrimeComplete.R13.separation_20_58
+#print axioms PrimeComplete.R13.exclude_above13

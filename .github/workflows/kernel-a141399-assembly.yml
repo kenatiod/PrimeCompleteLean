@@ -25,6 +25,11 @@ on:
   schedule:
     - cron: '17 7 * * 1'
   workflow_dispatch:
+    inputs:
+      r13_closure:
+        description: "Also assemble cutoff-41 closure using pinned successful block runs"
+        type: boolean
+        default: false
 # Only superseded runs for the same PR are cancelled; manual, main and
 # scheduled runs each keep their own group.
 concurrency:
@@ -32,6 +37,7 @@ concurrency:
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 permissions:
   contents: read
+  actions: read
 jobs:
   verify:
     runs-on: ubuntu-latest
@@ -40,6 +46,26 @@ jobs:
       ARCHIVE_COMMIT: 0999c433fbb2649b2b499dc25279eb69cbe5a2f3
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Select R13 milestone replay
+        id: r13
+        env:
+          EVENT: ${{ github.event_name }}
+          BASE: ${{ github.event.pull_request.base.sha }}
+          MANUAL: ${{ inputs.r13_closure }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          enabled=false
+          if [[ "$EVENT" == pull_request ]]; then
+            if ! git diff --quiet "$BASE" HEAD -- PrimeComplete/OEIS/R13Closure.lean PrimeComplete/OEIS/R13ClosureAudit.lean PrimeComplete/Track1/R13ClosureCore.lean scripts/reuse_r13_blocks.py scripts/r13_closure_runs.json scripts/r13_closure_policy.json .github/workflows/kernel-a141399-assembly.yml; then
+              enabled=true
+            fi
+          elif [[ "$EVENT" == workflow_dispatch && "$MANUAL" == true ]]; then
+            enabled=true
+          fi
+          echo "enabled=$enabled" >> "$GITHUB_OUTPUT"
       - uses: actions/checkout@v4
         with:
           repository: kenatiod/LC_Solver
@@ -109,6 +135,90 @@ jobs:
           python3 scripts/check_axioms.py root assembly-evidence/headline-axioms.log --policy scripts/a141399_kernel_policy.json --report assembly-evidence/headline-axioms.json
           python3 scripts/check_production_headlines.py classification assembly-evidence/headline-axioms.json
           cp scripts/a141399_kernel_policy.json assembly-evidence/
+      - name: R13 closure preflight and build local dependencies
+        if: steps.r13.outputs.enabled == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p assembly-evidence/r13
+          python3 scripts/reuse_r13_blocks.py preflight | tee assembly-evidence/r13/preflight.log
+          lake build +PrimeComplete.Track1.R13ClosureCore +PrimeComplete.A118478Certificate.Block35Data +PrimeComplete.A118478Certificate.Block39Data +PrimeComplete.A118478Certificate.Block45Data +PrimeComplete.A118478Certificate.Block51Data 2>&1 | tee assembly-evidence/r13/local-build.log
+          lake env leanchecker -v PrimeComplete.Track1.R13ClosureCore 2>&1 | tee assembly-evidence/r13/core-replay.log
+      - uses: actions/download-artifact@v4
+        if: steps.r13.outputs.enabled == 'true'
+        with:
+          github-token: ${{ github.token }}
+          run-id: 49840865595
+          pattern: block35-shard-*
+          path: r13-downloads/block35/shards
+      - uses: actions/download-artifact@v4
+        if: steps.r13.outputs.enabled == 'true'
+        with:
+          github-token: ${{ github.token }}
+          run-id: 49840865595
+          pattern: block35-replay-*
+          path: r13-downloads/block35/receipts
+      - uses: actions/download-artifact@v4
+        if: steps.r13.outputs.enabled == 'true'
+        with:
+          github-token: ${{ github.token }}
+          run-id: 49840865636
+          pattern: block39-shard-*
+          path: r13-downloads/block39/shards
+      - uses: actions/download-artifact@v4
+        if: steps.r13.outputs.enabled == 'true'
+        with:
+          github-token: ${{ github.token }}
+          run-id: 49840865636
+          pattern: block39-replay-*
+          path: r13-downloads/block39/receipts
+      - uses: actions/download-artifact@v4
+        if: steps.r13.outputs.enabled == 'true'
+        with:
+          github-token: ${{ github.token }}
+          run-id: 49551038747
+          pattern: block45-shard-*
+          path: r13-downloads/block45/shards
+      - uses: actions/download-artifact@v4
+        if: steps.r13.outputs.enabled == 'true'
+        with:
+          github-token: ${{ github.token }}
+          run-id: 49551038747
+          pattern: block45-replay-*
+          path: r13-downloads/block45/receipts
+      - uses: actions/download-artifact@v4
+        if: steps.r13.outputs.enabled == 'true'
+        with:
+          github-token: ${{ github.token }}
+          run-id: 49701918145
+          pattern: block51-shard-*
+          path: r13-downloads/block51/shards
+      - uses: actions/download-artifact@v4
+        if: steps.r13.outputs.enabled == 'true'
+        with:
+          github-token: ${{ github.token }}
+          run-id: 49701918145
+          pattern: block51-replay-*
+          path: r13-downloads/block51/receipts
+      - name: Assemble previously checked block proofs and replay final R13 headline
+        if: steps.r13.outputs.enabled == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 scripts/reuse_r13_blocks.py assemble 2>&1 | tee assembly-evidence/r13/block-assembly.log
+          # Direct invocation is essential: imported shard oleans have no Lake traces.
+          /usr/bin/time -v lake env lean -o .lake/build/lib/lean/PrimeComplete/OEIS/R13Closure.olean PrimeComplete/OEIS/R13Closure.lean 2>&1 | tee assembly-evidence/r13/headline-build.log
+          /usr/bin/time -v lake env leanchecker -v PrimeComplete.OEIS.R13Closure 2>&1 | tee assembly-evidence/r13/headline-replay.log
+          lake env lean PrimeComplete/OEIS/R13ClosureAudit.lean 2>&1 | tee assembly-evidence/r13/headline-axioms.log
+          python3 scripts/check_axioms.py root assembly-evidence/r13/headline-axioms.log --policy scripts/r13_closure_policy.json --report assembly-evidence/r13/headline-axioms.json
+          python3 scripts/check_production_headlines.py r13_closure assembly-evidence/r13/headline-axioms.json
+          cp scripts/r13_closure_runs.json scripts/r13_closure_policy.json assembly-evidence/r13/
+          for b in 35 39 45 51; do cp "block$b-axioms.json" "assembly-evidence/r13/"; done
+          cp block51-assembly-receipts.json assembly-evidence/r13/
       - name: Verify source manifest after kernel checks
         shell: bash
         run: |
