@@ -93,3 +93,13 @@ This analytic result applies unchanged to the cutoff-41 route.
 The dedicated workflow builds and independently replays each module,
 then audits all 457 new theorem declarations for standard axioms only.
 No claim of full certification until the complete workflow passes.
+
+## Prefix assembly elaboration correction
+
+The full-region attempt at 2dd42a6 failed in ChebyshevTable00 at the
+application of primorial_add, with maximum recursion depth reached.
+The bounded classifier and pilot blocks continued to pass. The prefix
+composition now uses primorial_prefix_step with explicit equalities
+for the three index expressions, avoiding definitional conversion of
+large primorial expressions. All 95 prefix products use the helper;
+the audit contains 458 declarations. CI is required before certification.

@@ -65,4 +65,20 @@ theorem prime_product_block_eq {lo hi : ℕ} (h : hi ≤ 3969) :
       exact ⟨hp,(smallPrime_iff (by omega)).1 hprime⟩
   rw [he]
 
+/-- Assemble an exact prefix product with explicit index equalities.
+Avoid definitional reduction of large Mathlib primorials during elaboration. -/
+theorem primorial_prefix_step {m n lo hi top a b c : ℕ}
+    (hlo : m+1 = lo) (hhi : m+n+1 = hi) (htop : m+n = top)
+    (ha : _root_.primorial m = a)
+    (hb : (∏ p ∈ (Finset.Ico lo hi).filter Nat.Prime, p) = b)
+    (hc : a*b = c) :
+    _root_.primorial top = c := by
+  calc
+    _root_.primorial top = _root_.primorial (m+n) :=
+      congrArg _root_.primorial htop.symm
+    _ = _root_.primorial m *
+        (∏ p ∈ (Finset.Ico (m+1) (m+n+1)).filter Nat.Prime, p) :=
+      _root_.primorial_add m n
+    _ = c := by rw [hlo, hhi, ha, hb, hc]
+
 end PrimeComplete.R17

@@ -27,14 +27,13 @@ theorem table_count_65 : Nat.count Nat.Prime 65 = 18 := by
     Nat.count Nat.Prime 65 =
         Nat.count Nat.Prime 1 + Nat.count (fun i => Nat.Prime (1+i)) 64 :=
       Nat.count_add Nat.Prime 1 64
-    _ = _ := by rw [table_count_1, table_block_count_1_65] <;> decide +kernel
+    _ = _ := by rw [table_count_1, table_block_count_1_65]
 
 theorem table_product_65 : _root_.primorial 64 = 117288381359406970983270 := by
-  calc
-    _root_.primorial 64 =
-        _root_.primorial 0 * (∏ p ∈ (Finset.Ico 1 65).filter Nat.Prime, p) :=
-      _root_.primorial_add 0 64
-    _ = _ := by rw [table_product_1, table_block_product_1_65] <;> decide +kernel
+  exact primorial_prefix_step (m := 0) (n := 64) (lo := 1)
+    (hi := 65) (top := 64)
+    (by decide +kernel) (by decide +kernel) (by decide +kernel)
+    table_product_1 table_block_product_1_65 (by decide +kernel)
 
 set_option maxRecDepth 8192 in
 set_option maxHeartbeats 8000000 in
@@ -54,14 +53,13 @@ theorem table_count_129 : Nat.count Nat.Prime 129 = 31 := by
     Nat.count Nat.Prime 129 =
         Nat.count Nat.Prime 65 + Nat.count (fun i => Nat.Prime (65+i)) 64 :=
       Nat.count_add Nat.Prime 65 64
-    _ = _ := by rw [table_count_65, table_block_count_65_129] <;> decide +kernel
+    _ = _ := by rw [table_count_65, table_block_count_65_129]
 
 theorem table_product_129 : _root_.primorial 128 = 4014476939333036189094441199026045136645885247730 := by
-  calc
-    _root_.primorial 128 =
-        _root_.primorial 64 * (∏ p ∈ (Finset.Ico 65 129).filter Nat.Prime, p) :=
-      _root_.primorial_add 64 64
-    _ = _ := by rw [table_product_65, table_block_product_65_129] <;> decide +kernel
+  exact primorial_prefix_step (m := 64) (n := 64) (lo := 65)
+    (hi := 129) (top := 128)
+    (by decide +kernel) (by decide +kernel) (by decide +kernel)
+    table_product_65 table_block_product_65_129 (by decide +kernel)
 
 set_option maxRecDepth 8192 in
 set_option maxHeartbeats 8000000 in
@@ -81,14 +79,13 @@ theorem table_count_193 : Nat.count Nat.Prime 193 = 43 := by
     Nat.count Nat.Prime 193 =
         Nat.count Nat.Prime 129 + Nat.count (fun i => Nat.Prime (129+i)) 64 :=
       Nat.count_add Nat.Prime 129 64
-    _ = _ := by rw [table_count_129, table_block_count_129_193] <;> decide +kernel
+    _ = _ := by rw [table_count_129, table_block_count_129_193]
 
 theorem table_product_193 : _root_.primorial 192 = 1030893141925860008499560888835674370998623848299590975192766715520279329390 := by
-  calc
-    _root_.primorial 192 =
-        _root_.primorial 128 * (∏ p ∈ (Finset.Ico 129 193).filter Nat.Prime, p) :=
-      _root_.primorial_add 128 64
-    _ = _ := by rw [table_product_129, table_block_product_129_193] <;> decide +kernel
+  exact primorial_prefix_step (m := 128) (n := 64) (lo := 129)
+    (hi := 193) (top := 192)
+    (by decide +kernel) (by decide +kernel) (by decide +kernel)
+    table_product_129 table_block_product_129_193 (by decide +kernel)
 
 set_option maxRecDepth 8192 in
 set_option maxHeartbeats 8000000 in
@@ -108,14 +105,13 @@ theorem table_count_257 : Nat.count Nat.Prime 257 = 54 := by
     Nat.count Nat.Prime 257 =
         Nat.count Nat.Prime 193 + Nat.count (fun i => Nat.Prime (193+i)) 64 :=
       Nat.count_add Nat.Prime 193 64
-    _ = _ := by rw [table_count_193, table_block_count_193_257] <;> decide +kernel
+    _ = _ := by rw [table_count_193, table_block_count_193_257]
 
 theorem table_product_257 : _root_.primorial 256 = 64266330917908644872330635228106713310880186591609208114244758680898150367880703152525200743234420230 := by
-  calc
-    _root_.primorial 256 =
-        _root_.primorial 192 * (∏ p ∈ (Finset.Ico 193 257).filter Nat.Prime, p) :=
-      _root_.primorial_add 192 64
-    _ = _ := by rw [table_product_193, table_block_product_193_257] <;> decide +kernel
+  exact primorial_prefix_step (m := 192) (n := 64) (lo := 193)
+    (hi := 257) (top := 256)
+    (by decide +kernel) (by decide +kernel) (by decide +kernel)
+    table_product_193 table_block_product_193_257 (by decide +kernel)
 
 set_option maxRecDepth 8192 in
 set_option maxHeartbeats 8000000 in
@@ -135,14 +131,13 @@ theorem table_count_277 : Nat.count Nat.Prime 277 = 58 := by
     Nat.count Nat.Prime 277 =
         Nat.count Nat.Prime 257 + Nat.count (fun i => Nat.Prime (257+i)) 20 :=
       Nat.count_add Nat.Prime 257 20
-    _ = _ := by rw [table_count_257, table_block_count_257_277] <;> decide +kernel
+    _ = _ := by rw [table_count_257, table_block_count_257_277]
 
 theorem table_product_277 : _root_.primorial 276 = 316660540451402206051523961799780143689087330537799173695893334666158783075592938409825136155637880209438531070 := by
-  calc
-    _root_.primorial 276 =
-        _root_.primorial 256 * (∏ p ∈ (Finset.Ico 257 277).filter Nat.Prime, p) :=
-      _root_.primorial_add 256 20
-    _ = _ := by rw [table_product_257, table_block_product_257_277] <;> decide +kernel
+  exact primorial_prefix_step (m := 256) (n := 20) (lo := 257)
+    (hi := 277) (top := 276)
+    (by decide +kernel) (by decide +kernel) (by decide +kernel)
+    table_product_257 table_block_product_257_277 (by decide +kernel)
 
 set_option maxRecDepth 8192 in
 set_option maxHeartbeats 8000000 in
@@ -162,14 +157,13 @@ theorem table_count_278 : Nat.count Nat.Prime 278 = 59 := by
     Nat.count Nat.Prime 278 =
         Nat.count Nat.Prime 277 + Nat.count (fun i => Nat.Prime (277+i)) 1 :=
       Nat.count_add Nat.Prime 277 1
-    _ = _ := by rw [table_count_277, table_block_count_277_278] <;> decide +kernel
+    _ = _ := by rw [table_count_277, table_block_count_277_278]
 
 theorem table_product_278 : _root_.primorial 277 = 87714969705038411076272137418539099801877190558970371113762453702525982911939243939521562715111692818014473106390 := by
-  calc
-    _root_.primorial 277 =
-        _root_.primorial 276 * (∏ p ∈ (Finset.Ico 277 278).filter Nat.Prime, p) :=
-      _root_.primorial_add 276 1
-    _ = _ := by rw [table_product_277, table_block_product_277_278] <;> decide +kernel
+  exact primorial_prefix_step (m := 276) (n := 1) (lo := 277)
+    (hi := 278) (top := 277)
+    (by decide +kernel) (by decide +kernel) (by decide +kernel)
+    table_product_277 table_block_product_277_278 (by decide +kernel)
 
 set_option maxRecDepth 8192 in
 set_option maxHeartbeats 8000000 in
@@ -189,14 +183,13 @@ theorem table_count_281 : Nat.count Nat.Prime 281 = 59 := by
     Nat.count Nat.Prime 281 =
         Nat.count Nat.Prime 278 + Nat.count (fun i => Nat.Prime (278+i)) 3 :=
       Nat.count_add Nat.Prime 278 3
-    _ = _ := by rw [table_count_278, table_block_count_278_281] <;> decide +kernel
+    _ = _ := by rw [table_count_278, table_block_count_278_281]
 
 theorem table_product_281 : _root_.primorial 280 = 87714969705038411076272137418539099801877190558970371113762453702525982911939243939521562715111692818014473106390 := by
-  calc
-    _root_.primorial 280 =
-        _root_.primorial 277 * (∏ p ∈ (Finset.Ico 278 281).filter Nat.Prime, p) :=
-      _root_.primorial_add 277 3
-    _ = _ := by rw [table_product_278, table_block_product_278_281] <;> decide +kernel
+  exact primorial_prefix_step (m := 277) (n := 3) (lo := 278)
+    (hi := 281) (top := 280)
+    (by decide +kernel) (by decide +kernel) (by decide +kernel)
+    table_product_278 table_block_product_278_281 (by decide +kernel)
 
 set_option maxRecDepth 8192 in
 set_option maxHeartbeats 8000000 in
@@ -216,13 +209,12 @@ theorem table_count_282 : Nat.count Nat.Prime 282 = 60 := by
     Nat.count Nat.Prime 282 =
         Nat.count Nat.Prime 281 + Nat.count (fun i => Nat.Prime (281+i)) 1 :=
       Nat.count_add Nat.Prime 281 1
-    _ = _ := by rw [table_count_281, table_block_count_281_282] <;> decide +kernel
+    _ = _ := by rw [table_count_281, table_block_count_281_282]
 
 theorem table_product_282 : _root_.primorial 281 = 24647906487115793512432470614609487044327490547070674282967249490409801198254927547005559122946385681862066942895590 := by
-  calc
-    _root_.primorial 281 =
-        _root_.primorial 280 * (∏ p ∈ (Finset.Ico 281 282).filter Nat.Prime, p) :=
-      _root_.primorial_add 280 1
-    _ = _ := by rw [table_product_281, table_block_product_281_282] <;> decide +kernel
+  exact primorial_prefix_step (m := 280) (n := 1) (lo := 281)
+    (hi := 282) (top := 281)
+    (by decide +kernel) (by decide +kernel) (by decide +kernel)
+    table_product_281 table_block_product_281_282 (by decide +kernel)
 
 end PrimeComplete.R17
