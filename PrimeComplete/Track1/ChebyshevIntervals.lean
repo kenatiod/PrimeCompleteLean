@@ -1,4 +1,6 @@
-import PrimeComplete.Track1.ExactThreshold
+import PrimeComplete.Track1.ChebyshevPrime420
+import PrimeComplete.Track1.ChebyshevPrime539
+import PrimeComplete.Track1.ChebyshevPrimorial420
 
 /-! Exact finite Chebyshev intervals for the R=17 route.
 Use the computable Mathlib cutoff primorial, not the noncomputable
@@ -34,22 +36,7 @@ theorem theta_interval_of_cubeTest {a b pa pb k r : ℕ}
   simp only [Nat.cast_pow, Nat.cast_ofNat, Real.log_pow, Nat.cast_add, Nat.cast_mul] at hlog htop
   linarith
 
--- Pilot the largest interval first. Closed numerical tests use the kernel,
--- and no unbounded prime enumeration is evaluated.
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 160000000 in
-theorem prime_420 : orderPrime 420 = 2903 :=
-  orderPrime_eq_of_count (by decide) (by norm_num) (by decide +kernel)
-
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 160000000 in
-theorem prime_539 : orderPrime 539 = 3889 :=
-  orderPrime_eq_of_count (by decide) (by norm_num) (by decide +kernel)
-
-set_option maxRecDepth 32768 in
-set_option maxHeartbeats 160000000 in
-theorem primorial_420_bound : (2 : ℕ)^2354 ≤ _root_.primorial 2903 := by
-  decide +kernel
+-- The three independent numerical premises are compiled separately.
 
 theorem theta_420_539 {r : ℕ} (ha : 420 ≤ r) (hb : r ≤ 539) :
     2 * ((67/20 : ℝ) * (orderPrime r : ℝ) ^ (1 / (3/2 : ℝ)) +

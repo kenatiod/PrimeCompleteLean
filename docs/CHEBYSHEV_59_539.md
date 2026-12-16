@@ -36,3 +36,14 @@ The first PR stage pilots [420,539] before generating the remaining
 interval lemmas. Do not treat the finite region as certified until
 the full cover and strict audit pass. The analytic tail at p_540=3907
 will be instantiated separately within this work.
+
+## Pilot diagnosis
+
+The original pilot (run 49815632879) received a runner shutdown signal
+(SIGTERM, exit 143) after 102 seconds of compilation, not after its 60-minute
+job timeout. This does not establish a Lean performance failure. The three
+closed numerical premises now reside in separate modules, with separate
+build and replay timings, an eight-minute per-command diagnostic budget,
+and a final interval assembly only if all three pass. If measurements
+justify it, replace the slow primitive with a verified prime table rather
+than increase the budget blindly.
