@@ -1,0 +1,86 @@
+name: Final block 51 production shard rehearsal
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - 'PrimeComplete/A118478Certificate/Block51*.lean'
+      - 'PrimeComplete/A118478Certificate/Threshold*.lean'
+      - 'PrimeComplete/A118478Certificate/Foundations.lean'
+      - 'PrimeComplete/Spine.lean'
+      - 'PrimeComplete/External/Stormer.lean'
+      - 'lean-toolchain'
+      - 'lake-manifest.json'
+      - 'lakefile.lean'
+      - 'scripts/check_axioms.py'
+      - 'scripts/generate_block51_production.py'
+      - 'scripts/benchmark_block51_concurrent.py'
+      - 'scripts/threshold_shard51_rehearsal.py'
+      - '.github/workflows/block51-shard-rehearsal.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  producer:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+      - name: Set up pinned Lean and Mathlib
+        shell: bash
+        run: |
+          set -euo pipefail
+          curl -sSf https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh | sh -s -- -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+          export PATH="$HOME/.elan/bin:$PATH"
+          lake exe cache get
+          lake build +PrimeComplete.A118478Certificate.Block51Data
+      - name: Validate generator and prepare the width-two plan
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 -m py_compile scripts/generate_block51_production.py scripts/threshold_shard51_rehearsal.py
+          for w in 1 2 4; do
+            python3 scripts/generate_block51_production.py --width "$w" --chunks-per-shard 32
+          done
+          python3 scripts/threshold_shard51_rehearsal.py prepare
+      - name: Build and strictly audit shard 127
+        run: python3 scripts/threshold_shard51_rehearsal.py build 127 shard-output
+      - uses: actions/upload-artifact@v4
+        with:
+          name: block51-rehearsal-shard-127
+          path: shard-output/
+          if-no-files-found: error
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: block51-rehearsal-producer-diagnostics
+          path: shard-output/
+  replay:
+    needs: producer
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+      - name: Set up pinned Lean and Mathlib
+        shell: bash
+        run: |
+          set -euo pipefail
+          curl -sSf https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh | sh -s -- -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+          export PATH="$HOME/.elan/bin:$PATH"
+          lake exe cache get
+          lake build +PrimeComplete.A118478Certificate.Block51Data
+      - name: Regenerate exact source plan
+        run: python3 scripts/threshold_shard51_rehearsal.py prepare
+      - uses: actions/download-artifact@v4
+        with:
+          name: block51-rehearsal-shard-127
+          path: downloaded
+      - name: Independently replay exact bytes and assemble the partial interval
+        run: python3 scripts/threshold_shard51_rehearsal.py replay 127 downloaded replay-output
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: block51-rehearsal-replay-127
+          path: replay-output/
+          if-no-files-found: error
