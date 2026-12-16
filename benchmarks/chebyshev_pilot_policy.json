@@ -6,11 +6,15 @@
   ],
   "packages": {
     "root": {
-      "PrimeComplete.R17.theta_interval_of_cubeTest": [],
-      "PrimeComplete.R17.prime_420": [],
-      "PrimeComplete.R17.prime_539": [],
-      "PrimeComplete.R17.primorial_420_bound": [],
-      "PrimeComplete.R17.theta_420_539": []
+      "PrimeComplete.R17.smallPrime_iff": [],
+      "PrimeComplete.R17.prime_count_block_eq": [],
+      "PrimeComplete.R17.prime_product_block_eq": [],
+      "PrimeComplete.R17.pilot_count_2839_2903": [],
+      "PrimeComplete.R17.pilot_product_2839_2903": [],
+      "PrimeComplete.R17.pilot_count_3825_3889": [],
+      "PrimeComplete.R17.pilot_product_3825_3889": [],
+      "PrimeComplete.R17.pilot_count_3889_3908": [],
+      "PrimeComplete.R17.pilot_product_3889_3908": []
     }
   }
 }

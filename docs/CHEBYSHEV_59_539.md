@@ -47,3 +47,22 @@ build and replay timings, an eight-minute per-command diagnostic budget,
 and a final interval assembly only if all three pass. If measurements
 justify it, replace the slow primitive with a verified prime table rather
 than increase the budget blindly.
+
+## Bounded prime-table pilot
+
+The second attempt (run 49820927415) again received a runner shutdown signal,
+148 seconds into the first isolated prime count (p_420). Neither the next
+count nor the primorial check started. This is not a timeout diagnosis or
+proof of an out-of-memory condition. Nevertheless, the repeated interruption
+justifies avoiding the expensive default kernel primality decider.
+
+Mathlib's `Nat.prime_def_le_sqrt` permits a verified classifier below 3969
+using only trial divisors 0..62, with guards for d < 2 and d*d > n. The
+classifier is proved equivalent to Nat.Prime, and count and product lemmas
+transfer bounded computations to the original Mathlib definitions.
+The new pilot checks the intervals [2839,2903), [3825,3889), and [3889,3908),
+including exact counts and products, with 90-second per-command limits.
+It does not yet certify p_420 or the complete 420–539 inequality. Once this
+passes, the full finite region can be assembled from small checked blocks.
+The original isolated long-count modules remain as diagnostic references
+and are not built by the new pilot.

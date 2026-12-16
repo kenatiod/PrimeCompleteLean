@@ -26,33 +26,23 @@ jobs:
           export PATH="$HOME/.elan/bin:$PATH"
           lake exe cache get
           lake build +PrimeComplete.Track1.ExactThreshold
-      - name: Isolate three numerical premises, then assemble
+      - name: Benchmark square-root-bounded prime table
         shell: bash
         run: |
           set -euo pipefail
           mkdir -p chebyshev-pilot
-          status=0
-          for name in ChebyshevPrime420 ChebyshevPrime539 ChebyshevPrimorial420; do
+          for name in ChebyshevPrimeTable ChebyshevPrimeTablePilot; do
             module="PrimeComplete.Track1.$name"
             echo "::group::$name"
-            date -u
             rc=0
-            /usr/bin/time -v -o "chebyshev-pilot/$name-build.time" timeout -k 30s 8m lake build "+$module" || rc=$?
+            /usr/bin/time -v -o "chebyshev-pilot/$name-build.time" timeout -k 15s 90s lake build "+$module" || rc=$?
             cat "chebyshev-pilot/$name-build.time"
-            echo "$name build exit=$rc"
-            if [ "$rc" -eq 0 ]; then
-              /usr/bin/time -v -o "chebyshev-pilot/$name-replay.time" timeout -k 30s 8m lake env leanchecker -v "$module" || rc=$?
-              cat "chebyshev-pilot/$name-replay.time"
-              echo "$name replay exit=$rc"
-            fi
-            if [ "$rc" -ne 0 ]; then status=1; fi
-            date -u
+            test "$rc" -eq 0
+            /usr/bin/time -v -o "chebyshev-pilot/$name-replay.time" timeout -k 15s 90s lake env leanchecker -v "$module" || rc=$?
+            cat "chebyshev-pilot/$name-replay.time"
+            test "$rc" -eq 0
             echo "::endgroup::"
           done
-          test "$status" -eq 0
-          /usr/bin/time -v -o chebyshev-pilot/assembly-build.time lake build +PrimeComplete.Track1.ChebyshevIntervals
-          /usr/bin/time -v -o chebyshev-pilot/assembly-replay.time lake env leanchecker -v PrimeComplete.Track1.ChebyshevIntervals
-          cat chebyshev-pilot/assembly-*.time
       - name: Strict axiom audit
         shell: bash
         run: |
