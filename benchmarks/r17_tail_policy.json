@@ -1,0 +1,21 @@
+{
+  "standard_axioms": [
+    "propext",
+    "Classical.choice",
+    "Quot.sound"
+  ],
+  "packages": {
+    "root": {
+      "PrimeComplete.R17.tail_log_3907_le": [],
+      "PrimeComplete.R17.tail_sqrt_3907_ge": [],
+      "PrimeComplete.R17.tail_cuberoot_3907_ge": [],
+      "PrimeComplete.R17.tail_normalized_3907_le": [],
+      "PrimeComplete.R17.tail_error_3907_le": [],
+      "PrimeComplete.R17.tail_test_3907": [],
+      "PrimeComplete.R17.tail_exp_two_le": [],
+      "PrimeComplete.R17.prime_540": [],
+      "PrimeComplete.R17.tail_q_le_orderPrime": [],
+      "PrimeComplete.R17.separation_from_540": []
+    }
+  }
+}
