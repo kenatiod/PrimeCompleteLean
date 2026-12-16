@@ -45,9 +45,11 @@ def prepare():
             if sha(src) != digest:
                 raise ValueError("generated source mismatch")
             if dest.exists():
-                raise ValueError(f"refusing to overwrite {dest}")
-            dest.parent.mkdir(parents=True, exist_ok=True)
-            shutil.copyfile(src, dest)
+                if sha(dest) != digest:
+                    raise ValueError(f"committed source differs from generator: {dest}")
+            else:
+                dest.parent.mkdir(parents=True, exist_ok=True)
+                shutil.copyfile(src, dest)
         shutil.copyfile(root / PLAN, PLAN)
     print(f"Generated {len(plan['layers'][0])} chunks; {len(plan['shards'])} shards")
     return plan
