@@ -1,0 +1,40 @@
+name: Track 0 R13 factorial exclusion
+on:
+  push:
+    branches: [research/track0-r13-factorial]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v4
+      - name: Set up pinned Lean and Mathlib
+        shell: bash
+        run: |
+          set -euo pipefail
+          curl -sSf https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh | sh -s -- -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+          export PATH="$HOME/.elan/bin:$PATH"
+          lake exe cache get
+      - name: Compile and independently replay
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p track0-r13-evidence
+          git rev-parse HEAD > track0-r13-evidence/commit.txt
+          lake build +PrimeComplete.Track0.R13Factorial 2>&1 | tee track0-r13-evidence/build.log
+          lake env leanchecker -v PrimeComplete.Track0.R13Factorial 2>&1 | tee track0-r13-evidence/replay.log
+      - name: Strict axiom audit
+        shell: bash
+        run: |
+          set -euo pipefail
+          lake env lean benchmarks/Track0R13FactorialAudit.lean 2>&1 | tee track0-r13-evidence/axioms.log
+          python3 scripts/check_axioms.py root track0-r13-evidence/axioms.log --policy benchmarks/track0_r13_factorial_policy.json --report track0-r13-evidence/axioms.json
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: track0-r13-factorial-evidence
+          path: track0-r13-evidence/

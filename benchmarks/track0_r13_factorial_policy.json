@@ -1,0 +1,21 @@
+{
+  "standard_axioms": [
+    "propext",
+    "Classical.choice",
+    "Quot.sound"
+  ],
+  "packages": {
+    "root": {
+      "PrimeComplete.Track0.factorial_v2_lower": [],
+      "PrimeComplete.Track0.through_v2_upper": [],
+      "PrimeComplete.Track0.factorial_length_valuation": [],
+      "PrimeComplete.Track0.nat_log_two_mul_le_log": [],
+      "PrimeComplete.Track0.log_factorial_upper": [],
+      "PrimeComplete.Track0.start_pow_le_through": [],
+      "PrimeComplete.Track0.factorial_length_lt_arg": [],
+      "PrimeComplete.Track0.factorial_endpoint_log_bound_of_R13": [],
+      "PrimeComplete.Track0.tail_log_cube_root_bound": [],
+      "PrimeComplete.Track0.single_factorial_arg_lt_16384_of_R13": []
+    }
+  }
+}
