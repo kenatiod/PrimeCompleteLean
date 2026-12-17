@@ -12,6 +12,7 @@ certificates and all four distributed CRT assemblies.
 The only mathematical hypothesis is the explicit effective x1z envelope
 for positive starts whose greatest prime factor exceeds the 13th prime. -/
 namespace PrimeComplete.OEIS
+open Track0.KernelSieve
 open A118478Certificate.ThresholdTree
 
 /-- The cutoff-41 conditional catalogue theorem. All finite arithmetic
