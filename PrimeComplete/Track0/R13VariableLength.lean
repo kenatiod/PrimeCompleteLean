@@ -276,8 +276,9 @@ theorem bounded_length_starts_finite_of_R13
   apply mem_primeSupport.mpr
   refine ⟨?_, hs⟩
   rw [he]
-  have hsG := le_G_of_dvd hn hs
-    (prime_dvd_adjacent_pair_dvd_through (le_refl n) (by omega) hs hd)
+  have hsG : s ≤ G n x := le_G_of_dvd hn hs
+    (prime_dvd_adjacent_pair_dvd_through (n := n) (x := x) (m := n)
+      (le_refl n) (by omega) hs hd)
   omega
 
 /-- Whole-gap exclusion: a single initial GPF comparison can rule out
@@ -298,5 +299,197 @@ theorem forced_cross_of_R13_cube
   have hpows : (u+1-n)^3 ≤ (q-n)^3 := by gcongr
   exact (not_lt_of_ge ((Nat.mul_le_mul_left 300763 hpows).trans
     (hbig.trans (Nat.mul_le_mul_left 1000 hG)))) hcube
+
+/-! ## Quadratic amplification
+
+Use the existing four-factor identity, without assuming that the
+four-term subblock is itself prime-complete. The GPF of the entire
+block is present in a four-term subblock and survives the map V.
+-/
+
+/-- A four-term subblock containing a carrier of G yields a
+quadratic-sized consecutive pair with the same GPF. -/
+theorem exists_four_pair_gpf_eq_G {n x : ℕ}
+    (hn : 1 ≤ n) (hx : n+3 ≤ x) :
+    ∃ s : ℕ, n ≤ s ∧ s+3 ≤ x ∧ 0 < V s ∧
+      _root_.Track1.greatestPrimeFactor (V s*(V s+1)) = G n x := by
+  obtain ⟨hp, hd⟩ := G_prime_dvd hn (by omega : n+1 ≤ x)
+  obtain ⟨j, hjn, hjx, hdj⟩ := (prime_dvd_through_iff hp).mp hd
+  let s := min j (x-3)
+  have hsn : n ≤ s := le_min hjn (by omega)
+  have hsx : s+3 ≤ x := by
+    have := min_le_right j (x-3)
+    change s ≤ x-3 at this
+    omega
+  have hsj : s ≤ j := min_le_left _ _
+  have hjs : j ≤ s+3 := by
+    by_cases h : j ≤ x-3
+    · simp [s, min_eq_left h]
+    · rw [show s = x-3 from min_eq_right (by omega)]
+      omega
+  have hdiv : G n x ∣ block s 4 :=
+    (prime_dvd_block_iff hp).mpr
+      ⟨j-s, by omega, by rwa [show s+(j-s) = j by omega]⟩
+  have hdivV : G n x ∣ V s*(V s+1) := by
+    apply (four_pair_support (V s) _ hp).mp
+    rwa [← m4_identity]
+  have hV : 0 < V s := by
+    by_contra! h
+    have hmul := two_mul_V s
+    have hpos : 0 < s*(s+3) := Nat.mul_pos (by omega) (by omega)
+    omega
+  have hprod : 1 < V s*(V s+1) := by
+    calc
+      1 < 1*2 := by decide
+      _ ≤ V s*(V s+1) := Nat.mul_le_mul (by omega) (by omega)
+  let P := _root_.Track1.greatestPrimeFactor (V s*(V s+1))
+  have hP : P.Prime := _root_.Track1.greatestPrimeFactor_prime hprod
+  have hdP : P ∣ block s 4 := by
+    rw [m4_identity]
+    exact (four_pair_support (V s) P hP).mpr _root_.Track1.greatestPrimeFactor_dvd
+  obtain ⟨i, hi, hdi⟩ := (prime_dvd_block_iff hP).mp hdP
+  refine ⟨s, hsn, hsx, hV, le_antisymm ?_ ?_⟩
+  · exact le_G_of_dvd hn hP
+      ((prime_dvd_through_iff hP).mpr ⟨s+i, by omega, by omega, hdi⟩)
+  · exact _root_.Track1.le_greatestPrimeFactor
+      (Nat.ne_of_gt (Nat.mul_pos hV (Nat.succ_pos _))) hp hdivV
+
+theorem log_start_twice_le_of_R13 {n x : ℕ}
+    (hX : TailEffectiveX1Z 13 (3/2) (67/20) (-27/2))
+    (hn : 1 ≤ n) (hx : n+3 ≤ x) (hP : 41 < G n x) :
+    2 * Real.log (n : ℝ) ≤ r13BlockEnvelope (G n x) + Real.log 2 := by
+  obtain ⟨s, hsn, _, hV, hg⟩ := exists_four_pair_gpf_eq_G hn hx
+  have hupper := hX (V s) hV (by rw [hg, orderPrime13_eq]; exact hP)
+  rw [hg] at hupper
+  have hupper' : Real.log (V s : ℝ) ≤ r13BlockEnvelope (G n x) := hupper
+  have hmul : n*n ≤ 2*V s := by
+    rw [two_mul_V]
+    exact Nat.mul_le_mul hsn (by omega)
+  have hnr : 0 < (n : ℝ) := by exact_mod_cast (show 0 < n by omega)
+  have hVr : 0 < (V s : ℝ) := by exact_mod_cast hV
+  have hsq : (n : ℝ)^2 ≤ 2*(V s : ℝ) := by
+    rw [pow_two]
+    exact_mod_cast hmul
+  have hl := Real.log_le_log (pow_pos hnr 2) hsq
+  rw [Real.log_pow, Real.log_mul (by norm_num) hVr.ne'] at hl
+  linarith
+
+theorem pc_theta_le_quadratic_of_R13 {n x : ℕ}
+    (hX : TailEffectiveX1Z 13 (3/2) (67/20) (-27/2))
+    (hx : n+4 ≤ x) (hc : CompositeInterval n x)
+    (hpc : PC (through n x)) (hP : 41 < G n x) :
+    Chebyshev.theta (G n x : ℝ) ≤
+      (((x+1-n : ℕ) : ℝ)/2) * (r13BlockEnvelope (G n x) + 3*Real.log 2) := by
+  have hn : 1 ≤ n := by have := (hc n le_rfl (by omega)).1; omega
+  have h2 := composite_interval_endpoint_lt_double (by omega : n ≤ x) hc
+  have hxn : x ≤ 2*n := by omega
+  have hl := Real.log_le_log (by exact_mod_cast (show 0 < x by omega) :
+      0 < (x : ℝ)) (by exact_mod_cast hxn : (x : ℝ) ≤ 2*(n : ℝ))
+  rw [Real.log_mul (by norm_num) (by exact_mod_cast (show n ≠ 0 by omega))] at hl
+  have hq := log_start_twice_le_of_R13 hX hn (by omega) hP
+  have hlog : Real.log (x : ℝ) ≤
+      (r13BlockEnvelope (G n x) + 3*Real.log 2)/2 := by linarith
+  calc
+    Chebyshev.theta (G n x : ℝ) ≤ ((x+1-n : ℕ) : ℝ) * Real.log (x : ℝ) :=
+      pc_theta_mass hn (by omega) hpc
+    _ ≤ ((x+1-n : ℕ) : ℝ) * ((r13BlockEnvelope (G n x) + 3*Real.log 2)/2) :=
+      mul_le_mul_of_nonneg_left hlog (by positivity)
+    _ = _ := by ring
+
+theorem theta_two_fifths_ge_4096 {p : ℕ} (hp : 4096 ≤ p) :
+    (2/5 : ℝ)*(p : ℝ) ≤ Chebyshev.theta (p : ℝ) := by
+  have hl : Real.log (4096 : ℝ) = 12 * Real.log 2 := by
+    rw [show (4096 : ℝ) = (2 : ℝ)^ (12 : ℕ) by norm_num, Real.log_pow] <;> norm_num
+  have hs : Real.sqrt (4096 : ℝ) = 64 := by
+    rw [show (4096 : ℝ) = (64 : ℝ)^2 by norm_num, Real.sqrt_sq (by norm_num)]
+  have hb : (2/5 : ℝ) ≤ Real.log 2 - mathlibThetaError 4096 := by
+    unfold mathlibThetaError
+    rw [hl, hs]
+    linarith [ExactThreshold.log_two_lower]
+  have he : Real.exp 2 ≤ (4096 : ℝ) := by
+    rw [show (2 : ℝ) = 1+1 by norm_num, Real.exp_add]
+    calc
+      Real.exp 1 * Real.exp 1 ≤ (3 : ℝ)*3 :=
+        mul_le_mul Real.exp_one_lt_three.le Real.exp_one_lt_three.le
+          (Real.exp_pos _).le (by norm_num)
+      _ ≤ _ := by norm_num
+  have hpr : (4096 : ℝ) ≤ (p : ℝ) := by exact_mod_cast hp
+  have ha := mathlibThetaError_antitone
+    (show (4096 : ℝ) ∈ Set.Ici (Real.exp 2) from he)
+    (show (p : ℝ) ∈ Set.Ici (Real.exp 2) from he.trans hpr) hpr
+  have hratio := mathlibThetaError_lower_bound (show 0 < p by omega)
+  have hh : (2/5 : ℝ) ≤ Chebyshev.theta (p : ℝ) / (p : ℝ) := by linarith
+  exact (le_div_iff₀ (by exact_mod_cast (show 0 < p by omega))).mp hh
+
+/-- Improved exact integer cubic bound P < (67k/16)^3, with the
+same R13 hypothesis as the linear-sized pair bound. -/
+theorem pc_G_quadratic_cube_bound_of_R13 {n x : ℕ}
+    (hX : TailEffectiveX1Z 13 (3/2) (67/20) (-27/2))
+    (hx : n+4 ≤ x) (hc : CompositeInterval n x) (hpc : PC (through n x)) :
+    4096*G n x < 300763*(x+1-n)^3 := by
+  let k := x+1-n
+  let p := G n x
+  have hk : 5 ≤ k := by dsimp [k]; omega
+  have hkr : (5 : ℝ) ≤ (k : ℝ) := by exact_mod_cast hk
+  have hreal : (p : ℝ) < ((67/16 : ℝ)*(k : ℝ))^3 := by
+    by_cases hp : 4096 ≤ p
+    · have hpos : 0 < (p : ℝ) := by exact_mod_cast (show 0 < p by omega)
+      have hmass := pc_theta_le_quadratic_of_R13 hX hx hc hpc
+        (show 41 < G n x by change 41 < p; omega)
+      change Chebyshev.theta (p : ℝ) ≤
+        ((k : ℝ)/2)*(r13BlockEnvelope p + 3*Real.log 2) at hmass
+      have hlo := theta_two_fifths_ge_4096 hp
+      have hupper : r13BlockEnvelope p + 3*Real.log 2 <
+          (67/20 : ℝ)*(p : ℝ)^(2/3 : ℝ) := by
+        unfold r13BlockEnvelope
+        rw [show (1 / (3/2 : ℝ)) = 2/3 by norm_num]
+        linarith [Real.log_two_lt_d9]
+      have hmul := mul_lt_mul_of_pos_left hupper
+        (show 0 < (k : ℝ)/2 by linarith)
+      have hfin : (2/5 : ℝ)*(p : ℝ) < ((k : ℝ)/2)*((67/20 : ℝ)*(p : ℝ)^(2/3 : ℝ)) :=
+        lt_of_le_of_lt (hlo.trans hmass) hmul
+      let t := (p : ℝ)^(1/3 : ℝ)
+      have ht : 0 < t := Real.rpow_pos_of_pos hpos _
+      have ht2 : t^2 = (p : ℝ)^(2/3 : ℝ) := by
+        dsimp [t]
+        rw [← Real.rpow_mul_natCast hpos.le] <;> norm_num
+      have ht3 : t^3 = (p : ℝ) := by
+        dsimp [t]
+        rw [← Real.rpow_mul_natCast hpos.le] <;> norm_num
+      rw [← ht2, ← ht3] at hfin
+      have hfin' : t*t^2 < ((67/16 : ℝ)*(k : ℝ))*t^2 := by nlinarith only [hfin]
+      have htlt : t < (67/16 : ℝ)*(k : ℝ) := by
+        by_contra! hnot
+        have hle := mul_le_mul_of_nonneg_right hnot (sq_nonneg t)
+        exact (not_lt_of_ge hle) hfin'
+      calc
+        (p : ℝ) = t^3 := ht3.symm
+        _ < ((67/16 : ℝ)*(k : ℝ))^3 := by gcongr
+    · have hsmall : (p : ℝ) < 4096 := by exact_mod_cast (show p < 4096 by omega)
+      have hlarge : ((67/16 : ℝ)*5)^3 ≤ ((67/16 : ℝ)*(k : ℝ))^3 := by gcongr
+      exact hsmall.trans (lt_of_lt_of_le (by norm_num) hlarge)
+  have hscaled : (4096 : ℝ)*(p : ℝ) < (300763 : ℝ)*(k : ℝ)^3 := by
+    calc
+      (4096 : ℝ)*(p : ℝ) < (4096 : ℝ)*((67/16 : ℝ)*(k : ℝ))^3 :=
+        mul_lt_mul_of_pos_left hreal (by norm_num)
+      _ = _ := by ring
+  change 4096*p < 300763*k^3
+  exact_mod_cast hscaled
+
+theorem forced_cross_of_R13_quadratic_cube
+    (hX : TailEffectiveX1Z 13 (3/2) (67/20) (-27/2))
+    {n q : ℕ} (he : Eligible n q)
+    (hbig : 300763*(q-n)^3 ≤ 4096*G n (n+4)) :
+    ∃ t ≤ q, q ≤ run n q t := by
+  have hn := eligible_positive he
+  apply (crossing_iff_no_candidate hn).mpr
+  rintro ⟨u, hu⟩
+  have hc := (compositeInterval_iff he.1 he.2.1 (by have := hu.1; omega)).mpr hu.2.1
+  have hcube := pc_G_quadratic_cube_bound_of_R13 hX hu.1 hc hu.2.2
+  have hG := G_mono hn hu.1
+  have hlen : u+1-n ≤ q-n := by have := hu.2.1; omega
+  have hpows : (u+1-n)^3 ≤ (q-n)^3 := by gcongr
+  exact (not_lt_of_ge ((Nat.mul_le_mul_left 300763 hpows).trans
+    (hbig.trans (Nat.mul_le_mul_left 4096 hG)))) hcube
 
 end PrimeComplete.Track0

@@ -58,3 +58,31 @@ python3 scripts/check_axioms.py root track0-r13-axioms.log --policy benchmarks/t
 All new declarations are required to use standard axioms only, with no
 native computation allowances. The workflow replays the module and
 preserves the build, replay and strict audit evidence.
+
+## Quadratic amplification
+
+The existing identity block(s,4) = 4 V(s)(V(s)+1), V(s)=s(s+3)/2,
+does not require that the four terms themselves be prime-complete.
+Choose a four-term subblock containing a carrier of P. The factor 4
+does not alter the prime support, because a consecutive pair already
+contains 2. The transformed consecutive pair therefore has GPF exactly P.
+
+Since s>=n, 2 V(s)>=n^2, and R13 implies
+2 log n <= H(P)+log 2. Bertrand then gives the sharper condition
+
+    theta(P) <= (k/2) (H(P)+3 log 2).
+
+For P>=4096, the same monotone theta error bound gives theta(P)>=(2/5)P.
+Consequently the exact integer bound improves to
+
+    4096 * G n x < 300763 * (x+1-n)^3.
+
+Below 4096 it holds automatically for k>=5. Replacing 1000 with 4096
+in the whole-gap criterion is therefore also sound. The quadratic map
+does not supply an unbounded-length exclusion: the bound remains cubic
+in k.
+
+A preliminary floating-point scan of the sharper necessary inequality
+up to this analytic cutoff gives maximal surviving GPFs 599, 1031,
+1607, 2411, 3529 and 4789 for lengths 5 through 10 respectively (P>41).
+These are research diagnostics only, not kernel-certified finite bounds.
