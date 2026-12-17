@@ -565,7 +565,6 @@ theorem cubic_normalization {s d : ℕ} (hs : 0 < s)
     _ = _ := by rw [hm]; ring
 
 /-- A cubically sized consecutive pair with exactly the block GPF. -/
-set_option maxHeartbeats 2000000 in
 theorem exists_cubic_pair_gpf_eq_G {n x : ℕ}
     (hn : 1 ≤ n) (hx : n+8 ≤ x) (hP : 41 < G n x) :
     ∃ m : ℕ, 0 < m ∧ n^3 ≤ 32*m ∧
