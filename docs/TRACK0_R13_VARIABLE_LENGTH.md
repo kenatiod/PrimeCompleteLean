@@ -1,6 +1,6 @@
 # Track 0: variable-length bounds under the R13 hypothesis
 
-Verified in [CI run 50089742848](https://github.com/kenatiod/PrimeCompleteLean/actions/runs/50089742848) on commit `9b88229801171484649f5582f0baed35d9af797c`: successful build, leanchecker replay, and strict standard-axiom audit for all 22 declarations. No universal long-block theorem is claimed. The existing R13 release is unchanged.
+The original 22 declarations passed [CI run 50089742848](https://github.com/kenatiod/PrimeCompleteLean/actions/runs/50089742848). With cubic amplification added, all 28 declarations passed build, leanchecker replay and strict standard-axiom audit at proof commit `b43893111b5e40d5aee3914e239692794397c7df` in [branch run 50107029233](https://github.com/kenatiod/PrimeCompleteLean/actions/runs/50107029233) and [PR run 50107040488](https://github.com/kenatiod/PrimeCompleteLean/actions/runs/50107040488). No universal long-block theorem is claimed. The existing R13 release is unchanged.
 
 For a positive block `[n,x]`, write `k=x+1-n` and `P=G n x`. A prime
 dividing the block divides one of its members, and when `k>=2` that member
@@ -89,3 +89,34 @@ These are research diagnostics only, not kernel-certified finite bounds.
 See [the uniform-exclusion research note](TRACK0_R13_UNIFORM_RESEARCH.md)
 for the external forced-extension diagnostic and a separate, provisional
 factorial-specific argument under the same hypothesis.
+
+## Cubic amplification (length at least nine)
+
+The scaled constant-difference identity
+
+    (s+d)^2(s+4d) - s(s+3d)^2 = 4d^3,   d in {1,2},
+
+allows placement of a window containing a carrier of the block GPF.
+The verified divisibility and carrier construction preserve P exactly
+when P>41, and produce a positive consecutive pair M,M+1 with
+n^3 <= 32M. Therefore under R13,
+
+    3 log n <= H(P) + 5 log 2,
+    theta(P) <= (k/3)(H(P)+8 log 2).
+
+The three standard axioms suffice for the exact-integer theorem
+`pc_G_cubic_cube_bound_of_R13`:
+
+    13824 * G n x < 300763 * (x+1-n)^3
+
+for every all-composite prime-complete block of length k>=9. The
+case P<=41 is covered (indeed the small-P case handles P<4096).
+This is a necessary condition, not an exclusion of any fixed length
+or a uniform exclusion over all lengths. Claude independently reviewed
+the theorem's statement, carrier argument and hypotheses.
+
+See [cubic identity and full-support obstruction](TRACK0_IDENTITY_AMPLIFICATION.md)
+for the independently reviewed but not Lean-formalized obstruction
+argument. [The 41-smooth Pell reuse audit](TRACK0_SMOOTH13_REUSE.md)
+recovers A002071(13) and A002072(13) by exact external arithmetic,
+not by a Lean proof of all smooth pairs.

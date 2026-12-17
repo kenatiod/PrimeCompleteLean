@@ -1,8 +1,15 @@
 # Reusing order-13 Pell witnesses for arbitrary 41-smooth pairs
 
-Follow-up to Claude's independent review of PR #54, 17 December 2026.
-This is a mathematical reuse argument and an exact external audit,
-not yet a Lean proof of A002072(13).
+Evidence level: **exact external computation**, supported by a
+mathematical witness-reuse argument; neither the new coverage lemma nor
+the 41-smooth-pair catalogue has been certified in Lean.
+
+During Claude's independent review of PR #54 on 17 December 2026,
+Claude initially suggested that the existing Lean certificates already
+covered every 41-smooth pair. That suggestion was incorrect: the
+certified scope is prime-complete pairs. GPT-6 checked the source and
+then developed the alternative partial-support witness reuse argument
+and exact audit below. Claude subsequently confirmed the distinction.
 
 ## Scope of the existing Lean certificates
 
@@ -82,16 +89,20 @@ Observed:
 - validated witnesses: 8191
 - divisors checked: 67,802,374
 - maximum divisors in a single row: 552,960
-- distinct 41-smooth pair starts: 869
-- greatest: 63927525375
+- distinct 41-smooth pair starts: 869, matching [A002071(13)](https://oeis.org/A002071/list)
+- greatest: 63927525375, matching [A002072(13)](https://oeis.org/A002072/list)
 
-The audit uses exact integer arithmetic; neither its enumeration
-nor the new general-support reuse lemma has been replayed in Lean.
+These are results of GPT-6's witness-reuse audit, not consequences of
+the original prime-complete-only Lean coverage theorem. Both OEIS
+values were independently checked against their tables. The audit uses
+exact integer arithmetic; neither its enumeration nor the new
+general-support reuse lemma has been replayed in Lean.
 
 ## A cheaper sufficiency bound for Track 0
 
-A full kernel proof of the exact maximum is not needed to handle
-the low-GPF cubic case in lengths 6..8. Simply bound
+A full kernel proof of the exact maximum is not needed for a potential
+route to certifying the low-GPF cubic case in lengths 6..8. An external
+coarse cap calculation instead uses the inequality
 
     X^2 <= 1 + D (Q B)^2.
 

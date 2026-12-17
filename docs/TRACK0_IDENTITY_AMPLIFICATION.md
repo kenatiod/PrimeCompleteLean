@@ -4,9 +4,10 @@ Research follow-up to PR #54, based on Claude's
 `track0_identity_search.md` (17 December 2026) and its report of the
 24 November revision-4 Track 0 reduction note. Claude supplied the
 cubic constant-difference identity, the finite numerical table, and the
-full-support search through length seven. The following extensions
-are mathematical arguments and external exact arithmetic, not yet
-Lean theorems. The broader November note has not been available for
+full-support search through length seven. Section 1's cubic carrier and resulting bound have been verified in
+Lean; section 2's full-support obstruction remains independently
+reviewed mathematical reasoning and exact external arithmetic, not a
+Lean theorem. The broader November note has not been available for
 direct comparison in this session.
 
 ## 1. Preserve the greatest prime factor in cubic amplification
@@ -51,7 +52,12 @@ and -27/2+8 log 2<0 gives P^(1/3)<(67/24)k. For P<4096
     13824 P < 300763 k^3.
 
 This is the cubic-strength counterpart of the verified quadratic
-bound, with no appeal to a maximum smooth-pair catalogue. It does not
+bound, with no appeal to a maximum smooth-pair catalogue.
+The theorem `pc_G_cubic_cube_bound_of_R13` was kernel-verified at
+`b43893111b5e40d5aee3914e239692794397c7df` in
+[run 50107029233](https://github.com/kenatiod/PrimeCompleteLean/actions/runs/50107029233)
+and [PR run 50107040488](https://github.com/kenatiod/PrimeCompleteLean/actions/runs/50107040488),
+including a successful replay and strict audit of all 28 declarations. It does not
 remove unbounded k. For k=6..8 Claude's odd-start cubic argument
 can have a transformed GPF Q<=41. The reported maximum 41-smooth
 pair start A002072(13)=63927525375 would then imply
@@ -155,8 +161,9 @@ Thus neither gives an identity. The length-three and
 length-four checks recover the familiar identities.
 
 In combination, the analytic argument and exact finite check
-exclude all k>=5 for this identity class, pending independent
-review/formalization. This does NOT exclude partial-support
+exclude all k>=5 for this identity class. Claude has independently
+reviewed the analytic proof and performed a separate meet-in-the-middle
+finite search; Lean formalization remains pending. This does NOT exclude partial-support
 identities, rational-function reductions, or any other method of
 producing a consecutive pair; in particular it does not prove
 the desired long-block Track 0 theorem.
@@ -180,8 +187,10 @@ search for k=5..15 and n modulo 32, and a meet-in-the-middle signed-moment
 search through k=23. The results agree, including the two weaker k=6
 patterns and their rejection at actual degree four. Claude also checked
 the Chebyshev argument for all k>=24. This independent review is reported
-by Ken, not a new kernel certificate. The cubic Lean formalization is
-submitted with a strict axiom audit; CI verification is pending.
+by Ken, not a new kernel certificate. The cubic Lean formalization subsequently passed build, replay, and
+strict axiom verification at `b438931`. Claude reviewed its exact
+statement, assumptions, small-GPF case, and proof structure and
+confirmed the earlier quadratic theorems are unchanged.
 
 The existing Pell source was checked in response to Claude's question:
 `OrderBoundAt` explicitly requires primeComplete r m, and the
@@ -189,10 +198,11 @@ The existing Pell source was checked in response to Claude's question:
 primorial. Thus the generated coverage does not establish the maximum
 of all 41-smooth pairs. For example the reported maximum pair uses
 3^3*5^3*7^7*23 and 2^13*11^4*13*41, missing five primes through 41.
-It may be possible to reuse the full-support Pell witness data with an
-additional partial-support divisor check; this is not needed by the
-cubic theorem at k>=9.
+Claude's initial suggestion of already-complete smooth-pair coverage
+was incorrect. GPT-6 developed and ran the additional partial-support
+divisor check; this is not needed by the cubic theorem at k>=9.
 
 The follow-up [smooth-pair reuse audit](TRACK0_SMOOTH13_REUSE.md)
-recovers the exact A002072(13) maximum using the existing order-13
-witnesses and no new Pell computation. It remains external computation.
+recovers both A002071(13)=869 and A002072(13)=63927525375 using the
+existing order-13 witnesses and no new Pell computation. This is exact
+external computation, not a Lean certificate of that catalogue.

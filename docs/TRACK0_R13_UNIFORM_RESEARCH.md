@@ -2,7 +2,7 @@
 
 Research note, not a Lean proof of the universal long-block exclusion.
 The machine-checked foundation is the separate R13VariableLength module
-(verification run 50089742848, commit 9b88229801171484649f5582f0baed35d9af797c).
+(verification run 50107029233, proof commit b43893111b5e40d5aee3914e239692794397c7df; all 28 declarations pass the strict audit).
 The mathematical arguments and executable external audits below need
 independent review and formalization before they can be advertised as
 kernel-verified results.
@@ -12,7 +12,9 @@ kernel-verified results.
 Write n for the start, k>=5 for the length, x=n+k-1 for the endpoint,
 N for the product, P for its greatest prime factor, q for the next prime
 after n and theta for the first Chebyshev function. The sharpened R13
-bound is 4096 P < 300763 k^3. Sylvester–Schur gives k<P, which is
+bound is 4096 P < 300763 k^3 for k>=5, and the verified cubic
+amplification improves it to 13824 P < 300763 k^3 for k>=9.
+Sylvester–Schur gives k<P, which is
 compatible with this inequality for arbitrarily large k. Finiteness
 for each fixed k does not mean finiteness over all k.
 
