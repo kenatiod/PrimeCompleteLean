@@ -565,6 +565,7 @@ theorem cubic_normalization {s d : ℕ} (hs : 0 < s)
     _ = _ := by rw [hm]; ring
 
 /-- A cubically sized consecutive pair with exactly the block GPF. -/
+set_option maxHeartbeats 2000000 in
 theorem exists_cubic_pair_gpf_eq_G {n x : ℕ}
     (hn : 1 ≤ n) (hx : n+8 ≤ x) (hP : 41 < G n x) :
     ∃ m : ℕ, 0 < m ∧ n^3 ≤ 32*m ∧
@@ -604,8 +605,19 @@ theorem exists_cubic_pair_gpf_eq_G {n x : ℕ}
       rw [← hB]
       exact hq.dvd_mul.mpr (Or.inr h)
   have hfactor : q ∣ s ∨ q ∣ s+d ∨ q ∣ s+3*d ∨ q ∣ s+4*d := by
-    simp only [pow_two, hq.dvd_mul] at hqd
-    tauto
+    rcases hqd with ha | hb
+    · rcases hq.dvd_mul.mp ha with h | h
+      · exact Or.inl h
+      · rw [pow_two] at h
+        rcases hq.dvd_mul.mp h with h | h
+        · exact Or.inr (Or.inr (Or.inl h))
+        · exact Or.inr (Or.inr (Or.inl h))
+    · rcases hq.dvd_mul.mp hb with h | h
+      · rw [pow_two] at h
+        rcases hq.dvd_mul.mp h with h | h
+        · exact Or.inr (Or.inl h)
+        · exact Or.inr (Or.inl h)
+      · exact Or.inr (Or.inr (Or.inr h))
   have hqG : q ≤ G n x := by
     apply le_G_of_dvd hn hq
     apply (prime_dvd_through_iff hq).mpr

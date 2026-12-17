@@ -192,3 +192,7 @@ of all 41-smooth pairs. For example the reported maximum pair uses
 It may be possible to reuse the full-support Pell witness data with an
 additional partial-support divisor check; this is not needed by the
 cubic theorem at k>=9.
+
+The follow-up [smooth-pair reuse audit](TRACK0_SMOOTH13_REUSE.md)
+recovers the exact A002072(13) maximum using the existing order-13
+witnesses and no new Pell computation. It remains external computation.
