@@ -1,0 +1,87 @@
+name: R13 low-order witness certificates
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - 'PrimeComplete/A118478Certificate/Threshold*.lean'
+      - 'PrimeComplete/A118478Certificate/Foundations.lean'
+      - 'PrimeComplete/A118478Certificate/R13Order*.lean'
+      - 'PrimeComplete/Track1/**'
+      - 'PrimeComplete/Spine.lean'
+      - 'PrimeComplete/Definitions.lean'
+      - 'PrimeComplete/WallConjecture.lean'
+      - 'PrimeComplete/ExponentCodes.lean'
+      - 'PrimeComplete/StormerBridge.lean'
+      - 'PrimeComplete/External/Stormer.lean'
+      - 'PrimeComplete/Brocard.lean'
+      - 'PrimeComplete/Core/**'
+      - 'PrimeComplete/Track0/Support.lean'
+      - 'benchmarks/R13WitnessAudit.lean'
+      - 'benchmarks/r13_witness_policy.json'
+      - 'scripts/check_axioms.py'
+      - '.github/workflows/r13-witness.yml'
+      - 'lean-toolchain'
+      - 'lake-manifest.json'
+      - 'lakefile.lean'
+  push:
+    branches: [main]
+    paths:
+      - 'PrimeComplete/A118478Certificate/Threshold*.lean'
+      - 'PrimeComplete/A118478Certificate/Foundations.lean'
+      - 'PrimeComplete/A118478Certificate/R13Order*.lean'
+      - 'PrimeComplete/Track1/**'
+      - 'PrimeComplete/Spine.lean'
+      - 'PrimeComplete/Definitions.lean'
+      - 'PrimeComplete/WallConjecture.lean'
+      - 'PrimeComplete/ExponentCodes.lean'
+      - 'PrimeComplete/StormerBridge.lean'
+      - 'PrimeComplete/External/Stormer.lean'
+      - 'PrimeComplete/Brocard.lean'
+      - 'PrimeComplete/Core/**'
+      - 'PrimeComplete/Track0/Support.lean'
+      - 'benchmarks/R13WitnessAudit.lean'
+      - 'benchmarks/r13_witness_policy.json'
+      - 'scripts/check_axioms.py'
+      - '.github/workflows/r13-witness.yml'
+      - 'lean-toolchain'
+      - 'lake-manifest.json'
+      - 'lakefile.lean'
+  workflow_dispatch:
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - name: Set up pinned Lean and Mathlib
+        shell: bash
+        run: |
+          set -euo pipefail
+          curl -sSf https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh | sh -s -- -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+          export PATH="$HOME/.elan/bin:$PATH"
+          lake exe cache get
+          lake build +PrimeComplete.A118478Certificate.ThresholdWitness +PrimeComplete.Track1.R17Bridge
+      - name: Compile and independently replay each arithmetic module and bridge
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p r13-evidence
+          for module in PrimeComplete.A118478Certificate.ThresholdWitnessList PrimeComplete.A118478Certificate.R13Order14 PrimeComplete.A118478Certificate.R13Order15 PrimeComplete.A118478Certificate.R13Order16 PrimeComplete.A118478Certificate.R13Order17 PrimeComplete.Track1.R13Bridge; do
+            echo "::group::$module"
+            /usr/bin/time -v lake build "+$module" 2>&1 | tee "r13-evidence/$module-build.log"
+            /usr/bin/time -v lake env leanchecker -v "$module" 2>&1 | tee "r13-evidence/$module-replay.log"
+            echo "::endgroup::"
+          done
+      - name: Strict axiom audit
+        shell: bash
+        run: |
+          set -euo pipefail
+          lake env lean benchmarks/R13WitnessAudit.lean 2>&1 | tee r13-evidence/axioms.log
+          python3 scripts/check_axioms.py root r13-evidence/axioms.log --policy benchmarks/r13_witness_policy.json --report r13-evidence/axioms.json
+          git rev-parse HEAD > r13-evidence/commit.txt
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: r13-witness-evidence
+          path: r13-evidence/

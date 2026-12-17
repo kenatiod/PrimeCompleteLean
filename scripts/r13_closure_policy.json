@@ -1,0 +1,14 @@
+{
+  "standard_axioms": [
+    "propext",
+    "Classical.choice",
+    "Quot.sound"
+  ],
+  "packages": {
+    "root": {
+      "PrimeComplete.OEIS.A141399_kernel_closure_of_R13": [],
+      "PrimeComplete.OEIS.A141399_kernel_card_of_R13": [],
+      "PrimeComplete.OEIS.A141399_kernel_greatest_of_R13": []
+    }
+  }
+}
