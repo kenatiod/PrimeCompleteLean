@@ -1,0 +1,300 @@
+import PrimeComplete.Track0.PrimeGrowth
+import PrimeComplete.Track1.MonotoneTail
+import PrimeComplete.Track1.ExactThreshold
+
+/-!
+# Track 0: variable-length exclusion bounds from R13
+
+Only the existing cutoff-41 effective x1z hypothesis is used.
+A bounded range of lengths has finitely many possible starts; this
+does not give a uniform exclusion of all lengths at least five.
+-/
+namespace PrimeComplete.Track0
+
+open scoped BigOperators
+
+/-- The exact R13 upper envelope, in the notation of the block GPF. -/
+noncomputable def r13BlockEnvelope (p : ℕ) : ℝ :=
+  (67/20 : ℝ) * (p : ℝ) ^ (1 / (3/2 : ℝ)) + (-27/2 : ℝ)
+
+set_option maxRecDepth 32768 in
+set_option maxHeartbeats 0 in
+theorem orderPrime13_eq : orderPrime 13 = 41 :=
+  ExactThreshold.orderPrime_eq_of_count (by decide) (by norm_num) (by decide +kernel)
+
+/-- The prime support of any adjacent pair inside a block is contained
+in the support of the block. -/
+theorem prime_dvd_adjacent_pair_dvd_through {n x m p : ℕ}
+    (hnm : n ≤ m) (hmx : m+1 ≤ x) (hp : p.Prime)
+    (hd : p ∣ m*(m+1)) : p ∣ through n x := by
+  rcases hp.dvd_mul.mp hd with h | h
+  · exact (prime_dvd_through_iff hp).mpr ⟨m, hnm, by omega, h⟩
+  · exact (prime_dvd_through_iff hp).mpr ⟨m+1, by omega, hmx, h⟩
+
+theorem adjacent_pair_gpf_le_G {n x m : ℕ}
+    (hn : 1 ≤ n) (hnm : n ≤ m) (hmx : m+1 ≤ x) :
+    _root_.Track1.greatestPrimeFactor (m*(m+1)) ≤ G n x := by
+  have hprod : 1 < m*(m+1) := by
+    calc
+      1 < 1*2 := by decide
+      _ ≤ m*(m+1) := Nat.mul_le_mul (by omega) (by omega)
+  exact le_G_of_dvd hn (_root_.Track1.greatestPrimeFactor_prime hprod)
+    (prime_dvd_adjacent_pair_dvd_through hnm hmx
+      (_root_.Track1.greatestPrimeFactor_prime hprod)
+      _root_.Track1.greatestPrimeFactor_dvd)
+
+/-- A block GPF occurs in at least one of its adjacent pairs. -/
+theorem exists_adjacent_pair_gpf_eq_G {n x : ℕ}
+    (hn : 1 ≤ n) (hx : n+1 ≤ x) :
+    ∃ m : ℕ, n ≤ m ∧ m+1 ≤ x ∧
+      _root_.Track1.greatestPrimeFactor (m*(m+1)) = G n x := by
+  obtain ⟨hp, hd⟩ := G_prime_dvd hn hx
+  obtain ⟨j, hjn, hjx, hdj⟩ := (prime_dvd_through_iff hp).mp hd
+  have witness {m : ℕ} (hmn : n ≤ m) (hmx : m+1 ≤ x)
+      (hdiv : G n x ∣ m*(m+1)) :
+      _root_.Track1.greatestPrimeFactor (m*(m+1)) = G n x := by
+    apply le_antisymm (adjacent_pair_gpf_le_G hn hmn hmx)
+    have hmpos : 0 < m := by omega
+    exact _root_.Track1.le_greatestPrimeFactor
+      (Nat.ne_of_gt (Nat.mul_pos hmpos (Nat.succ_pos m))) hp hdiv
+  by_cases hj : j+1 ≤ x
+  · exact ⟨j, hjn, hj, witness hjn hj (hp.dvd_mul.mpr (Or.inl hdj))⟩
+  · have hm : n ≤ j-1 := by omega
+    have hmx : j-1+1 ≤ x := by omega
+    refine ⟨j-1, hm, hmx, witness hm hmx ?_⟩
+    apply hp.dvd_mul.mpr
+    right
+    rwa [show j-1+1 = j by omega]
+
+/-- Applies even to a block that is not prime-complete or composite. -/
+theorem log_start_le_of_R13 {n x : ℕ}
+    (hX : TailEffectiveX1Z 13 (3/2) (67/20) (-27/2))
+    (hn : 1 ≤ n) (hx : n+1 ≤ x) (hP : 41 < G n x) :
+    Real.log (n : ℝ) ≤ r13BlockEnvelope (G n x) := by
+  obtain ⟨m, hnm, _, hg⟩ := exists_adjacent_pair_gpf_eq_G hn hx
+  have hu := hX m (by omega) (by rw [hg, orderPrime13_eq]; exact hP)
+  rw [hg] at hu
+  exact (Real.log_le_log (by exact_mod_cast (show 0 < n by omega))
+    (by exact_mod_cast hnm)).trans hu
+
+theorem log_endpoint_le_of_R13 {n x : ℕ}
+    (hX : TailEffectiveX1Z 13 (3/2) (67/20) (-27/2))
+    (hx : n+1 ≤ x) (hc : CompositeInterval n x) (hP : 41 < G n x) :
+    Real.log (x : ℝ) ≤ r13BlockEnvelope (G n x) + Real.log 2 := by
+  have hn : 1 ≤ n := by have := (hc n le_rfl (by omega)).1; omega
+  have h2 := composite_interval_endpoint_lt_double (by omega : n ≤ x) hc
+  have hxn : x ≤ 2*n := by omega
+  calc
+    Real.log (x : ℝ) ≤ Real.log (2*(n : ℝ)) :=
+      Real.log_le_log (by exact_mod_cast (show 0 < x by omega))
+        (by exact_mod_cast hxn)
+    _ = Real.log 2 + Real.log (n : ℝ) :=
+      Real.log_mul (by norm_num) (by exact_mod_cast (show n ≠ 0 by omega))
+    _ ≤ _ := by linarith [log_start_le_of_R13 hX hn hx hP]
+
+theorem through_pos_of_positive_start {n x : ℕ} (hn : 1 ≤ n) :
+    0 < through n x := by
+  unfold through block
+  exact Finset.prod_pos (fun i _ => by omega)
+
+theorem through_le_endpoint_pow {n x : ℕ} (hnx : n ≤ x) :
+    through n x ≤ x^(x+1-n) := by
+  unfold through block
+  calc
+    (∏ i ∈ Finset.range (x+1-n), (n+i)) ≤
+        ∏ _i ∈ Finset.range (x+1-n), x := by
+      apply Finset.prod_le_prod'
+      intro i hi
+      have := Finset.mem_range.mp hi
+      omega
+    _ = _ := by simp
+
+theorem primorial_G_dvd_through_of_pc {n x : ℕ}
+    (hn : 1 ≤ n) (hx : n+1 ≤ x) (hpc : PC (through n x)) :
+    _root_.primorial (G n x) ∣ through n x := by
+  rw [primorial_eq_prod_primesLE]
+  apply Finset.prod_primes_dvd
+  · intro p hp
+    exact (Nat.mem_primesLE.mp hp).2.prime
+  · intro p hp
+    exact dvd_of_prime_le_G_of_pc hn hx hpc
+      (Nat.mem_primesLE.mp hp).2 (Nat.mem_primesLE.mp hp).1
+
+theorem pc_theta_mass {n x : ℕ}
+    (hn : 1 ≤ n) (hx : n+1 ≤ x) (hpc : PC (through n x)) :
+    Chebyshev.theta (G n x : ℝ) ≤
+      ((x+1-n : ℕ) : ℝ) * Real.log (x : ℝ) := by
+  rw [Chebyshev.theta_eq_log_primorial, Nat.floor_natCast]
+  have hpos := through_pos_of_positive_start (x := x) hn
+  calc
+    Real.log (_root_.primorial (G n x) : ℝ) ≤ Real.log (through n x : ℝ) :=
+      Real.log_le_log (by exact_mod_cast primorial_pos (G n x))
+        (by exact_mod_cast Nat.le_of_dvd hpos (primorial_G_dvd_through_of_pc hn hx hpc))
+    _ ≤ Real.log ((x : ℝ)^(x+1-n)) :=
+      Real.log_le_log (by exact_mod_cast hpos)
+        (by exact_mod_cast through_le_endpoint_pow (show n ≤ x by omega))
+    _ = _ := by rw [Real.log_pow]
+
+/-- The variable-length separation inequality, with exactly the R13 hypothesis. -/
+theorem pc_theta_le_of_R13 {n x : ℕ}
+    (hX : TailEffectiveX1Z 13 (3/2) (67/20) (-27/2))
+    (hx : n+1 ≤ x) (hc : CompositeInterval n x)
+    (hpc : PC (through n x)) (hP : 41 < G n x) :
+    Chebyshev.theta (G n x : ℝ) ≤
+      ((x+1-n : ℕ) : ℝ) * (r13BlockEnvelope (G n x) + Real.log 2) := by
+  have hn : 1 ≤ n := by have := (hc n le_rfl (by omega)).1; omega
+  exact (pc_theta_mass hn hx hpc).trans
+    (mul_le_mul_of_nonneg_left (log_endpoint_le_of_R13 hX hx hc hP) (by positivity))
+
+/-- A sharper, factorial-sensitive necessary inequality. -/
+theorem pc_binomial_mass_le_of_R13 {n x : ℕ}
+    (hX : TailEffectiveX1Z 13 (3/2) (67/20) (-27/2))
+    (hx : n+4 ≤ x) (hc : CompositeInterval n x)
+    (hpc : PC (through n x)) (hP : 41 < G n x) :
+    Chebyshev.theta (G n x : ℝ) - Chebyshev.theta ((x+1-n : ℕ) : ℝ) ≤
+      ((x+1-n : ℕ) : ℝ) * (r13BlockEnvelope (G n x) + Real.log 2) -
+      Real.log ((x+1-n : ℕ).factorial : ℝ) := by
+  have hn : 1 ≤ n := by have := (hc n le_rfl (by omega)).1; omega
+  let k := x+1-n
+  have hk : 5 ≤ k := by dsimp [k]; omega
+  have he : n+k-1 = x := by dsimp [k]; omega
+  have hc' : CompositeInterval n (n+k-1) := by rw [he]; exact hc
+  have hG := (basic_composite_restrictions_proved n k hk hc').2.1
+  have hb : PC (block n k) := hpc
+  have hm := pc_binomial_theta_mass hn (by omega : 2 ≤ k) hb hG.le
+  rw [he] at hm
+  change Chebyshev.theta (G n x : ℝ) - Chebyshev.theta (k : ℝ) ≤ _
+  exact hm.trans ((log_choose_le_factorial_mass (by omega : 0 < k)
+    (by dsimp [k]; omega : k ≤ x)).trans
+    (sub_le_sub_right (mul_le_mul_of_nonneg_left
+      (log_endpoint_le_of_R13 hX (by omega) hc hP) (by positivity)) _))
+
+/-- An explicit analytic tail bound, using only the already established
+Mathlib Chebyshev inequality and its monotone error bound. -/
+theorem theta_half_ge_16384 {p : ℕ} (hp : 16384 ≤ p) :
+    (p : ℝ)/2 ≤ Chebyshev.theta (p : ℝ) := by
+  have hl : Real.log (16384 : ℝ) = 14 * Real.log 2 := by
+    rw [show (16384 : ℝ) = (2 : ℝ)^ (14 : ℕ) by norm_num, Real.log_pow] <;> norm_num
+  have hs : Real.sqrt (16384 : ℝ) = 128 := by
+    rw [show (16384 : ℝ) = (128 : ℝ)^2 by norm_num, Real.sqrt_sq (by norm_num)]
+  have hb : (1/2 : ℝ) ≤ Real.log 2 - mathlibThetaError 16384 := by
+    unfold mathlibThetaError
+    rw [hl, hs]
+    linarith [ExactThreshold.log_two_lower]
+  have he : Real.exp 2 ≤ (16384 : ℝ) := by
+    rw [show (2 : ℝ) = 1+1 by norm_num, Real.exp_add]
+    calc
+      Real.exp 1 * Real.exp 1 ≤ (3 : ℝ)*3 :=
+        mul_le_mul Real.exp_one_lt_three.le Real.exp_one_lt_three.le
+          (Real.exp_pos _).le (by norm_num)
+      _ ≤ _ := by norm_num
+  have hpr : (16384 : ℝ) ≤ (p : ℝ) := by exact_mod_cast hp
+  have ha := mathlibThetaError_antitone
+    (show (16384 : ℝ) ∈ Set.Ici (Real.exp 2) from he)
+    (show (p : ℝ) ∈ Set.Ici (Real.exp 2) from he.trans hpr) hpr
+  have hratio := mathlibThetaError_lower_bound (show 0 < p by omega)
+  have hh : (1/2 : ℝ) ≤ Chebyshev.theta (p : ℝ) / (p : ℝ) := by linarith
+  have hh' := (le_div_iff₀ (by exact_mod_cast (show 0 < p by omega))).mp hh
+  linarith
+
+/-- The bound is strict, exact-integer form of P < (6.7 k)^3.
+No additional assumption for P ≤ 41 is needed, since the small-P
+case is below the cubic threshold for every k ≥ 5. -/
+theorem pc_G_cube_bound_of_R13 {n x : ℕ}
+    (hX : TailEffectiveX1Z 13 (3/2) (67/20) (-27/2))
+    (hx : n+4 ≤ x) (hc : CompositeInterval n x) (hpc : PC (through n x)) :
+    1000 * G n x < 300763 * (x+1-n)^3 := by
+  let k := x+1-n
+  let p := G n x
+  have hk : 5 ≤ k := by dsimp [k]; omega
+  have hkr : (5 : ℝ) ≤ (k : ℝ) := by exact_mod_cast hk
+  have hreal : (p : ℝ) < ((67/10 : ℝ)*(k : ℝ))^3 := by
+    by_cases hp : 16384 ≤ p
+    · have hpos : 0 < (p : ℝ) := by exact_mod_cast (show 0 < p by omega)
+      have hmass := pc_theta_le_of_R13 hX (by omega) hc hpc
+        (show 41 < G n x by change 41 < p; omega)
+      change Chebyshev.theta (p : ℝ) ≤
+        (k : ℝ)*(r13BlockEnvelope p + Real.log 2) at hmass
+      have hlo := theta_half_ge_16384 hp
+      have hupper : r13BlockEnvelope p + Real.log 2 <
+          (67/20 : ℝ)*(p : ℝ)^(2/3 : ℝ) := by
+        unfold r13BlockEnvelope
+        rw [show (1 / (3/2 : ℝ)) = 2/3 by norm_num]
+        linarith [Real.log_two_lt_d9]
+      have hmul := mul_lt_mul_of_pos_left hupper
+        (show 0 < (k : ℝ) by exact_mod_cast (show 0 < k by omega))
+      have hfin : (p : ℝ)/2 < (k : ℝ)*((67/20 : ℝ)*(p : ℝ)^(2/3 : ℝ)) :=
+        lt_of_le_of_lt (hlo.trans hmass) hmul
+      let t := (p : ℝ)^(1/3 : ℝ)
+      have ht : 0 < t := Real.rpow_pos_of_pos hpos _
+      have ht2 : t^2 = (p : ℝ)^(2/3 : ℝ) := by
+        dsimp [t]
+        rw [← Real.rpow_mul_natCast hpos.le] <;> norm_num
+      have ht3 : t^3 = (p : ℝ) := by
+        dsimp [t]
+        rw [← Real.rpow_mul_natCast hpos.le] <;> norm_num
+      rw [← ht2, ← ht3] at hfin
+      have hfin' : t*t^2 < ((67/10 : ℝ)*(k : ℝ))*t^2 := by nlinarith only [hfin]
+      have htlt := (mul_lt_mul_right₀ (sq_pos_of_pos ht)).mp hfin'
+      calc
+        (p : ℝ) = t^3 := ht3.symm
+        _ < ((67/10 : ℝ)*(k : ℝ))^3 := by gcongr
+    · have hsmall : (p : ℝ) < 16384 := by exact_mod_cast (show p < 16384 by omega)
+      have hlarge : ((67/10 : ℝ)*5)^3 ≤ ((67/10 : ℝ)*(k : ℝ))^3 := by gcongr
+      exact hsmall.trans (lt_of_lt_of_le (by norm_num) hlarge)
+  have hscaled : (1000 : ℝ)*(p : ℝ) < (300763 : ℝ)*(k : ℝ)^3 := by
+    calc
+      (1000 : ℝ)*(p : ℝ) < (1000 : ℝ)*((67/10 : ℝ)*(k : ℝ))^3 :=
+        mul_lt_mul_of_pos_left hreal (by norm_num)
+      _ = _ := by ring
+  change 1000*p < 300763*k^3
+  exact_mod_cast hscaled
+
+/-- Conditional finiteness for a bounded range of lengths, with no
+numerical upper bound on the start assumed. Størmer covers small GPFs
+including all GPFs at or below the R13 cutoff. -/
+theorem bounded_length_starts_finite_of_R13
+    (hX : TailEffectiveX1Z 13 (3/2) (67/20) (-27/2)) (K : ℕ) :
+    {n : ℕ | ∃ x : ℕ, n+4 ≤ x ∧ x+1-n ≤ K ∧
+      CompositeInterval n x ∧ PC (through n x)}.Finite := by
+  let B := 301*K^3
+  obtain ⟨q, hq, hqp⟩ := Nat.exists_infinite_primes (B+1)
+  let r := Nat.count Nat.Prime q
+  have he : Nat.nth Nat.Prime r = q := Nat.nth_count hqp
+  apply (smoothPairs_finite r).subset
+  rintro n ⟨x, hx, hk, hc, hpc⟩
+  have hn : 1 ≤ n := by have := (hc n le_rfl (by omega)).1; omega
+  have hcube := pc_G_cube_bound_of_R13 hX hx hc hpc
+  have hpow : (x+1-n)^3 ≤ K^3 := by gcongr
+  have hscaled := hcube.trans_le (Nat.mul_le_mul_left 300763 hpow)
+  have hG : G n x ≤ B := by dsimp [B]; omega
+  apply smoothPairs_iff.mpr
+  refine ⟨by omega, ?_⟩
+  intro s hs hd
+  apply mem_primeSupport.mpr
+  refine ⟨?_, hs⟩
+  rw [he]
+  have hsG := le_G_of_dvd hn hs
+    (prime_dvd_adjacent_pair_dvd_through (le_refl n) (by omega) hs hd)
+  omega
+
+/-- Whole-gap exclusion: a single initial GPF comparison can rule out
+all endpoints of all lengths in the remaining prime gap. This is a
+sufficient condition, not a universal claim about the comparison. -/
+theorem forced_cross_of_R13_cube
+    (hX : TailEffectiveX1Z 13 (3/2) (67/20) (-27/2))
+    {n q : ℕ} (he : Eligible n q)
+    (hbig : 300763*(q-n)^3 ≤ 1000*G n (n+4)) :
+    ∃ t ≤ q, q ≤ run n q t := by
+  have hn := eligible_positive he
+  apply (crossing_iff_no_candidate hn).mpr
+  rintro ⟨u, hu⟩
+  have hc := (compositeInterval_iff he.1 he.2.1 (by have := hu.1; omega)).mpr hu.2.1
+  have hcube := pc_G_cube_bound_of_R13 hX hu.1 hc hu.2.2
+  have hG := G_mono hn hu.1
+  have hlen : u+1-n ≤ q-n := by have := hu.2.1; omega
+  have hpows : (u+1-n)^3 ≤ (q-n)^3 := by gcongr
+  exact (not_lt_of_ge ((Nat.mul_le_mul_left 300763 hpows).trans
+    (hbig.trans (Nat.mul_le_mul_left 1000 hG)))) hcube
+
+end PrimeComplete.Track0
