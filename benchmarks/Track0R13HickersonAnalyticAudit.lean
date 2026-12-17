@@ -1,0 +1,13 @@
+import PrimeComplete.Track0.R13Multifactorial
+
+#print axioms PrimeComplete.Track0.factorial_list_prod_pos
+#print axioms PrimeComplete.Track0.factorial_list_head_v2_le
+#print axioms PrimeComplete.Track0.factorial_list_length_valuation
+#print axioms PrimeComplete.Track0.factorial_list_endpoint_bound_of_R13
+#print axioms PrimeComplete.Track0.factorial_ratio_small_high_kernel
+#print axioms PrimeComplete.Track0.factorial_ratio_small_low_kernel
+#print axioms PrimeComplete.Track0.factorial_log_ratio_small_high
+#print axioms PrimeComplete.Track0.factorial_log_ratio_small_low
+#print axioms PrimeComplete.Track0.factorial_uniform_log_ratio
+#print axioms PrimeComplete.Track0.factorial_list_log_ratio
+#print axioms PrimeComplete.Track0.factorial_product_arg_lt_216_of_R13
