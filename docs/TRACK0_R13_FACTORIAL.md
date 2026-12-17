@@ -86,13 +86,52 @@ The external checker does not enter the Lean trust chain.
 The new long-block headline is
 `PrimeComplete.Track0.single_factorial_exclusion_of_R13`.
 It excludes a! = through n x for 2<=a<n and a composite interval of
-length at least five, conditional on R13. CI for the sharpened
-bound and finite certificates is pending at the time of writing.
-Only the three standard axioms are permitted by the dedicated policy;
-there is no native-decision allowance.
+length at least five, conditional on R13. The sharpened bound and all finite rows built and replayed in
+[run 50116754612](https://github.com/kenatiod/PrimeCompleteLean/actions/runs/50116754612)
+at proof commit `892932b1472c853c915c16f905c22dd3fabf053d`.
+The strict audit passed with no native-decision allowance. The subsequent
+[run 50117851777](https://github.com/kenatiod/PrimeCompleteLean/actions/runs/50117851777)
+at `f72ddbe378f3d14e8790e896ac674739a4657f18` rechecked that proof and
+compiled and independently replayed the short-block connection. All
+31/31 audited declarations depend only on the three standard axioms;
+zero use approved native computation. The independent witness audit
+also passed.
 
 This does not prove the stronger general prime-complete block
 exclusion, or the exclusion for arbitrary products of factorials.
-The short lengths 2,3,4 in a!b!=c! require the separately established
-A141399 catalogue; the final kernel-only connection must avoid the
-old native short-block audits.
+## Connection to the original equation
+
+The short-length classification and its finite checks now have kernel-only
+versions in `R13FactorialConsequences.lean`. The verified theorem
+`suranyi_of_R13_and_kernel_catalogue_iff` states, given R13 and
+the exact kernel A141399 catalogue, that for 2<=a<=b and b+2<=c,
+
+    a! b! = c!  iff  a=6 and b=7 and c=10.
+
+The catalogue premise is exactly the previously verified
+`A141399_kernel_closure_of_R13` conclusion. The new heavy assembly
+`PrimeComplete/OEIS/R13FactorialClosure.lean` supplies it, leaving only
+R13 as a mathematical hypothesis. Its source is prepared, but the
+actual top-level import has not yet been compiled and independently
+replayed against the production CRT and Pell assemblies. Do not claim
+a new end-to-end kernel audit until that step passes.
+
+After the existing R13 reproduction has completed, and with the new
+proof sources present in the checkout, build the inexpensive layer:
+
+    lake build +PrimeComplete.Track0.R13FactorialConsequences
+
+Then (with the verified production R13Closure olean and all its
+dependencies still available at their normal Lake paths):
+
+    lake env lean -o .lake/build/lib/lean/PrimeComplete/OEIS/R13FactorialClosure.olean PrimeComplete/OEIS/R13FactorialClosure.lean
+    lake env leanchecker -v PrimeComplete.OEIS.R13FactorialClosure
+    lake env lean benchmarks/Track0R13FactorialClosureAudit.lean
+
+Save the audit output and apply the policy:
+
+    lake env lean benchmarks/Track0R13FactorialClosureAudit.lean > factorial-closure-axioms.log
+    python3 scripts/check_axioms.py root factorial-closure-axioms.log --policy benchmarks/track0_r13_factorial_closure_policy.json --report factorial-closure-axioms.json
+
+The production import must not be replaced by an admitted or simulated
+catalogue theorem. No new assumption beyond R13 is intended.
