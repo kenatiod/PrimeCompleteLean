@@ -172,3 +172,23 @@ k>=9. A growing-degree identity family or some different
 argument is still needed for the middle range. Separately,
 PR #54 gives a provisional factorial-specific closure route
 using valuations; it does not depend on the identity obstruction.
+
+## 4. Independent review (17 December 2026)
+
+Claude independently confirmed both written arguments, using a residue/window
+search for k=5..15 and n modulo 32, and a meet-in-the-middle signed-moment
+search through k=23. The results agree, including the two weaker k=6
+patterns and their rejection at actual degree four. Claude also checked
+the Chebyshev argument for all k>=24. This independent review is reported
+by Ken, not a new kernel certificate. The cubic Lean formalization is
+submitted with a strict axiom audit; CI verification is pending.
+
+The existing Pell source was checked in response to Claude's question:
+`OrderBoundAt` explicitly requires primeComplete r m, and the
+`import_pell_certificates.py` mask check requires D*Q to equal the full
+primorial. Thus the generated coverage does not establish the maximum
+of all 41-smooth pairs. For example the reported maximum pair uses
+3^3*5^3*7^7*23 and 2^13*11^4*13*41, missing five primes through 41.
+It may be possible to reuse the full-support Pell witness data with an
+additional partial-support divisor check; this is not needed by the
+cubic theorem at k>=9.

@@ -24,3 +24,9 @@ set_option pp.fullNames true
 #print axioms PrimeComplete.Track0.theta_two_fifths_ge_4096
 #print axioms PrimeComplete.Track0.pc_G_quadratic_cube_bound_of_R13
 #print axioms PrimeComplete.Track0.forced_cross_of_R13_quadratic_cube
+#print axioms PrimeComplete.Track0.cubic_carrier_window
+#print axioms PrimeComplete.Track0.cubic_normalization
+#print axioms PrimeComplete.Track0.exists_cubic_pair_gpf_eq_G
+#print axioms PrimeComplete.Track0.log_start_thrice_le_of_R13
+#print axioms PrimeComplete.Track0.pc_theta_le_cubic_of_R13
+#print axioms PrimeComplete.Track0.pc_G_cubic_cube_bound_of_R13
