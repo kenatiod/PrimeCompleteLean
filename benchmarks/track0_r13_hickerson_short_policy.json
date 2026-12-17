@@ -1,0 +1,15 @@
+{
+  "standard_axioms": [
+    "propext",
+    "Classical.choice",
+    "Quot.sound"
+  ],
+  "packages": {
+    "root": {
+      "PrimeComplete.Track0.multiset_check_kernel": [],
+      "PrimeComplete.Track0.finite_multiset_certificate_kernel": [],
+      "PrimeComplete.Track0.hickerson_of_exclusion_kernel": [],
+      "PrimeComplete.Track0.hickerson_of_product_exclusion_and_kernel_catalogue": []
+    }
+  }
+}
