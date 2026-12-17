@@ -83,8 +83,10 @@ def assemble(p, downloads):
         m.prepare()
     root, receipts = downloads/f"block{b}"/"shards", downloads/f"block{b}"/"receipts"
     for folder, prefix in [(root, f"block{b}-shard"), (receipts, f"block{b}-replay")]:
-        require({x.name for x in folder.iterdir()} ==
-                {f"{prefix}-{i}" for i in range(p["count"])}, "incorrect artifact coverage")
+        actual = {x.name for x in folder.iterdir()}
+        expected = {f"{prefix}-{i}" for i in range(p["count"])}
+        require(actual == expected,
+                f"{folder}: missing={expected-actual}, extra={actual-expected}")
     m.assemble(root, receipts)
     print(f"PASS assembled previously replayed block {b}", flush=True)
 

@@ -59,7 +59,7 @@ jobs:
           set -euo pipefail
           enabled=false
           if [[ "$EVENT" == pull_request ]]; then
-            if ! git diff --quiet "$BASE" HEAD -- PrimeComplete/OEIS/R13Closure.lean PrimeComplete/OEIS/R13ClosureAudit.lean PrimeComplete/Track1/R13ClosureCore.lean scripts/reuse_r13_blocks.py scripts/r13_closure_runs.json scripts/r13_closure_policy.json .github/workflows/kernel-a141399-assembly.yml; then
+            if ! git diff --quiet "$BASE" HEAD -- PrimeComplete/OEIS/R13Closure.lean PrimeComplete/OEIS/R13ClosureAudit.lean PrimeComplete/Track1/R13ClosureCore.lean scripts/reuse_r13_blocks.py scripts/download_r13_block51.py scripts/r13_closure_runs.json scripts/r13_closure_policy.json .github/workflows/kernel-a141399-assembly.yml; then
               enabled=true
             fi
           elif [[ "$EVENT" == workflow_dispatch && "$MANUAL" == true ]]; then
@@ -188,20 +188,14 @@ jobs:
           run-id: 49551038747
           pattern: block45-replay-*
           path: r13-downloads/block45/receipts
-      - uses: actions/download-artifact@v4
+      - name: Download all block51 artifacts via paginated API
         if: steps.r13.outputs.enabled == 'true'
-        with:
-          github-token: ${{ github.token }}
-          run-id: 49701918145
-          pattern: block51-shard-*
-          path: r13-downloads/block51/shards
-      - uses: actions/download-artifact@v4
-        if: steps.r13.outputs.enabled == 'true'
-        with:
-          github-token: ${{ github.token }}
-          run-id: 49701918145
-          pattern: block51-replay-*
-          path: r13-downloads/block51/receipts
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 scripts/download_r13_block51.py | tee assembly-evidence/r13/block51-download.log
       - name: Assemble previously checked block proofs and replay final R13 headline
         if: steps.r13.outputs.enabled == 'true'
         env:

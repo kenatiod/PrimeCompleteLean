@@ -88,3 +88,9 @@ dispatch of the existing kernel assembly workflow with r13_closure=true.
 Ordinary main/scheduled runs continue the existing classification checks
 without repeating the milestone assembly. No distributed trigger or
 verification implementation is changed.
+
+Block 51 uses a paginated REST download of exact artifact IDs because the
+cross-run download action returned only the first 200 artifacts in run
+49929937602 (71 of 128 producer shards and all 128 replay artifacts).
+The coverage guard correctly stopped before block51 assembly. No proof
+source or certificate acceptance criterion changed.
