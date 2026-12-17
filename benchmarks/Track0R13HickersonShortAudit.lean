@@ -1,0 +1,6 @@
+import PrimeComplete.Track0.R13HickersonShort
+
+#print axioms PrimeComplete.Track0.multiset_check_kernel
+#print axioms PrimeComplete.Track0.finite_multiset_certificate_kernel
+#print axioms PrimeComplete.Track0.hickerson_of_exclusion_kernel
+#print axioms PrimeComplete.Track0.hickerson_of_product_exclusion_and_kernel_catalogue
