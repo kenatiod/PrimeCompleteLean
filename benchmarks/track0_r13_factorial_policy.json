@@ -24,7 +24,19 @@
       "PrimeComplete.Track0.block_mono_start_for_factorial": [],
       "PrimeComplete.Track0.factorial_row_excludes": [],
       "PrimeComplete.Track0.factorial_rows_complete": [],
-      "PrimeComplete.Track0.single_factorial_exclusion_of_R13": []
+      "PrimeComplete.Track0.single_factorial_exclusion_of_R13": [],
+      "PrimeComplete.Track0.triple_filter_kernel": [],
+      "PrimeComplete.Track0.quadruple_filter_kernel": [],
+      "PrimeComplete.Track0.triple_classification_kernel": [],
+      "PrimeComplete.Track0.quadruple_classification_kernel": [],
+      "PrimeComplete.Track0.short_start_mem_kernel": [],
+      "PrimeComplete.Track0.short_single_audit_kernel": [],
+      "PrimeComplete.Track0.suranyi_of_exclusion_kernel": [],
+      "PrimeComplete.Track0.pairStarts_eq_kernelCatalogue": [],
+      "PrimeComplete.Track0.pair_catalogue_of_kernel_closure": [],
+      "PrimeComplete.Track0.terminal_of_kernel_closure": [],
+      "PrimeComplete.Track0.suranyi_of_R13_and_kernel_catalogue": [],
+      "PrimeComplete.Track0.suranyi_of_R13_and_kernel_catalogue_iff": []
     }
   }
 }

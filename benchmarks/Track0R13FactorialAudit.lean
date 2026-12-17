@@ -1,4 +1,4 @@
-import PrimeComplete.Track0.R13FactorialCertificates
+import PrimeComplete.Track0.R13FactorialConsequences
 
 #print axioms PrimeComplete.Track0.factorial_v2_lower
 #print axioms PrimeComplete.Track0.through_v2_upper
@@ -19,3 +19,15 @@ import PrimeComplete.Track0.R13FactorialCertificates
 #print axioms PrimeComplete.Track0.factorial_row_excludes
 #print axioms PrimeComplete.Track0.factorial_rows_complete
 #print axioms PrimeComplete.Track0.single_factorial_exclusion_of_R13
+#print axioms PrimeComplete.Track0.triple_filter_kernel
+#print axioms PrimeComplete.Track0.quadruple_filter_kernel
+#print axioms PrimeComplete.Track0.triple_classification_kernel
+#print axioms PrimeComplete.Track0.quadruple_classification_kernel
+#print axioms PrimeComplete.Track0.short_start_mem_kernel
+#print axioms PrimeComplete.Track0.short_single_audit_kernel
+#print axioms PrimeComplete.Track0.suranyi_of_exclusion_kernel
+#print axioms PrimeComplete.Track0.pairStarts_eq_kernelCatalogue
+#print axioms PrimeComplete.Track0.pair_catalogue_of_kernel_closure
+#print axioms PrimeComplete.Track0.terminal_of_kernel_closure
+#print axioms PrimeComplete.Track0.suranyi_of_R13_and_kernel_catalogue
+#print axioms PrimeComplete.Track0.suranyi_of_R13_and_kernel_catalogue_iff
