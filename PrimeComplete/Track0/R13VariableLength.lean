@@ -235,7 +235,10 @@ theorem pc_G_cube_bound_of_R13 {n x : ℕ}
         rw [← Real.rpow_mul_natCast hpos.le] <;> norm_num
       rw [← ht2, ← ht3] at hfin
       have hfin' : t*t^2 < ((67/10 : ℝ)*(k : ℝ))*t^2 := by nlinarith only [hfin]
-      have htlt := (mul_lt_mul_right₀ (sq_pos_of_pos ht)).mp hfin'
+      have htlt : t < (67/10 : ℝ)*(k : ℝ) := by
+        by_contra! hnot
+        have hle := mul_le_mul_of_nonneg_right hnot (sq_nonneg t)
+        exact (not_lt_of_ge hle) hfin'
       calc
         (p : ℝ) = t^3 := ht3.symm
         _ < ((67/10 : ℝ)*(k : ℝ))^3 := by gcongr
@@ -269,7 +272,6 @@ theorem bounded_length_starts_finite_of_R13
   have hscaled := hcube.trans_le (Nat.mul_le_mul_left 300763 hpow)
   have hG : G n x ≤ B := by dsimp [B]; omega
   apply smoothPairs_iff.mpr
-  refine ⟨by omega, ?_⟩
   intro s hs hd
   apply mem_primeSupport.mpr
   refine ⟨?_, hs⟩
