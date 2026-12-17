@@ -1,7 +1,6 @@
 # Track 0: variable-length bounds under the R13 hypothesis
 
-Development branch; verification pending CI. No universal long-block theorem
-is claimed. The existing R13 release is unchanged.
+Verified in [CI run 50089742848](https://github.com/kenatiod/PrimeCompleteLean/actions/runs/50089742848) on commit `9b88229801171484649f5582f0baed35d9af797c`: successful build, leanchecker replay, and strict standard-axiom audit for all 22 declarations. No universal long-block theorem is claimed. The existing R13 release is unchanged.
 
 For a positive block `[n,x]`, write `k=x+1-n` and `P=G n x`. A prime
 dividing the block divides one of its members, and when `k>=2` that member
@@ -86,3 +85,7 @@ A preliminary floating-point scan of the sharper necessary inequality
 up to this analytic cutoff gives maximal surviving GPFs 599, 1031,
 1607, 2411, 3529 and 4789 for lengths 5 through 10 respectively (P>41).
 These are research diagnostics only, not kernel-certified finite bounds.
+
+See [the uniform-exclusion research note](TRACK0_R13_UNIFORM_RESEARCH.md)
+for the external forced-extension diagnostic and a separate, provisional
+factorial-specific argument under the same hypothesis.
