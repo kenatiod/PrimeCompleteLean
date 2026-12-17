@@ -372,7 +372,8 @@ theorem log_start_twice_le_of_R13 {n x : ℕ}
     exact_mod_cast hmul
   have hl := Real.log_le_log (pow_pos hnr 2) hsq
   rw [Real.log_pow, Real.log_mul (by norm_num) hVr.ne'] at hl
-  linarith
+  norm_num at hl
+  linarith only [hl, hupper']
 
 theorem pc_theta_le_quadratic_of_R13 {n x : ℕ}
     (hX : TailEffectiveX1Z 13 (3/2) (67/20) (-27/2))
