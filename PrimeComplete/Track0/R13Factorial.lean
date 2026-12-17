@@ -119,7 +119,7 @@ theorem factorial_endpoint_log_bound_of_R13 {n x a : ℕ}
     (by exact_mod_cast (show x ≤ 2*n by omega) : (x : ℝ) ≤ 2*(n : ℝ))
   rw [Real.log_mul (by norm_num) (by exact_mod_cast (show n ≠ 0 by omega))] at hl
   have hr := Real.rpow_le_rpow (by positivity : 0 ≤ (G n x : ℝ))
-    (by exact_mod_cast hGa) (by norm_num : 0 ≤ (2/3 : ℝ))
+    (by exact_mod_cast hGa : (G n x : ℝ) ≤ (a : ℝ)) (by norm_num : 0 ≤ (2/3 : ℝ))
   unfold r13BlockEnvelope at hq
   rw [show (1 / (3/2 : ℝ)) = 2/3 by norm_num] at hq
   linarith [Real.log_two_lt_d9]
