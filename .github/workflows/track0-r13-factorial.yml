@@ -25,8 +25,8 @@ jobs:
           set -euo pipefail
           mkdir -p track0-r13-evidence
           git rev-parse HEAD > track0-r13-evidence/commit.txt
-          lake build +PrimeComplete.Track0.R13Factorial 2>&1 | tee track0-r13-evidence/build.log
-          lake env leanchecker -v PrimeComplete.Track0.R13Factorial 2>&1 | tee track0-r13-evidence/replay.log
+          lake build +PrimeComplete.Track0.R13FactorialCertificates 2>&1 | tee track0-r13-evidence/build.log
+          lake env leanchecker -v PrimeComplete.Track0.R13FactorialCertificates 2>&1 | tee track0-r13-evidence/replay.log
       - name: Strict axiom audit
         shell: bash
         run: |

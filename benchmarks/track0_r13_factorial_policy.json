@@ -15,7 +15,16 @@
       "PrimeComplete.Track0.factorial_length_lt_arg": [],
       "PrimeComplete.Track0.factorial_endpoint_log_bound_of_R13": [],
       "PrimeComplete.Track0.tail_log_cube_root_bound": [],
-      "PrimeComplete.Track0.single_factorial_arg_lt_16384_of_R13": []
+      "PrimeComplete.Track0.single_factorial_arg_lt_16384_of_R13": [],
+      "PrimeComplete.Track0.factorial_tail_log_bound": [],
+      "PrimeComplete.Track0.single_factorial_arg_lt_216_of_R13": [],
+      "PrimeComplete.Track0.factorialV2_eq": [],
+      "PrimeComplete.Track0.factorial_quadratic_bit_constraint": [],
+      "PrimeComplete.Track0.factorial_R13_bit_constraints": [],
+      "PrimeComplete.Track0.block_mono_start_for_factorial": [],
+      "PrimeComplete.Track0.factorial_row_excludes": [],
+      "PrimeComplete.Track0.factorial_rows_complete": [],
+      "PrimeComplete.Track0.single_factorial_exclusion_of_R13": []
     }
   }
 }

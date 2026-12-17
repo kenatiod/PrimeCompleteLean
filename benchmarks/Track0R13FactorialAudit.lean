@@ -1,4 +1,4 @@
-import PrimeComplete.Track0.R13Factorial
+import PrimeComplete.Track0.R13FactorialCertificates
 
 #print axioms PrimeComplete.Track0.factorial_v2_lower
 #print axioms PrimeComplete.Track0.through_v2_upper
@@ -10,3 +10,12 @@ import PrimeComplete.Track0.R13Factorial
 #print axioms PrimeComplete.Track0.factorial_endpoint_log_bound_of_R13
 #print axioms PrimeComplete.Track0.tail_log_cube_root_bound
 #print axioms PrimeComplete.Track0.single_factorial_arg_lt_16384_of_R13
+#print axioms PrimeComplete.Track0.factorial_tail_log_bound
+#print axioms PrimeComplete.Track0.single_factorial_arg_lt_216_of_R13
+#print axioms PrimeComplete.Track0.factorialV2_eq
+#print axioms PrimeComplete.Track0.factorial_quadratic_bit_constraint
+#print axioms PrimeComplete.Track0.factorial_R13_bit_constraints
+#print axioms PrimeComplete.Track0.block_mono_start_for_factorial
+#print axioms PrimeComplete.Track0.factorial_row_excludes
+#print axioms PrimeComplete.Track0.factorial_rows_complete
+#print axioms PrimeComplete.Track0.single_factorial_exclusion_of_R13
