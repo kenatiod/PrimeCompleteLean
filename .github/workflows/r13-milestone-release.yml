@@ -1,0 +1,112 @@
+name: Preserve R13 milestone evidence
+on:
+  push:
+    branches: [main, track1/r13-witness-certificates]
+    paths:
+      - 'reproduce/r13/**'
+      - '.github/workflows/r13-milestone-release.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: r13-milestone-${{ github.ref }}
+  cancel-in-progress: false
+jobs:
+  archive:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Confirm reviewed proof tree unchanged
+        shell: bash
+        run: |
+          set -euo pipefail
+          PIN=cf9d1b3191575f6a3a87239075821649b052d41f
+          test "$(git rev-parse "$PIN^{tree}")" = 69b8346a59fd8b6ce5250f091f01ab22505f8cd5
+          git diff --exit-code "$PIN" HEAD -- . \
+            ':(exclude)README.md' ':(exclude)docs/R13_CLOSURE.md' \
+            ':(exclude)docs/R13_WITNESS_CERTIFICATES.md' \
+            ':(exclude)docs/evidence/README.md' \
+            ':(exclude)docs/evidence/r13-closure-2026-12-17.md' \
+            ':(exclude)reproduce/README.md' ':(exclude)reproduce/r13/**' \
+            ':(exclude).github/workflows/r13-milestone-release.yml'
+      - name: Fast archive tests and CLI checks
+        run: |
+          python3 -m unittest discover -s reproduce/r13 -p test_archive_evidence.py
+          python3 -m py_compile reproduce/r13/archive_evidence.py reproduce/r13/verify_r13.py
+          python3 reproduce/r13/verify_r13.py --help
+      - name: Archive all original ZIPs and verify pinned hashes
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          python3 reproduce/r13/archive_evidence.py collect release-out/A141399-R13-closure-v1-evidence.zip
+      - name: Recheck complete ZIP and extraction layout
+        shell: bash
+        run: |
+          set -euo pipefail
+          (cd release-out && sha256sum -c A141399-R13-closure-v1-evidence.zip.sha256)
+          python3 reproduce/r13/archive_evidence.py extract release-out/A141399-R13-closure-v1-evidence.zip archive-layout-check
+          test -f archive-layout-check/block51/shards/block51-shard-127/manifest.json
+          test -f archive-layout-check/block51/receipts/block51-replay-127/receipt.json
+          test -f archive-layout-check/audits/49971859839/kernel-a141399-assembly-evidence/r13/headline-axioms.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: r13-milestone-evidence-archive
+          path: release-out/
+          if-no-files-found: error
+          compression-level: 0
+  publish:
+    needs: archive
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@v4
+        with:
+          name: r13-milestone-evidence-archive
+          path: release-out
+      - name: Verify and publish immutable-version evidence release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TARGET: ${{ github.sha }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          TAG=A141399-R13-closure-v1
+          ASSET="$TAG-evidence.zip"
+          (cd release-out && sha256sum -c "$ASSET.sha256")
+          python3 reproduce/r13/archive_evidence.py verify "release-out/$ASSET"
+          # Refuse to overwrite or retarget a previously published release/tag.
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            echo "Release already exists; check existing assets before any retry" >&2
+            exit 1
+          fi
+          if git ls-remote --exit-code --tags origin "refs/tags/$TAG"; then
+            echo "Tag already exists; refusing to retarget" >&2
+            exit 1
+          else
+            test "$?" = 2
+          fi
+          gh release create "$TAG" --target "$TARGET" --draft \
+            --title "A141399: verified cutoff-41 conditional closure (R13)" \
+            --notes-file reproduce/r13/RELEASE_NOTES.md
+          gh release upload "$TAG" "release-out/$ASSET" "release-out/$ASSET.sha256" \
+            reproduce/r13/archive_manifest.json
+          # Fetch the actual uploaded bytes before making the release public.
+          gh release download "$TAG" --dir release-roundtrip --pattern "$ASSET" \
+            --pattern "$ASSET.sha256" --pattern archive_manifest.json
+          (cd release-roundtrip && sha256sum -c "$ASSET.sha256")
+          cmp reproduce/r13/archive_manifest.json release-roundtrip/archive_manifest.json
+          python3 reproduce/r13/archive_evidence.py verify "release-roundtrip/$ASSET"
+          gh release edit "$TAG" --draft=false
+          test "$(gh api "repos/$GITHUB_REPOSITORY/commits/$TAG" --jq .sha)" = "$TARGET"
+          echo "PASS published exact verified evidence; tag $TAG points to $TARGET"

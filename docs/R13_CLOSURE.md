@@ -1,10 +1,18 @@
 # Conditional cutoff-41 closure of A141399
 
-The intended milestone is a kernel-verified closure conditional on an explicit
+This milestone is a kernel-verified closure conditional on an explicit
 effective x1z hypothesis for greatest prime factors exceeding 41. The source
-is [R13Closure.lean](../PrimeComplete/OEIS/R13Closure.lean). Verification of
-this new assembly is pending CI; the four low-order arithmetic certificates
-already passed independent replay and the 48-declaration audit at 902ec08.
+is [R13Closure.lean](../PrimeComplete/OEIS/R13Closure.lean).
+All nine workflows passed for
+[cf9d1b3](https://github.com/kenatiod/PrimeCompleteLean/commit/cf9d1b3191575f6a3a87239075821649b052d41f),
+including the complete [assembly run 49971859839](https://github.com/kenatiod/PrimeCompleteLean/actions/runs/49971859839)
+and the [low-order witness run 49971859847](https://github.com/kenatiod/PrimeCompleteLean/actions/runs/49971859847).
+The synthetic checkout 7c8886d6ac33f74203f215bbc1cf4241e0609702 has the
+same Git tree as cf9d1b3 (69b8346a59fd8b6ce5250f091f01ab22505f8cd5).
+The final three declarations independently replayed with leanchecker
+and passed the strict transitive axiom audit: only propext,
+Classical.choice and Quot.sound. No native-computation axioms or sorryAx
+were accepted. See the [detailed evidence record](evidence/r13-closure-2026-12-17.md).
 
 For all positive natural m with P = P⁺(m(m+1)) > 41, assume
 
@@ -44,20 +52,15 @@ large distributed certificates.
 
 ## Reproduction
 
-For an independent from-source replay, use the pinned toolchain and Mathlib
-specified by lean-toolchain and lake-manifest.json. Install git, elan and
-Python 3, clone this repository, check out the commit being verified, and run
-`lake exe cache get`. Obtain the LC_Solver archive at the commit specified in
-kernel-a141399-assembly.yml. Generate the prefix with the exact pinned
-import_pell_certificates.py --max-order 13 --kernel-only and
-generate_kernel_sieve.py commands in that workflow. Build A141399Kernel and
-the four distributed Block{35,39,45,51}Assembly modules; this from-source
-route requires substantial compute and memory. Then build
-`lake build +PrimeComplete.OEIS.R13Closure`, replay with
-`lake env leanchecker -v PrimeComplete.OEIS.R13Closure`, and audit using
-`lake env lean PrimeComplete/OEIS/R13ClosureAudit.lean` and
-scripts/r13_closure_policy.json. The existing distributed workflows document
-the lower-memory sharded route.
+Use the fixed [R13 release and evidence](https://github.com/kenatiod/PrimeCompleteLean/releases/tag/A141399-R13-closure-v1)
+and the [cross-platform R13 reproduction guide](../reproduce/r13/README.md),
+which includes Git, Python, elan/Lake installation instructions and
+separate source-build and archived-certificate routes. The older
+Wall-based launchers retain their original proof pin. The source route
+rebuilds/replays every relevant CRT leaf; the archived route mirrors
+the successful R13 assembly and uses already independently replayed
+shards. The new full driver has not yet been independently executed to
+completion on all three operating systems.
 
 ## Milestone CI reuse
 
@@ -78,10 +81,16 @@ artifact hashes, and block51 group manifests remain checked. All intermediate
 assembly modules and the new headline are checked; strict headline audit
 rejects nonstandard axioms. Imported leaf proofs were independently replayed
 in the original successful runs, not replayed again in this milestone job.
-Artifacts are not permanent and hashes alone do not prove mathematical
-correctness. If they expire or dependencies change, obtain fresh successful
-distributed runs and update the pinned replay plan after review, or rebuild
-from source.
+Actions artifacts are not permanent. The release process preserves the 366
+original ZIPs from all four distributed block runs and the two final R13
+audit runs, with their exact [pinned manifest](../reproduce/r13/archive_manifest.json)
+and bundle checksum. The archive workflow verifies every original byte
+digest and exact coverage, including a read-back of the release asset
+before publication. Use the [release page](https://github.com/kenatiod/PrimeCompleteLean/releases/tag/A141399-R13-closure-v1)
+for the published bundle and the reproduction guide for reassembly from
+those files. Hashes alone do not prove mathematical correctness. If the
+historical run metadata disappears or dependencies change, use from-source
+verification or obtain newly checked distributed runs.
 
 The milestone step is enabled for relevant PR changes or explicit manual
 dispatch of the existing kernel assembly workflow with r13_closure=true.
@@ -94,3 +103,16 @@ cross-run download action returned only the first 200 artifacts in run
 49929937602 (71 of 128 producer shards and all 128 replay artifacts).
 The coverage guard correctly stopped before block51 assembly. No proof
 source or certificate acceptance criterion changed.
+
+## Independent review and attribution
+
+Ken Clements and ChatGPT (OpenAI, GPT-6) developed the mathematical and
+Lean proof collaboratively, with constructive assistance and independent
+review from Claude Opus 5.5 (Anthropic). Claude approved PR #53 at cf9d1b3:
+he checked the single explicit hypothesis, all order-coverage interfaces,
+the actual supplied distributed bounds, both corollaries and the strict
+axiom policy, and independently compared the pinned historical tree and
+complete local proof-source dependency closure (plus the toolchain and
+manifest) of each distributed block against the final proof. All matched.
+The archived artifact reuse and the outstanding mathematical hypothesis
+are explicit limitations, not additional undisclosed mathematical premises.
