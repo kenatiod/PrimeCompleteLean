@@ -93,7 +93,7 @@ theorem prime_power_capacity_matching (f : Pell.Solution₁ D)
     (hsmooth : IndexBounds.OddExternalSmooth D (f^n).y Q) :
     ∃ g : ↥(primePowerDemands n) → ↥Q, Function.Injective g ∧
       ∀ d, d.1 ∣ normOneOrder D (g d).1 / 2 := by
-  apply selected_divisor_capacity_matching f n (primePowerDemands n) Q ?_ hsmooth
+  refine selected_divisor_capacity_matching f n (primePowerDemands n) Q ?_ hsmooth ?_
   · intro d hd
     exact Nat.dvd_of_mem_divisors (Finset.mem_filter.mp hd).1
   · intro d hd
@@ -149,7 +149,7 @@ theorem omega_le_prime_power_demands (n : ℕ) :
     rfl
   have hc := Fintype.card_le_of_injective g hg
   simpa [A, Fintype.card_sigma, ArithmeticFunction.cardFactors_eq_sum_factorization,
-    Finsupp.sum, Nat.support_factorization] using hc
+    Finsupp.sum, Nat.support_factorization, Finset.sum_attach] using hc
 
 theorem omega_index_bound (f : Pell.Solution₁ D)
     (hx : 1 < f.x) (hy : 0 < f.y) (ho : Odd f.x)
