@@ -343,7 +343,7 @@ theorem unramified_primitive_mul_prime (f : Pell.Solution₁ D)
       have hbad : (q : ℤ) ∣ ((f^p)^k).y := by
         rw [← pow_mul, ← hk]
         apply (pell_y_dvd_iff_rank_dvd q hq2 f d).mpr
-        rw [hc, h1, mul_one] <;> exact dvd_refl _
+        rw [hc, h1, mul_one]
       exact False.elim (he k hkpos hkl hbad)
     · simpa [h2] using hc
   refine ⟨Nat.mul_pos hdpos hp.pos, hq, hq2, hD, hdp, ?_⟩
@@ -402,8 +402,8 @@ theorem extended_capacity_matching (f : Pell.Solution₁ D)
   · intro d hd
     exact Nat.dvd_of_mem_divisors (Finset.mem_filter.mp hd).1
   · intro d hd
-    rcases (Finset.mem_filter.mp hd).2 with hp | ⟨a,b,he⟩
-    · obtain ⟨p,k,hp,hk,rfl⟩ := (isPrimePow_nat_iff d).mp hp
+    rcases (Finset.mem_filter.mp hd).2 with hpow | ⟨a,b,he⟩
+    · obtain ⟨p,k,hp,hk,rfl⟩ := (isPrimePow_nat_iff d).mp hpow
       obtain ⟨j,rfl⟩ : ∃ j : ℕ, k = j+1 := ⟨k-1, by omega⟩
       exact unramified_primitive_at_prime_power f hx hy ho p j hp
     · rw [he]
