@@ -423,4 +423,136 @@ theorem no_smooth_of_no_extended_matching (f : Pell.Solution₁ D)
 #print axioms no_smooth_of_no_extended_matching
 
 
+
+/-! ## Full valuation formula from the two local steps -/
+
+/-- LTE for every positive multiplier, once q has appeared. The proof
+uses strong induction on the multiplier, removing one factor q at a time. -/
+theorem normalized_lte (f : Pell.Solution₁ D) (hx : 1 < f.x)
+    (q : ℕ) [Fact q.Prime] (m k : ℕ) (hm : 0 < m) (hk : 0 < k)
+    (hd : (q : ℤ) ∣ normalizedU f m) :
+    padicValInt q (normalizedU f (m*k)) =
+      padicValInt q (normalizedU f m) + padicValNat q k := by
+  have hp : q.Prime := Fact.out
+  have hself : padicValNat q q = 1 := padicValNat_self
+  induction k using Nat.strong_induction_on with
+  | h k ih =>
+    by_cases hqk : q ∣ k
+    · obtain ⟨l, hl⟩ := hqk
+      have hlpos : 0 < l := by
+        by_contra! h
+        have hz : l = 0 := by omega
+        simp [hz] at hl
+        omega
+      have hlt : l < k := by
+        have hmul := Nat.mul_le_mul_right l hp.two_le
+        omega
+      have hml : (q : ℤ) ∣ normalizedU f (m*l) := by
+        rw [normalizedU_mul_index]
+        exact dvd_mul_of_dvd_left hd _
+      have hstep := normalized_lte_prime_step f hx q (m*l) (Nat.mul_pos hm hlpos) hml
+      rw [show m*k = (m*l)*q by rw [hl]; ring, hstep, ih l hlt hlpos]
+      rw [hl, padicValNat.mul hp.ne_zero (Nat.ne_of_gt hlpos), hself]
+      omega
+    · have hz : padicValNat q k = 0 := by
+        change padicValInt q (k : ℤ) = 0
+        exact padicValInt.eq_zero_of_not_dvd (fun h => hqk (Int.ofNat_dvd_left.mp h))
+      rw [normalized_lte_coprime_step f hx q m k hm hk hd hqk, hz, add_zero]
+
+/-- First positive occurrence for the normalized sequence. At ramified
+primes it is q itself; elsewhere the Pell square-unit rank applies. -/
+noncomputable def normalizedRank (f : Pell.Solution₁ D) (q : ℕ) : ℕ :=
+  if (q : ℤ) ∣ f.x^2-1 then q else pellRank (normalizedPell f) q
+
+theorem normalizedU_dvd_iff_rank (f : Pell.Solution₁ D) (ho : Odd f.x)
+    (q : ℕ) [Fact q.Prime] (n : ℕ) :
+    (q : ℤ) ∣ normalizedU f n ↔ normalizedRank f q ∣ n := by
+  unfold normalizedRank
+  split_ifs with hΔ
+  · exact normalized_ramified_dvd_iff f q hΔ n
+  · have hq2 : q ≠ 2 := by
+      intro h
+      subst q
+      exact hΔ (two_dvd_normalized_discriminant f ho)
+    exact pell_y_dvd_iff_rank_dvd q hq2 (normalizedPell f) n
+
+/-- The valuation vanishes away from multiples of the rank. At multiples
+of a positive rank it is its initial valuation plus the valuation of the
+multiplier. This also covers 2 and ramified primes. -/
+theorem normalized_valuation_formula (f : Pell.Solution₁ D)
+    (hx : 1 < f.x) (ho : Odd f.x) (q : ℕ) [Fact q.Prime]
+    (n : ℕ) (hn : 0 < n) :
+    padicValInt q (normalizedU f n) =
+      if normalizedRank f q ∣ n then
+        padicValInt q (normalizedU f (normalizedRank f q)) +
+          padicValNat q (n / normalizedRank f q)
+      else 0 := by
+  let r := normalizedRank f q
+  change padicValInt q (normalizedU f n) = if r ∣ n then
+    padicValInt q (normalizedU f r) + padicValNat q (n/r) else 0
+  split_ifs with h
+  · have hr : 0 < r := by
+      by_contra! hnon
+      have hzero : r = 0 := by omega
+      simp [hzero] at h
+      omega
+    have hdiv : r*(n/r) = n := by
+      obtain ⟨k, hk⟩ := h
+      rw [hk, Nat.mul_div_cancel_left k hr]
+    have hk : 0 < n/r := by
+      by_contra! hz
+      have he : n/r = 0 := by omega
+      rw [he, mul_zero] at hdiv
+      omega
+    have hd : (q : ℤ) ∣ normalizedU f r :=
+      (normalizedU_dvd_iff_rank f ho q r).mpr (dvd_refl _)
+    have ht := normalized_lte f hx q r (n/r) hr hk hd
+    rwa [hdiv] at ht
+  · exact padicValInt.eq_zero_of_not_dvd (fun hd =>
+      h ((normalizedU_dvd_iff_rank f ho q n).mp hd))
+
+#print axioms normalized_lte
+#print axioms normalizedU_dvd_iff_rank
+#print axioms normalized_valuation_formula
+
+
+
+/-- Repeated prime factors need no new primitive-divisor argument.
+It is enough to establish the theorem uniformly over odd positive Pell
+bases for squarefree indices. This is a reduction, not an assumption
+that squarefree primitive existence has already been proved. -/
+theorem unramified_primitive_of_squarefree_seeds
+    (hseed : ∀ (f : Pell.Solution₁ D), 1 < f.x → 0 < f.y → Odd f.x →
+      ∀ d : ℕ, 1 < d → (∀ p : ℕ, p.Prime → ¬ p*p ∣ d) →
+        ∃ q, IndexBounds.UnramifiedPrimitive f d q)
+    (f : Pell.Solution₁ D) (hx : 1 < f.x) (hy : 0 < f.y) (ho : Odd f.x)
+    (n : ℕ) (hn : 1 < n) :
+    ∃ q, IndexBounds.UnramifiedPrimitive f n q := by
+  classical
+  induction n using Nat.strong_induction_on generalizing f with
+  | h n ih =>
+    by_cases hsq : ∀ p : ℕ, p.Prime → ¬ p*p ∣ n
+    · exact hseed f hx hy ho n hn hsq
+    · push_neg at hsq
+      obtain ⟨p, hp, k, hk⟩ := hsq
+      let d := p*k
+      have hnd : n = d*p := by dsimp [d]; rw [hk]; ring
+      have hpd : p ∣ d := ⟨k, rfl⟩
+      have hdpos : 0 < d := by
+        by_contra! hh
+        have hz : d = 0 := by omega
+        simp [hz] at hnd
+        omega
+      have hdgt : 1 < d := lt_of_lt_of_le hp.one_lt (Nat.le_of_dvd hdpos hpd)
+      have hlt : d < n := by
+        have hmul := Nat.mul_le_mul_left d hp.two_le
+        omega
+      obtain ⟨hxp,hyp⟩ := positive_pell_power f hx hy p hp.pos
+      have hop := IndexBounds.pell_x_pow_odd f ho p
+      obtain ⟨q,hq⟩ := ih d hlt (f^p) hxp hyp hop hdgt
+      rw [hnd]
+      exact ⟨q, unramified_primitive_mul_prime f d p q hp hpd hq⟩
+
+#print axioms unramified_primitive_of_squarefree_seeds
+
 end PrimeComplete.Track2
