@@ -125,6 +125,23 @@ private theorem branch570570_external_entry (j : Fin 7) :
   fin_cases j <;>
     norm_num [branch570570Primes, branch570570ExternalRow, charBit] <;> decide
 
+/-- Raw character bits are certified separately before computing the diagonal
+sums, so the latter are just arithmetic over the two-element field. -/
+private def branch570570RawChars : Fin 7 → Fin 7 → F2 :=
+  ![![0,0,0,0,0,0,0],
+    ![1,0,1,0,1,0,0],
+    ![1,1,0,1,0,1,0],
+    ![0,1,1,0,0,1,1],
+    ![1,0,0,1,0,1,1],
+    ![1,0,1,1,1,0,1],
+    ![1,1,0,0,0,1,0]]
+
+private theorem branch570570_raw_char (i j : Fin 7) :
+    charBit (branch570570Primes i) (branch570570Primes j : ℤ) =
+      branch570570RawChars i j := by
+  fin_cases i <;> fin_cases j <;>
+    norm_num [branch570570Primes, branch570570RawChars, charBit] <;> decide
+
 private theorem branch570570_sum_fin7 (g : Fin 7 → F2) :
     (∑ j, g j) = g 0 + (g 1 + (g 2 + (g 3 + (g 4 + (g 5 + g 6))))) := by
   simp [Fin.sum_univ_succ] <;> rfl
@@ -133,9 +150,10 @@ set_option maxHeartbeats 3000000 in
 private theorem branch570570_internal_entry (i j : Fin 7) :
     internalEntry branch570570Primes i j = branch570570InternalRows i j := by
   unfold internalEntry
-  simp only [internalDiag, branch570570_sum_erase, branch570570_sum_fin7]
+  simp only [internalDiag, branch570570_raw_char, branch570570_sum_erase,
+    branch570570_sum_fin7]
   fin_cases i <;> fin_cases j <;>
-    norm_num [branch570570Primes, branch570570InternalRows, charBit] <;> decide
+    norm_num [branch570570Primes, branch570570InternalRows, branch570570RawChars, charBit] <;> decide
 
 private theorem branch570570_filter_mem :
     17 ∈ highTwoAdicComplement branch570570Primes {17} 3 := by
