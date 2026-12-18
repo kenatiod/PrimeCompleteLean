@@ -2,6 +2,8 @@
 
 **18 December 2026 · A141399 unconditional research track**
 
+> Historical snapshot at the count-exclusion milestone. The two parity/example follow-ups were completed at verified source [58dc757](https://github.com/kenatiod/PrimeCompleteLean/commit/58dc757876fb479993a09c6e4ceaa99f76311207); the finite-field doubling-capacity implication and assembled matching exclusion subsequently passed at [5448152](https://github.com/kenatiod/PrimeCompleteLean/commit/5448152710ed2b2368000e503a02284f05b74424). See the [current companion record](TRACK2_PELL_INDEX_BOUNDS.md). The named milestone branch itself remains unchanged.
+
 ## Achievement
 
 The character-matrix obstruction, its realization in the reduction of a Pell unit modulo a prime, and the elementary doubling-factor bound now form a single machine-checked branch-exclusion theorem:

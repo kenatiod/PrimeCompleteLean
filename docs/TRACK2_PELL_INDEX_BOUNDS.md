@@ -29,12 +29,15 @@ from Fin s into Q, not just an informal counting argument.
 
 ## Status by result
 
-| Addendum | Lean declaration in PellIndexBounds.lean | Inputs beyond the stated Pell/support hypotheses |
+| Addendum | Lean declaration (PellIndexBounds.lean except where noted) | Inputs beyond the stated Pell/support hypotheses |
 |---|---|---|
 | Corollary 13 | `two_power_index_bound` | None |
 | Theorem 15, count squeeze | `no_prime_complete_of_forced_two_power` | Required prime q₀: its presence forces 2^s to divide the index |
-| Theorem 15, capacity squeeze | `no_prime_complete_of_no_doubling_matching` | Required prime q₀: its presence forces 2^s to divide the index, plus local doubling capacity implication |
-| Two-adic local order argument | `forced_two_power_of_nonsquare` | Abstract group generator power, nonsquare and group-order hypotheses; not yet the finite-field realization |
+| Theorem 15, abstract capacity squeeze | `no_prime_complete_of_no_doubling_matching` | Required prime q₀: its presence forces 2^s to divide the index, plus local doubling capacity implication |
+| Two-adic local order argument | `forced_two_power_of_pell_split` and `doubling_capacity_of_dvd_doubleX` (CombinedCharacterMatrix.lean) | Actual reduced Pell-unit statements; no cyclic-group hypothesis |
+| Theorem 15, assembled count squeeze | `no_prime_complete_branch_of_filtered_kernel` (BranchExclusion.lean) | Trivial filtered kernel and Q.card < s |
+| Theorem 15, assembled capacity squeeze | `no_prime_complete_branch_of_no_capacity_matching` (BranchExclusion.lean) | Trivial filtered kernel and nonexistence of an injective capacity assignment |
+| Compact capacity certificate | `no_prime_complete_branch_of_capacity_shortage_mod_four` (BranchExclusion.lean) | Trivial filtered kernel, D not 3 mod 4, and a Hall shortage |
 | Theorem 12 | `divisor_count_of_primitive` | Unramified primitive witnesses at each nontrivial divisor |
 | Proposition 14 | `divisor_capacity_matching` | Same primitive witnesses and rank-divides-capacity implication |
 | Finite matching exclusion | `no_smooth_of_no_divisor_matching` | Same inputs, plus absence of an injective assignment |
@@ -52,7 +55,10 @@ N_q = q - (D/q), and M_q = N_q/2. A prime q dividing x_(2^j k) has
 the corresponding norm-one element raised to index 2^j k of order four.
 Thus 2^(j+2) divides N_q, so j+1 <= v_2(M_q). The matching interface is
 parameterized by that implication, rather than postulating it as a Lean
-axiom. The general divisor matching uses d | M_q instead.
+axiom. The implication is now proved for actual Pell solutions and supplied
+to the assembled branch theorem below. The general divisor matching uses
+d | M_q instead; its primitive-witness and rank-of-apparition inputs are
+still explicit hypotheses.
 
 ## Review correction
 
@@ -146,8 +152,8 @@ including 369,282 with (-D/q) = -1. These checks are not used in the proof.
 
 For capacity, the same Frobenius calculation for any norm-one unit gives
 η^N = 1 without the nonsquare assumption: η^q = η in the split case
-and η^q = η⁻¹ in the nonsplit case. The formal capacity realization
-remains a separate task.
+and η^q = η⁻¹ in the nonsplit case. The formal capacity realization is
+now complete; see the assembled matching section below.
 
 ## Positive split and whole-branch count assembly
 
@@ -238,9 +244,99 @@ all masks at large order pass the test. The earlier named milestone is
 preserved as a historical snapshot; the two proposed follow-up items
 (parity and the specific instance) are complete.
 
+## Assembled doubling-capacity exclusion (verified)
+
+The finite-field bridge is complete. All the following declarations are
+in `CombinedCharacterMatrix.lean`:
+
+* `reducePell_pow_normOneOrder`: for odd prime q outside D, the reduced
+  unit η satisfies η^N = 1, N = q − (D/q). Frobenius is the identity
+  on η in the split case and takes η to its conjugate in the nonsplit
+  case. Since η times its conjugate is 1, this works in either quadratic
+  algebra and needs no cyclicity theorem.
+* `reducePell_pow_two_of_dvd_x`: if q divides the x-coordinate at index
+  n, then η^(2n) = −1. This follows directly from the Pell norm equation
+  after setting the reduced x-coordinate to zero.
+* `two_power_dvd_period_of_half_order`: if a doubled half-period is one
+  but the half-period is not one, every period retains the indicated
+  two-power. This is a general monoid-element order argument.
+* `two_power_dvd_normOneOrder_of_dvd_doubleX`: apply the preceding steps
+  at exponent 2^j (relative to any base Pell solution a). The occurrence
+  of q in the j-th doubling factor forces 2^(j+2) | N_q.
+* `doubling_capacity_of_dvd_doubleX`: consequently j+1 ≤ c_D(q), where
+  the actual Lean definition is
+  `doublingCapacity D q := (normOneOrder D q).factorization 2 - 1`.
+  For odd primes outside D, this is v₂(N_q/2), since N_q is positive
+  and even.
+
+In particular, the original local implication is not an assumed input
+to the new assembled theorem. In `BranchExclusion.lean`,
+`no_prime_complete_branch_of_no_capacity_matching` uses the already
+verified filtered character obstruction to select a required prime q₀
+and force 2^s | n. It passes the actual finite-field capacity lemma to
+`IndexBounds.no_prime_complete_of_no_doubling_matching`. Thus no
+positive index can simultaneously cover Q and satisfy odd external
+smoothness if the filtered kernel is trivial and the capacity matching
+does not exist.
+
+### Compact Hall-shortage certificates
+
+The demands are layers j = 0,...,s−1; a prime q can serve a layer only if
+c_D(q) ≥ j+1. For any nonnegative k, the s−k layers j ≥ k can only use
+primes from the set
+
+    {q ∈ Q : c_D(q) ≥ k+1}.
+
+When the cardinality of this set is strictly less than s−k, no injective
+assignment is possible. The theorem
+`IndexBounds.no_doubling_matching_of_capacity_shortage` proves this
+using the injection restricted to those late layers. This is a
+sufficient certificate of failure, not an assumed Hall theorem or a
+formalization of the converse.
+
+`no_prime_complete_branch_of_capacity_shortage_mod_four` assembles this
+finite shortage test, the filtered-kernel criterion, and the verified
+parity wrapper. Its inputs are the prime data, kernel condition, parity
+condition on D, and one shortage inequality. Neither the fundamental
+unit nor a Pell index needs to be computed.
+
+### Certified strict improvement example
+
+At order four take D = 10 = 2·5, Q = {3,7}, s = 2. The capacity data are
+
+| q | (D/q) | N_q | c_D(q) |
+|---|---:|---:|---:|
+| 3 | +1 | 2 | 0 |
+| 7 | −1 | 8 | 2 |
+
+The external row at 7 is (0,1), the internal row at 5 is (1,1), and the
+internal row at 2 is zero. The filtered matrix has trivial kernel.
+Coverage therefore forces 4 | n. The count bound by itself does not
+contradict s = 2 = |Q|. But both layers require a positive-capacity prime,
+and only 7 is eligible. The Hall shortage at k = 0 is 1 < 2.
+
+All these data and the all-index exclusion are certified in Lean:
+`branch10_capacity_three`, `branch10_capacity_seven`,
+`branch10_trivial_kernel`, `branch10_capacity_shortage`, and
+`no_prime_complete_branch_10_by_capacity`. The cardinality equality is
+`branch10_card`. The example is already in the range of the historical
+Pell certificates; its value is that the stronger criterion excludes
+this mask using just the prime data and a two-column matrix, without
+computing the fundamental solution. The proof is not a new order-four
+catalogue result.
+
+Claude's count-budget observation explains why the stronger test is
+useful: if Q.card < s and some q ≤ p_r has 2^(s+1) | N_q, then
+2^(|Q|+2) ≤ p_r+1. Thus the count squeeze can only reach very small
+complements in a large order. The capacity version can fail even with
+|Q| ≥ s, as demonstrated above. It still needs a trivial filtered
+kernel, and the even-fundamental-x case and the narrow index-one
+purity obstruction remain open.
+
 ## Remaining work
-* Prove the local order/capacity implication and assemble the capacity
-  squeeze.
+* Formalize the full rank-of-apparition implication d | N_q/2 for
+  actual primitive witnesses, to remove the local-order input to
+  the general divisor matching.
 * Formalize Lemma 11 (Carmichael and the exceptional/ramified cases) to
   discharge the primitive-witness input to Theorem 12 and Proposition 14.
 * Certify the computed rank/matching exclusions if integrating the filter
@@ -282,3 +378,6 @@ Corrected [focused run 50352574519](https://github.com/kenatiod/PrimeCompleteLea
 
 
 [Focused run 50377253373](https://github.com/kenatiod/PrimeCompleteLean/actions/runs/50377253373) passed at source commit `58dc757876fb479993a09c6e4ceaa99f76311207`. All 26 audited declarations report exactly `propext`, `Classical.choice`, and `Quot.sound`, with no `sorryAx`. The five additional declarations are `odd_x_of_mod_four_ne_three`, `no_prime_complete_branch_of_filtered_kernel_mod_four`, `branch570570_primeProd`, `branch570570_trivial_kernel`, and `no_prime_complete_branch_570570`. The intermediate runs 50375386060, 50375999488, and 50376590674 failed on integer parity witness representation and normalization of Jacobi symbols inside finite diagonal sums. The final proof separates the raw character table from the finite arithmetic and changes no theorem statements. The verified focus is the parity criterion and concrete all-index branch exclusion, not the capacity realization or Carmichael theorem still listed above.
+
+
+[Focused run 50380133532](https://github.com/kenatiod/PrimeCompleteLean/actions/runs/50380133532) passed at source commit `5448152710ed2b2368000e503a02284f05b74424`. All 39 audited declarations report exactly `propext`, `Classical.choice`, and `Quot.sound`; none report `sorryAx`. The five new finite-field and local capacity results, the Hall-shortage theorem, both assembled matching results and the five audited concrete D = 10 results all passed. The preceding run 50379615475 verified the local capacity results but failed on an ambiguous subtype projection in the Hall-shortage injection; the corrected proof makes that projection explicit and changes no theorem statements. The whole-branch doubling-capacity exclusion is now fully realized from actual Pell solutions. The full divisor-to-prime matching still needs the rank-of-apparition implication and unramified primitive existence.
