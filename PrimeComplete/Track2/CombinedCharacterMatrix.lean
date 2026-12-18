@@ -31,7 +31,7 @@ def splitBit (z : Bool) : F2 := if z then 1 else 0
 private theorem self_add_f2 (x : F2) : x + x = 0 := by
   calc
     x + x = 2 * x := by ring
-    _ = 0 := by norm_num
+    _ = 0 := by rw [show (2 : F2) = 0 by decide, zero_mul]
 
 private theorem charBit_mul {q : ℕ} {a b : ℤ}
     (ha : jacobiSym a q ≠ 0) (hb : jacobiSym b q ≠ 0) :
@@ -77,7 +77,7 @@ private theorem charBit_of_mul_sq_eq_one {q : ℕ} [Fact q.Prime] {a u : ℤ}
     simp [hz] at h
   have hs : legendreSym q a = 1 :=
     legendreSym.eq_one_of_sq_sub_mul_sq_eq_zero' ha
-      (x := 1) (by simp) (by simp [h])
+      (x := 1) (y := (u : ZMod q)) (by simp) (by simp [h])
   simp [charBit, ← jacobiSym.legendreSym.to_jacobiSym, hs]
 
 private theorem charBit_neg_of_ne_zero {q : ℕ} [Fact q.Prime] {a : ℤ}
@@ -247,7 +247,8 @@ theorem internal_row (p : ι → ℕ) (z : ι → Bool) (i : ι)
       simp
     have hc := left_zero_bit h hz
     rw [hb0] at hc
-    simp [splitBit, hzi, hc]
+    simp [splitBit]
+    exact hc
   | true =>
     have hb0 : splitProd univ p z true = b * (q : ℤ) := by
       simpa [hzi] using hbAll
@@ -351,7 +352,7 @@ theorem even_index_of_true_split_eq_one (p : ι → ℕ) (z : ι → Bool)
   have he : v^2 - primeProd univ p * u^2 = 1 := by
     rw [ha, hb, one_mul] at h
     linarith
-  let g : Pell.Solution₁ (primeProd univ p) := ⟨v, u, he⟩
+  let g : Pell.Solution₁ (primeProd univ p) := Pell.Solution₁.mk v u he
   obtain ⟨k, hk⟩ := hf.eq_pow_of_nonneg (show 0 < g.x from hv)
     (show 0 ≤ g.y from hu.le)
   have hy2 : (f ^ n).y = (g ^ 2).y := by
