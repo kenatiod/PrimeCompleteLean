@@ -82,6 +82,7 @@ private theorem doubleX_mod_succ (a : Pell.Solution₁ D) (q j : ℕ) :
     (doubleX a (j+1) : ZMod q) = 2 * (doubleX a j : ZMod q)^2 - 1 := by
   rw [doubleX_succ]
   push_cast
+  rfl
 
 /-- A prime dividing one doubling factor cannot divide any later factor. -/
 theorem doubleX_later_not_dvd (a : Pell.Solution₁ D) {q i j : ℕ}
@@ -184,7 +185,8 @@ theorem pell_x_pow_odd (f : Pell.Solution₁ D) (ho : Odd f.x) (n : ℕ) :
     obtain ⟨k, hk⟩ := ho
     rw [hk]
     push_cast
-    simp
+    have htwo : (2 : ZMod 2) = 0 := by decide
+    simp [htwo]
   have hdy : (D : ZMod 2) * (f.y : ZMod 2) = 0 := by
     have h := congrArg (fun z : ℤ => (z : ZMod 2)) f.prop
     push_cast at h
@@ -199,7 +201,7 @@ theorem pell_x_pow_odd (f : Pell.Solution₁ D) (ho : Odd f.x) (n : ℕ) :
       push_cast
       rw [ih, hx]
       calc
-        1 * 1 + (D : ZMod 2) * ((f^n).y : ZMod 2) * (f.y : ZMod 2) =
+        1 * 1 + (D : ZMod 2) * (((f^n).y : ZMod 2) * (f.y : ZMod 2)) =
           1 + ((D : ZMod 2) * (f.y : ZMod 2)) * ((f^n).y : ZMod 2) := by ring
         _ = 1 := by rw [hdy, zero_mul, add_zero]
   have hc : (((f^n).x - 1 : ℤ) : ZMod 2) = 0 := by push_cast; rw [hpow, sub_self]
@@ -245,6 +247,42 @@ theorem no_smooth_index_of_forced_two_power (f : Pell.Solution₁ D)
   intro hsmooth
   exact (not_le_of_gt hbig) (two_power_index_bound f hx hy ho n s hn hpow Q hsmooth)
 
+/-- The branch-wide form, where the lower-index constraint must hold for
+every smooth candidate. -/
+theorem no_smooth_branch_of_forced_two_power (f : Pell.Solution₁ D)
+    (hx : 1 < f.x) (hy : 0 < f.y) (ho : Odd f.x) (s : ℕ)
+    (Q : Finset ℕ) (hbig : Q.card < s)
+    (hforced : ∀ n : ℕ, 0 < n → OddExternalSmooth D (f^n).y Q → 2^s ∣ n) :
+    ¬ ∃ n : ℕ, 0 < n ∧ OddExternalSmooth D (f^n).y Q := by
+  rintro ⟨n, hn, hs⟩
+  exact no_smooth_index_of_forced_two_power f hx hy ho n s hn Q hbig
+    (hforced n hn hs) hs
+
+/-- Cyclic-group component of the local lower index constraint. A nonsquare
+power of a generator has an odd exponent. The finite-field realization
+of the character test must supply the hypotheses separately. -/
+theorem forced_two_power_of_nonsquare {G : Type*} [Group G]
+    (g e : G) (k t n : ℕ) (he : e = g^k)
+    (hns : ∀ z : G, e ≠ z*z) (hord : 2^(t+1) ∣ orderOf g)
+    (hp : e^(2*n) = 1) : 2^t ∣ n := by
+  have hk : ¬ 2 ∣ k := by
+    rintro ⟨r, hr⟩
+    apply hns (g^r)
+    rw [he, hr, Nat.mul_comm 2 r, pow_mul, pow_two]
+  have hc := (Nat.prime_two.coprime_iff_not_dvd.mpr hk).pow_left (t+1)
+  have h : orderOf g ∣ k*(2*n) := by
+    apply orderOf_dvd_of_pow_eq_one
+    rw [pow_mul, ← he, hp]
+  have h2 : 2^(t+1) ∣ 2*n := hc.dvd_of_dvd_mul_left (hord.trans h)
+  rw [pow_succ] at h2
+  obtain ⟨c, hc'⟩ := h2
+  refine ⟨c, ?_⟩
+  have heq : 2*n = 2*(2^t*c) := by
+    calc
+      2*n = (2^t*2)*c := hc'
+      _ = 2*(2^t*c) := by ring
+  omega
+
 /-- Abstract form of the capacity refinement: the assignment is derived
 from actual Pell factors, and the local order implication is an explicit
 input, not an axiom. -/
@@ -260,6 +298,45 @@ theorem doubling_capacity_assignment (a : Pell.Solution₁ D)
   intro j
   obtain ⟨hp, h2, hD, hd⟩ := h j
   exact hlocal j.1 (f j).1 hp h2 hD hd
+
+/-- Branch-wide capacity squeeze. This elementary implication uses no
+primitive-divisor theorem. The local capacities and index lower bound are
+inputs to be supplied by the modular-order results. -/
+theorem no_smooth_branch_of_no_doubling_matching (f : Pell.Solution₁ D)
+    (hx : 1 < f.x) (hy : 0 < f.y) (ho : Odd f.x) (s : ℕ)
+    (Q : Finset ℕ) (capacity : ℕ → ℕ)
+    (hforced : ∀ n : ℕ, 0 < n → OddExternalSmooth D (f^n).y Q → 2^s ∣ n)
+    (hlocal : ∀ k : ℕ, 0 < k → ∀ j q : ℕ,
+      q.Prime → q ≠ 2 → ¬ ((q : ℤ) ∣ D) →
+      (q : ℤ) ∣ doubleX (f^k) j → j+1 ≤ capacity q)
+    (hno : ¬ ∃ g : Fin s → ↥Q, Function.Injective g ∧
+      ∀ j, j.1+1 ≤ capacity (g j).1) :
+    ¬ ∃ n : ℕ, 0 < n ∧ OddExternalSmooth D (f^n).y Q := by
+  rintro ⟨n, hn, hs⟩
+  obtain ⟨k, hk⟩ := hforced n hn hs
+  have hkpos : 0 < k := by
+    by_contra! h
+    have he : k = 0 := by omega
+    simp [he] at hk
+    omega
+  let a := f^k
+  have hxp : 0 < a.x := Pell.Solution₁.x_pow_pos (by omega : 0 < f.x) k
+  have hyp : 0 < a.y := by
+    cases k with
+    | zero => omega
+    | succ k => exact Pell.Solution₁.y_pow_succ_pos (by omega : 0 < f.x) hy k
+  have hD := Pell.Solution₁.d_pos_of_one_lt_x hx
+  have hxa : 1 < a.x := by
+    have hp := a.prop
+    have hpos := mul_pos hD (sq_pos_of_pos hyp)
+    by_contra! hn
+    nlinarith [mul_nonneg hxp.le (show 0 ≤ 1-a.x by omega)]
+  have hoa : Odd a.x := pell_x_pow_odd f ho k
+  have he : doubleY a s = (f^n).y := by
+    unfold doubleY a
+    rw [← pow_mul, Nat.mul_comm k, ← hk]
+  exact hno (doubling_capacity_assignment a hxa hoa s Q (he.symm ▸ hs)
+    capacity (hlocal k hkpos))
 
 /-- Primitive in the *actual Pell y-sequence*, including exclusion of
 ramified primes and of 2. This is precisely the witness supplied by the
@@ -353,7 +430,10 @@ theorem no_smooth_of_no_divisor_matching (f : Pell.Solution₁ D) (n : ℕ)
 
 #print axioms two_power_index_bound
 #print axioms no_smooth_index_of_forced_two_power
+#print axioms no_smooth_branch_of_forced_two_power
+#print axioms forced_two_power_of_nonsquare
 #print axioms doubling_capacity_assignment
+#print axioms no_smooth_branch_of_no_doubling_matching
 #print axioms divisor_count_of_primitive
 #print axioms no_smooth_of_no_divisor_matching
 
