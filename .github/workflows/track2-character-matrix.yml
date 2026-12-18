@@ -1,0 +1,31 @@
+name: Track 2 character matrix (focused check)
+on:
+  push:
+    branches: [track2/combined-character-matrix]
+    paths:
+      - 'PrimeComplete/Track2/CombinedCharacterMatrix.lean'
+      - '.github/workflows/track2-character-matrix.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  character-matrix:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: leanprover/lean-action@v1
+        with:
+          build: false
+          test: false
+          lint: false
+      - name: Compile the standalone Track 2 theorem (no production certificates)
+        run: |
+          set -euo pipefail
+          lake env lean PrimeComplete/Track2/CombinedCharacterMatrix.lean 2>&1 | tee track2-matrix.log
+          if grep -q 'sorryAx' track2-matrix.log; then exit 1; fi
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: track2-matrix-log
+          path: track2-matrix.log

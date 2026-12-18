@@ -1,0 +1,388 @@
+import Mathlib.NumberTheory.LegendreSymbol.JacobiSymbol
+import Mathlib.LinearAlgebra.Matrix.ToLin
+import Mathlib.NumberTheory.Pell
+import Mathlib.Tactic
+
+/-!
+# Combined quadratic-character matrix for Track 2
+
+A full-support split of a squarefree Pell parameter yields a vector in the
+kernel of a matrix over ZMod 2. Rows use odd primes both outside and inside
+the squarefree parameter. An injective matrix forces the square successor,
+which occurs only at even Pell indices.
+
+This is a necessary condition for a pair, not a tail theorem.
+-/
+
+namespace PrimeComplete.Track2
+
+open scoped BigOperators Matrix
+open Finset
+
+abbrev F2 := ZMod 2
+
+/-- Additive Legendre symbol at prime q. At symbol zero the value is
+also zero; all uses of multiplicativity below establish nonvanishing. -/
+def charBit (q : ℕ) (t : ℤ) : F2 :=
+  if jacobiSym t q = -1 then 1 else 0
+
+def splitBit (z : Bool) : F2 := if z then 1 else 0
+
+private theorem self_add_f2 (x : F2) : x + x = 0 := by
+  calc
+    x + x = 2 * x := by ring
+    _ = 0 := by norm_num
+
+private theorem charBit_mul {q : ℕ} {a b : ℤ}
+    (ha : jacobiSym a q ≠ 0) (hb : jacobiSym b q ≠ 0) :
+    charBit q (a*b) = charBit q a + charBit q b := by
+  rcases (jacobiSym.trichotomy a q).resolve_left ha with h₁ | h₁ <;>
+    rcases (jacobiSym.trichotomy b q).resolve_left hb with h₂ | h₂ <;>
+    simp [charBit, jacobiSym.mul_left, h₁, h₂, self_add_f2]
+
+private theorem charBit_prod {ι : Type*} [DecidableEq ι]
+    (q : ℕ) (s : Finset ι) (f : ι → ℤ)
+    (h : ∀ i ∈ s, jacobiSym (f i) q ≠ 0) :
+    jacobiSym (∏ i ∈ s, f i) q ≠ 0 ∧
+      charBit q (∏ i ∈ s, f i) = ∑ i ∈ s, charBit q (f i) := by
+  induction s using Finset.induction_on with
+  | empty => simp [charBit]
+  | @insert i s hi ih =>
+    have hn := h i (Finset.mem_insert_self i s)
+    have hs := ih (fun j hj => h j (Finset.mem_insert_of_mem hj))
+    rw [Finset.prod_insert hi, Finset.sum_insert hi]
+    exact ⟨by rw [jacobiSym.mul_left]; exact mul_ne_zero hn hs.1,
+      (charBit_mul hn hs.1).trans (by rw [hs.2])⟩
+
+private theorem prime_char_ne_zero {q p : ℕ} [Fact q.Prime]
+    (hp : p.Prime) (hne : q ≠ p) : jacobiSym (p : ℤ) q ≠ 0 := by
+  rw [← jacobiSym.legendreSym.to_jacobiSym]
+  intro hz
+  have hcast := (legendreSym.eq_zero_iff q (p : ℤ)).mp hz
+  have hcast' : (p : ZMod q) = 0 := by simpa only [Int.cast_natCast] using hcast
+  exact hne ((Nat.prime_dvd_prime_iff_eq (Fact.out : q.Prime) hp).mp
+    ((ZMod.natCast_eq_zero_iff p q).mp hcast'))
+
+private theorem neg_one_char_ne_zero (q : ℕ) [Fact q.Prime] :
+    jacobiSym (-1) q ≠ 0 := by
+  rw [← jacobiSym.legendreSym.to_jacobiSym]
+  intro hz
+  have h := (legendreSym.eq_zero_iff q (-1)).mp hz
+  simp at h
+
+private theorem charBit_of_mul_sq_eq_one {q : ℕ} [Fact q.Prime] {a u : ℤ}
+    (h : (a : ZMod q) * (u : ZMod q)^2 = 1) : charBit q a = 0 := by
+  have ha : (a : ZMod q) ≠ 0 := by
+    intro hz
+    simp [hz] at h
+  have hs : legendreSym q a = 1 :=
+    legendreSym.eq_one_of_sq_sub_mul_sq_eq_zero' ha
+      (x := 1) (by simp) (by simp [h])
+  simp [charBit, ← jacobiSym.legendreSym.to_jacobiSym, hs]
+
+private theorem charBit_neg_of_ne_zero {q : ℕ} [Fact q.Prime] {a : ℤ}
+    (ha : jacobiSym a q ≠ 0) :
+    charBit q (-a) = charBit q (-1) + charBit q a := by
+  rw [show -a = (-1)*a by ring]
+  exact charBit_mul (neg_one_char_ne_zero q) ha
+
+variable {ι : Type*} [Fintype ι] [DecidableEq ι]
+
+/-- Product over the set of primes whose assigned side is b. The false
+side is the squarefree part of m, and the true side that of m+1. -/
+def splitProd (s : Finset ι) (p : ι → ℕ) (z : ι → Bool) (b : Bool) : ℤ :=
+  ∏ i ∈ s, if z i = b then (p i : ℤ) else 1
+
+def primeProd (s : Finset ι) (p : ι → ℕ) : ℤ :=
+  ∏ i ∈ s, (p i : ℤ)
+
+private theorem splitProd_mul (s : Finset ι) (p : ι → ℕ) (z : ι → Bool) :
+    splitProd s p z false * splitProd s p z true = primeProd s p := by
+  unfold splitProd primeProd
+  rw [← Finset.prod_mul_distrib]
+  apply Finset.prod_congr rfl
+  intro i _
+  cases h : z i <;> simp [h]
+
+private theorem splitProd_erase (p : ι → ℕ) (z : ι → Bool) (b : Bool) (i : ι) :
+    splitProd univ p z b =
+      splitProd (univ.erase i) p z b * (if z i = b then (p i : ℤ) else 1) := by
+  unfold splitProd
+  exact (Finset.prod_erase_mul _ _ (Finset.mem_univ i)).symm
+
+private theorem splitProd_char_ne_zero (q : ℕ) (s : Finset ι)
+    (p : ι → ℕ) (z : ι → Bool) (b : Bool)
+    (h : ∀ i ∈ s, jacobiSym (p i : ℤ) q ≠ 0) :
+    jacobiSym (splitProd s p z b) q ≠ 0 := by
+  unfold splitProd
+  apply (charBit_prod q s _ ?_).1
+  intro i hi
+  by_cases hz : z i = b <;> simp [hz, h i hi]
+
+private theorem splitProd_true_bit (q : ℕ) (s : Finset ι)
+    (p : ι → ℕ) (z : ι → Bool)
+    (h : ∀ i ∈ s, jacobiSym (p i : ℤ) q ≠ 0) :
+    charBit q (splitProd s p z true) =
+      ∑ i ∈ s, charBit q (p i : ℤ) * splitBit (z i) := by
+  unfold splitProd
+  rw [(charBit_prod q s _ (by
+    intro i hi
+    by_cases hz : z i = true <;> simp [hz, h i hi])).2]
+  apply Finset.sum_congr rfl
+  intro i _
+  cases hz : z i <;> simp [hz, splitBit, charBit]
+
+private theorem splitProd_bit_sum (q : ℕ) (s : Finset ι)
+    (p : ι → ℕ) (z : ι → Bool)
+    (h : ∀ i ∈ s, jacobiSym (p i : ℤ) q ≠ 0) :
+    charBit q (splitProd s p z false) + charBit q (splitProd s p z true) =
+      ∑ i ∈ s, charBit q (p i : ℤ) := by
+  rw [← charBit_mul (splitProd_char_ne_zero q s p z false h)
+    (splitProd_char_ne_zero q s p z true h), splitProd_mul]
+  exact (charBit_prod q s (fun i => (p i : ℤ)) h).2
+
+private theorem mod_eqs {q : ℕ} [Fact q.Prime] {a b u v : ℤ}
+    (h : a * u^2 + 1 = b * v^2) :
+    (a : ZMod q) * (u : ZMod q)^2 + 1 = (b : ZMod q) * (v : ZMod q)^2 := by
+  have hc := congrArg (fun t : ℤ => (t : ZMod q)) h
+  push_cast at hc
+  exact hc
+
+private theorem left_zero_bit {q : ℕ} [Fact q.Prime] {a b u v : ℤ}
+    (h : a*u^2 + 1 = b*v^2)
+    (hz : (a : ZMod q) * (u : ZMod q)^2 = 0) :
+    charBit q b = 0 := by
+  have he := mod_eqs (q := q) h
+  rw [hz, zero_add] at he
+  exact charBit_of_mul_sq_eq_one he.symm
+
+private theorem right_zero_bit {q : ℕ} [Fact q.Prime] {a b u v : ℤ}
+    (h : a*u^2 + 1 = b*v^2)
+    (hz : (b : ZMod q) * (v : ZMod q)^2 = 0) :
+    charBit q (-a) = 0 := by
+  have he := mod_eqs (q := q) h
+  rw [hz] at he
+  apply charBit_of_mul_sq_eq_one (u := u)
+  push_cast
+  linear_combination -he
+
+/-- The external row: only q with (-D/q) = +1 contributes. -/
+theorem external_row (p : ι → ℕ) (z : ι → Bool) (q : ℕ)
+    (hq : q.Prime) (hp : ∀ i, (p i).Prime) (hd : ∀ i, q ≠ p i)
+    {u v : ℤ} (h : splitProd univ p z false * u^2 + 1 =
+      splitProd univ p z true * v^2)
+    (hcover : (q : ℤ) ∣ (splitProd univ p z false * u^2) *
+      (splitProd univ p z true * v^2))
+    (hrow : charBit q (-primeProd univ p) = 0) :
+    (∑ i, charBit q (p i : ℤ) * splitBit (z i)) = 0 := by
+  letI : Fact q.Prime := ⟨hq⟩
+  let a := splitProd univ p z false
+  let b := splitProd univ p z true
+  have hn : ∀ i ∈ (univ : Finset ι), jacobiSym (p i : ℤ) q ≠ 0 :=
+    fun i _ => prime_char_ne_zero (hp i) (hd i)
+  have hna : jacobiSym a q ≠ 0 := splitProd_char_ne_zero q univ p z false hn
+  have hnb : jacobiSym b q ≠ 0 := splitProd_char_ne_zero q univ p z true hn
+  have hnneg : jacobiSym (-a) q ≠ 0 := by
+    rw [show -a = (-1)*a by ring, jacobiSym.mul_left]
+    exact mul_ne_zero (neg_one_char_ne_zero q) hna
+  have he : (-a)*b = -primeProd univ p := by
+    change (-splitProd univ p z false)*splitProd univ p z true = _
+    rw [neg_mul, splitProd_mul]
+  have hs : charBit q (-a) + charBit q b = 0 := by
+    rw [← charBit_mul hnneg hnb, he, hrow]
+  have hz : ((a : ZMod q)*(u : ZMod q)^2) *
+      ((b : ZMod q)*(v : ZMod q)^2) = 0 := by
+    have h0 := (ZMod.intCast_zmod_eq_zero_iff_dvd
+      (a*u^2*(b*v^2)) q).mpr hcover
+    push_cast at h0
+    exact h0
+  rw [← splitProd_true_bit q univ p z hn]
+  rcases mul_eq_zero.mp hz with hl | hr
+  · exact left_zero_bit h hl
+  · have h0 := right_zero_bit h hr
+    rw [h0, zero_add] at hs
+    exact hs
+
+/-- The diagonal of the internal row for p_i. -/
+def internalDiag (p : ι → ℕ) (i : ι) : F2 :=
+  charBit (p i) (-1) + ∑ j ∈ univ.erase i, charBit (p i) (p j : ℤ)
+
+/-- The internal row, derived from the alternative p_i|a or p_i|b. -/
+theorem internal_row (p : ι → ℕ) (z : ι → Bool) (i : ι)
+    (hp : ∀ i, (p i).Prime) (hinj : Function.Injective p)
+    {u v : ℤ} (h : splitProd univ p z false * u^2 + 1 =
+      splitProd univ p z true * v^2) :
+    (∑ j ∈ univ.erase i, charBit (p i) (p j : ℤ) * splitBit (z j)) +
+      internalDiag p i * splitBit (z i) = 0 := by
+  let q := p i
+  letI : Fact q.Prime := ⟨hp i⟩
+  let s := (univ : Finset ι).erase i
+  let a := splitProd s p z false
+  let b := splitProd s p z true
+  have hn : ∀ j ∈ s, jacobiSym (p j : ℤ) q ≠ 0 := by
+    intro j hj
+    exact prime_char_ne_zero (hp j) (fun he =>
+      (Finset.mem_erase.mp hj).1 (hinj he.symm))
+  have hs := splitProd_bit_sum q s p z hn
+  have hb := splitProd_true_bit q s p z hn
+  have hna := splitProd_char_ne_zero q s p z false hn
+  have hq0 : ((q : ℤ) : ZMod q) = 0 := by simp
+  have haAll := splitProd_erase p z false i
+  have hbAll := splitProd_erase p z true i
+  change splitProd univ p z false =
+    a * (if z i = false then (q : ℤ) else 1) at haAll
+  change splitProd univ p z true =
+    b * (if z i = true then (q : ℤ) else 1) at hbAll
+  change (∑ j ∈ s, charBit q (p j : ℤ) * splitBit (z j)) +
+    (charBit q (-1) + ∑ j ∈ s, charBit q (p j : ℤ)) * splitBit (z i) = 0
+  rw [← hb]
+  cases hzi : z i with
+  | false =>
+    have ha0 : splitProd univ p z false = a * (q : ℤ) := by
+      simpa [hzi] using haAll
+    have hb0 : splitProd univ p z true = b := by
+      simpa [hzi] using hbAll
+    have hz : (splitProd univ p z false : ZMod q) * (u : ZMod q)^2 = 0 := by
+      rw [ha0, Int.cast_mul, hq0]
+      simp
+    have hc := left_zero_bit h hz
+    rw [hb0] at hc
+    simp [splitBit, hzi, hc]
+  | true =>
+    have hb0 : splitProd univ p z true = b * (q : ℤ) := by
+      simpa [hzi] using hbAll
+    have ha0 : splitProd univ p z false = a := by
+      simpa [hzi] using haAll
+    have hz : (splitProd univ p z true : ZMod q) * (v : ZMod q)^2 = 0 := by
+      rw [hb0, Int.cast_mul, hq0]
+      simp
+    have hc := right_zero_bit h hz
+    rw [ha0, charBit_neg_of_ne_zero hna] at hc
+    rw [← hs]
+    simp only [splitBit, hzi, if_true, mul_one]
+    calc
+      charBit q b + (charBit q (-1) + (charBit q a + charBit q b)) =
+          (charBit q (-1) + charBit q a) + (charBit q b + charBit q b) := by ring
+      _ = 0 := by rw [hc, self_add_f2, add_zero]
+
+/-- External rows (including unused zero rows). -/
+def externalEntry (p : ι → ℕ) (q : ℕ) (j : ι) : F2 :=
+  if q = 2 ∨ charBit q (-primeProd univ p) ≠ 0 then 0
+  else charBit q (p j : ℤ)
+
+/-- Internal rows at odd primes of D; the row at 2 is zero. -/
+def internalEntry (p : ι → ℕ) (i j : ι) : F2 :=
+  if p i = 2 then 0 else
+    if j = i then internalDiag p i else charBit (p i) (p j : ℤ)
+
+/-- Combined matrix: rows indexed by Q and by the prime columns of D. -/
+def combinedMatrix (p : ι → ℕ) (Q : Finset ℕ) :
+    Matrix (↥Q ⊕ ι) ι F2 :=
+  fun row j => match row with
+    | Sum.inl q => externalEntry p q.1 j
+    | Sum.inr i => internalEntry p i j
+
+/-- Every full-support split lies in the kernel. -/
+theorem combinedMatrix_mulVec_eq_zero (p : ι → ℕ) (Q : Finset ℕ)
+    (z : ι → Bool) (hp : ∀ i, (p i).Prime)
+    (hinj : Function.Injective p) (hQ : ∀ q ∈ Q, q.Prime)
+    (hdisj : ∀ q ∈ Q, ∀ i, q ≠ p i)
+    {u v : ℤ} (h : splitProd univ p z false * u^2 + 1 =
+      splitProd univ p z true * v^2)
+    (hcover : ∀ q ∈ Q, (q : ℤ) ∣
+      (splitProd univ p z false * u^2) * (splitProd univ p z true * v^2)) :
+    (combinedMatrix p Q) *ᵥ (fun i => splitBit (z i)) = 0 := by
+  funext row
+  change (∑ j, combinedMatrix p Q row j * splitBit (z j)) = 0
+  cases row with
+  | inl q =>
+    change (∑ j, externalEntry p q.1 j * splitBit (z j)) = 0
+    by_cases he : q.1 = 2 ∨ charBit q.1 (-primeProd univ p) ≠ 0
+    · simp [externalEntry, he]
+    · simp only [externalEntry, if_neg he]
+      exact external_row p z q.1 (hQ _ q.2) hp (hdisj _ q.2) h
+        (hcover _ q.2) (by by_contra hn; exact he (Or.inr hn))
+  | inr i =>
+    change (∑ j, internalEntry p i j * splitBit (z j)) = 0
+    by_cases he : p i = 2
+    · simp [internalEntry, he]
+    · rw [← Finset.sum_erase_add _ _ (Finset.mem_univ i)]
+      have hs : (∑ j ∈ univ.erase i, internalEntry p i j * splitBit (z j)) =
+          ∑ j ∈ univ.erase i, charBit (p i) (p j : ℤ) * splitBit (z j) := by
+        apply Finset.sum_congr rfl
+        intro j hj
+        simp [internalEntry, he, (Finset.mem_erase.mp hj).1]
+      rw [hs]
+      simpa [internalEntry, he] using internal_row p z i hp hinj h
+
+/-- Full column rank is expressed as a trivial kernel, avoiding any choice
+of elimination algorithm. Full column rank forces b=1. -/
+theorem true_split_eq_one_of_trivial_kernel (p : ι → ℕ) (Q : Finset ℕ)
+    (z : ι → Bool) (hp : ∀ i, (p i).Prime)
+    (hinj : Function.Injective p) (hQ : ∀ q ∈ Q, q.Prime)
+    (hdisj : ∀ q ∈ Q, ∀ i, q ≠ p i)
+    (hker : ∀ w : ι → F2, (combinedMatrix p Q) *ᵥ w = 0 → w = 0)
+    {u v : ℤ} (h : splitProd univ p z false * u^2 + 1 =
+      splitProd univ p z true * v^2)
+    (hcover : ∀ q ∈ Q, (q : ℤ) ∣
+      (splitProd univ p z false * u^2) * (splitProd univ p z true * v^2)) :
+    splitProd univ p z true = 1 := by
+  have hw := hker _ (combinedMatrix_mulVec_eq_zero p Q z hp hinj hQ hdisj h hcover)
+  have hz : ∀ i, z i = false := by
+    intro i
+    have hi := congrFun hw i
+    cases he : z i
+    · rfl
+    · simp [splitBit, he] at hi
+  simp [splitProd, hz]
+
+/-- A positive square-successor split is an even power of the fundamental
+Pell unit. The identity for the second coordinate is the standard
+x = 2m+1, y = 2uv correspondence. -/
+theorem even_index_of_true_split_eq_one (p : ι → ℕ) (z : ι → Bool)
+    {u v : ℤ} (hu : 0 < u) (hv : 0 < v)
+    (hb : splitProd univ p z true = 1)
+    (h : splitProd univ p z false * u^2 + 1 =
+      splitProd univ p z true * v^2)
+    {f : Pell.Solution₁ (primeProd univ p)} (hf : Pell.IsFundamental f)
+    (n : ℕ) (hy : (f ^ n).y = 2*u*v) : Even n := by
+  have ha : splitProd univ p z false = primeProd univ p := by
+    simpa [hb] using splitProd_mul univ p z
+  have he : v^2 - primeProd univ p * u^2 = 1 := by
+    rw [ha, hb, one_mul] at h
+    linarith
+  let g : Pell.Solution₁ (primeProd univ p) := ⟨v, u, he⟩
+  obtain ⟨k, hk⟩ := hf.eq_pow_of_nonneg (show 0 < g.x from hv)
+    (show 0 ≤ g.y from hu.le)
+  have hy2 : (f ^ n).y = (g ^ 2).y := by
+    rw [hy, pow_two, Pell.Solution₁.y_mul]
+    change 2*u*v = v*u + u*v
+    ring
+  rw [hk, ← pow_mul] at hy2
+  have hyz : (f ^ (n : ℤ)).y = (f ^ ((k*2 : ℕ) : ℤ)).y := by
+    simpa only [zpow_natCast] using hy2
+  have hnk := hf.y_strictMono.injective hyz
+  refine ⟨k, ?_⟩
+  exact_mod_cast (show (n : ℤ) = (k : ℤ) + (k : ℤ) by push_cast at hnk; omega)
+
+/-- The combined matrix criterion: no full-support split at an odd index
+when the matrix has trivial kernel. No smoothness hypothesis is used. -/
+theorem even_index_of_trivial_kernel (p : ι → ℕ) (Q : Finset ℕ)
+    (z : ι → Bool) (hp : ∀ i, (p i).Prime)
+    (hinj : Function.Injective p) (hQ : ∀ q ∈ Q, q.Prime)
+    (hdisj : ∀ q ∈ Q, ∀ i, q ≠ p i)
+    (hker : ∀ w : ι → F2, (combinedMatrix p Q) *ᵥ w = 0 → w = 0)
+    {u v : ℤ} (hu : 0 < u) (hv : 0 < v)
+    (h : splitProd univ p z false * u^2 + 1 =
+      splitProd univ p z true * v^2)
+    (hcover : ∀ q ∈ Q, (q : ℤ) ∣
+      (splitProd univ p z false * u^2) * (splitProd univ p z true * v^2))
+    {f : Pell.Solution₁ (primeProd univ p)} (hf : Pell.IsFundamental f)
+    (n : ℕ) (hy : (f ^ n).y = 2*u*v) : Even n :=
+  even_index_of_true_split_eq_one p z hu hv
+    (true_split_eq_one_of_trivial_kernel p Q z hp hinj hQ hdisj hker h hcover)
+    h hf n hy
+
+#print axioms even_index_of_trivial_kernel
+
+end PrimeComplete.Track2
