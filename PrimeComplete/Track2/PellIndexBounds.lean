@@ -443,4 +443,35 @@ theorem no_smooth_of_no_divisor_matching (f : Pell.Solution₁ D) (n : ℕ)
 #print axioms divisor_count_of_primitive
 #print axioms no_smooth_of_no_divisor_matching
 
+/-- A compact Hall obstruction for the nested doubling-capacity graph.
+Layers k,...,s-1 can use only primes of capacity at least k+1. If their
+number exceeds the number of eligible primes, no assignment exists. -/
+theorem no_doubling_matching_of_capacity_shortage (s k : ℕ)
+    (Q : Finset ℕ) (capacity : ℕ → ℕ)
+    (hshort : (Q.filter (fun q => k+1 ≤ capacity q)).card < s-k) :
+    ¬ ∃ g : Fin s → ↥Q, Function.Injective g ∧
+      ∀ j, j.1+1 ≤ capacity (g j).1 := by
+  rintro ⟨g, hg, hcap⟩
+  let i : Fin (s-k) → Fin s := fun j => ⟨k+j.1, by have := j.2; omega⟩
+  have hi : Function.Injective i := by
+    intro j l he
+    apply Fin.ext
+    have he' := congrArg Fin.val he
+    change k+j.1 = k+l.1 at he'
+    omega
+  let h : Fin (s-k) → ↥(Q.filter (fun q => k+1 ≤ capacity q)) :=
+    fun j => ⟨(g (i j)).1, Finset.mem_filter.mpr
+      ⟨(g (i j)).2, le_trans (by change k+1 ≤ k+j.1+1; omega) (hcap (i j))⟩⟩
+  have hinj : Function.Injective h := by
+    intro j l he
+    apply hi
+    apply hg
+    apply Subtype.ext
+    exact congrArg Subtype.val he
+  have hc : s-k ≤ (Q.filter (fun q => k+1 ≤ capacity q)).card := by
+    simpa using Fintype.card_le_of_injective h hinj
+  omega
+
+#print axioms no_doubling_matching_of_capacity_shortage
+
 end PrimeComplete.Track2.IndexBounds

@@ -5,6 +5,7 @@ import Mathlib.Algebra.QuadraticAlgebra.Basic
 import Mathlib.FieldTheory.Finite.Basic
 import Mathlib.Algebra.CharP.Lemmas
 import Mathlib.Data.Nat.Squarefree
+import Mathlib.Data.Nat.Factorization.Basic
 import Mathlib.Tactic
 
 /-!
@@ -993,5 +994,146 @@ theorem exists_forced_prime_of_odd_fundamental
 #print axioms exists_obstructing_prime_of_fundamental_split
 
 #print axioms even_index_of_trivial_kernel
+
+/-- A reduced Pell unit raised to q - (D/q) is one. This holds
+in the split and nonsplit quadratic algebras without using cyclicity. -/
+theorem reducePell_pow_normOneOrder {D : ℤ} (q : ℕ) [Fact q.Prime]
+    (hq2 : q ≠ 2) (hD : jacobiSym D q ≠ 0) (a : Pell.Solution₁ D) :
+    (reducePell D q a)^(normOneOrder D q) = 1 := by
+  let e := reducePell D q a
+  have hP := congrArg (fun z : ℤ => (z : ZMod q)) a.prop
+  push_cast at hP
+  have hnorm : e * star e = 1 := by
+    apply QuadraticAlgebra.ext
+    · simp [e, reducePell, QuadraticAlgebra.re_one] <;> linear_combination hP
+    · simp [e, reducePell, QuadraticAlgebra.im_one] <;> ring
+  have hqpos := (Fact.out : q.Prime).pos
+  change e^(normOneOrder D q) = 1
+  rcases (jacobiSym.trichotomy D q).resolve_left hD with hχ | hχ
+  · have hχL : legendreSym q D = 1 := by
+      rwa [jacobiSym.legendreSym.to_jacobiSym]
+    have hN : normOneOrder D q = q-1 := by
+      unfold normOneOrder
+      rw [hχ]
+      omega
+    have hF : e^q = e := by
+      rw [modQuad_frobenius D q hq2 e, hχL]
+      simp [e, reducePell]
+    have hmul : e^(q-1) * (e * star e) = e^q * star e := by
+      rw [← mul_assoc, ← pow_succ, show q-1+1=q by omega]
+    rw [hnorm, hF, hnorm, mul_one] at hmul
+    rwa [hN]
+  · have hχL : legendreSym q D = -1 := by
+      rwa [jacobiSym.legendreSym.to_jacobiSym]
+    have hN : normOneOrder D q = q+1 := by
+      unfold normOneOrder
+      rw [hχ]
+      omega
+    have hF : e^q = star e := by
+      rw [modQuad_frobenius D q hq2 e, hχL]
+      simp [e, reducePell]
+    rw [hN, pow_succ, hF, mul_comm]
+    exact hnorm
+
+/-- A Pell power with x divisible by q instead reduces to an element
+whose square is minus one. -/
+theorem reducePell_pow_two_of_dvd_x {D : ℤ} {q : ℕ}
+    (a : Pell.Solution₁ D) (n : ℕ) (hx : (q : ℤ) ∣ (a^n).x) :
+    (reducePell D q a)^(2*n) = -1 := by
+  rw [mul_comm 2 n, pow_mul, ← map_pow]
+  have hz : ((a^n).x : ZMod q) = 0 :=
+    (ZMod.intCast_zmod_eq_zero_iff_dvd _ _).mpr hx
+  have hP := congrArg (fun z : ℤ => (z : ZMod q)) (a^n).prop
+  push_cast at hP
+  rw [hz] at hP
+  apply QuadraticAlgebra.ext
+  · simp [reducePell, pow_two, hz, QuadraticAlgebra.re_one] <;>
+      linear_combination -hP
+  · simp [reducePell, pow_two, hz, QuadraticAlgebra.im_one]
+
+/-- Every period contains the full prescribed two-power when a doubled
+half-period is one but its half is not. -/
+theorem two_power_dvd_period_of_half_order {M : Type*} [Monoid M] (e : M)
+    (k t N : ℕ) (hhalf : e^k ≠ 1) (hfull : e^(2*k) = 1)
+    (hbig : 2^t ∣ 2*k) (hN : e^N = 1) : 2^t ∣ N := by
+  obtain ⟨c, hc⟩ := orderOf_dvd_of_pow_eq_one hfull
+  have hodd : ¬ 2 ∣ c := by
+    rintro ⟨l, hl⟩
+    apply hhalf
+    have hkl : k = orderOf e*l := by
+      rw [hl] at hc
+      have h' : 2*k = 2*(orderOf e*l) := by
+        calc
+          2*k = orderOf e*(2*l) := hc
+          _ = 2*(orderOf e*l) := by ring
+      omega
+    rw [hkl, pow_mul, pow_orderOf_eq_one, one_pow]
+  have hcop := (Nat.prime_two.coprime_iff_not_dvd.mpr hodd).pow_left t
+  have hdiv : 2^t ∣ orderOf e :=
+    hcop.dvd_of_dvd_mul_left (by rw [mul_comm, ← hc]; exact hbig)
+  exact hdiv.trans (orderOf_dvd_of_pow_eq_one hN)
+
+/-- Capacity of q for a doubling layer, equal to v₂((q-(D/q))/2)
+for odd unramified primes. The subtraction is truncated on Naturals. -/
+def doublingCapacity (D : ℤ) (q : ℕ) : ℕ :=
+  (normOneOrder D q).factorization 2 - 1
+
+/-- A prime dividing the j-th doubling factor has a period divisible
+by 2^(j+2). This is the actual finite-field capacity implication. -/
+theorem two_power_dvd_normOneOrder_of_dvd_doubleX {D : ℤ}
+    (q : ℕ) [Fact q.Prime] (hq2 : q ≠ 2) (hD : ¬ ((q : ℤ) ∣ D))
+    (a : Pell.Solution₁ D) (j : ℕ) (hx : (q : ℤ) ∣ (a^(2^j : ℕ)).x) :
+    2^(j+2) ∣ normOneOrder D q := by
+  have hDJ : jacobiSym D q ≠ 0 := by
+    intro hz
+    have hL : legendreSym q D = 0 := by
+      rwa [jacobiSym.legendreSym.to_jacobiSym]
+    exact hD ((ZMod.intCast_zmod_eq_zero_iff_dvd D q).mp
+      ((legendreSym.eq_zero_iff q D).mp hL))
+  let e := reducePell D q a
+  let k := (2 : ℕ)^(j+1)
+  have hneg : e^k = -1 := by
+    have hk : k = 2*2^j := by dsimp [k]; rw [pow_succ, mul_comm]
+    rw [hk]
+    exact reducePell_pow_two_of_dvd_x a (2^j) hx
+  have hqgt : 2 < q := lt_of_le_of_ne (Fact.out : q.Prime).two_le (Ne.symm hq2)
+  letI : Fact (2 < q) := ⟨hqgt⟩
+  have hhalf : e^k ≠ 1 := by
+    rw [hneg]
+    exact CharP.neg_one_ne_one (ModQuad D q) q
+  have hfull : e^(2*k) = 1 := by rw [mul_comm 2 k, pow_mul, hneg]; norm_num
+  have heq : (2 : ℕ)^(j+2) = 2*k := by
+    dsimp [k]
+    rw [show j+2=(j+1)+1 by omega, pow_succ, mul_comm]
+  apply two_power_dvd_period_of_half_order e k (j+2) (normOneOrder D q) hhalf hfull
+  · rw [heq] <;> exact dvd_refl _
+  · exact reducePell_pow_normOneOrder q hq2 hDJ a
+
+/-- The layer number j+1 cannot exceed the prime's two-adic capacity. -/
+theorem doubling_capacity_of_dvd_doubleX {D : ℤ} (q : ℕ) [Fact q.Prime]
+    (hq2 : q ≠ 2) (hD : ¬ ((q : ℤ) ∣ D))
+    (a : Pell.Solution₁ D) (j : ℕ) (hx : (q : ℤ) ∣ (a^(2^j : ℕ)).x) :
+    j+1 ≤ doublingCapacity D q := by
+  have hDJ : jacobiSym D q ≠ 0 := by
+    intro hz
+    have hL : legendreSym q D = 0 := by
+      rwa [jacobiSym.legendreSym.to_jacobiSym]
+    exact hD ((ZMod.intCast_zmod_eq_zero_iff_dvd D q).mp
+      ((legendreSym.eq_zero_iff q D).mp hL))
+  have hqgt : 2 < q := lt_of_le_of_ne (Fact.out : q.Prime).two_le (Ne.symm hq2)
+  have hNne : normOneOrder D q ≠ 0 := by
+    unfold normOneOrder
+    rcases (jacobiSym.trichotomy D q).resolve_left hDJ with hχ | hχ <;>
+      rw [hχ] <;> omega
+  have hv := (Nat.prime_two.pow_dvd_iff_le_factorization hNne).mp
+    (two_power_dvd_normOneOrder_of_dvd_doubleX q hq2 hD a j hx)
+  unfold doublingCapacity
+  omega
+
+#print axioms reducePell_pow_normOneOrder
+#print axioms reducePell_pow_two_of_dvd_x
+#print axioms two_power_dvd_period_of_half_order
+#print axioms two_power_dvd_normOneOrder_of_dvd_doubleX
+#print axioms doubling_capacity_of_dvd_doubleX
 
 end PrimeComplete.Track2
