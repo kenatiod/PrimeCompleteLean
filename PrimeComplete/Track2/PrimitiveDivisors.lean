@@ -231,14 +231,14 @@ theorem unramified_primitive_of_normalized (f : Pell.Solution₁ D)
 theorem normalizedV_succ (f : Pell.Solution₁ D) (n : ℕ) :
     (normalizedPell f ^ (n+1)).x =
       (normalizedPell f ^ n).x*f.x + (f.x^2-1)*normalizedU f n := by
-  rw [pow_succ, Pell.Solution₁.x_mul]
+  rw [pow_succ (normalizedPell f) n, Pell.Solution₁.x_mul]
   change (normalizedPell f ^ n).x*f.x + (f.x^2-1)*((normalizedPell f ^ n).y*1) = _
   simp [normalizedU]
 
 theorem normalizedU_succ (f : Pell.Solution₁ D) (n : ℕ) :
     normalizedU f (n+1) = (normalizedPell f ^ n).x + normalizedU f n*f.x := by
   unfold normalizedU
-  rw [pow_succ, Pell.Solution₁.y_mul]
+  rw [pow_succ (normalizedPell f) n, Pell.Solution₁.y_mul]
   change (normalizedPell f ^ n).x*1 + (normalizedPell f ^ n).y*f.x = _
   simp
 
@@ -700,6 +700,40 @@ theorem unramified_primitive_at_ramified_prime (f : Pell.Solution₁ D)
     subst r
     exact hrΔ (two_dvd_normalized_discriminant f ho)
   exact ⟨r, unramified_primitive_of_normalized_prime_index f q r hp hrp hr2 hrΔ hrU⟩
+
+/-- Every prime index already has an unramified primitive divisor,
+without the ordinary Carmichael existence theorem. -/
+theorem unramified_primitive_at_prime_index (f : Pell.Solution₁ D)
+    (hx : 1 < f.x) (ho : Odd f.x) (d : ℕ) (hp : d.Prime) :
+    ∃ r, IndexBounds.UnramifiedPrimitive f d r := by
+  by_cases h2 : d = 2
+  · subst d
+    exact unramified_primitive_two f hx ho
+  by_cases h3 : d = 3
+  · subst d
+    exact unramified_primitive_three f hx
+  have hg : 5 ≤ d := by
+    have h4 : d ≠ 4 := by intro h; subst d; exact (by decide : ¬ Nat.Prime 4) hp
+    have := hp.two_le
+    omega
+  by_cases hΔ : (d : ℤ) ∣ f.x^2-1
+  · exact unramified_primitive_at_ramified_prime f hx ho d hp hg hΔ
+  · obtain ⟨r, hrp, hrU⟩ := exists_prime_dvd_int_of_one_lt (normalizedU f d)
+      (by have := normalizedU_gt_index f hx d (by omega); omega)
+    letI : Fact r.Prime := ⟨hrp⟩
+    have hrΔ : ¬ ((r : ℤ) ∣ f.x^2-1) := by
+      intro h
+      have he := (Nat.prime_dvd_prime_iff_eq hrp hp).mp
+        ((normalized_ramified_dvd_iff f r h d).mp hrU)
+      subst r
+      exact hΔ h
+    have hr2 : r ≠ 2 := by
+      intro h
+      subst r
+      exact hrΔ (two_dvd_normalized_discriminant f ho)
+    exact ⟨r, unramified_primitive_of_normalized_prime_index f d r hp hrp hr2 hrΔ hrU⟩
+
+#print axioms unramified_primitive_at_prime_index
 
 /-- Ordinary primitive existence for the normalized real Lucas sequence
 L=2*x₁, M=1, outside the three indices handled directly here.
