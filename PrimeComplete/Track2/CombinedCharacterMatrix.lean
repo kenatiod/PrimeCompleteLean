@@ -872,6 +872,7 @@ theorem positive_pell_squarefree_split {D : ℤ} {d : ℕ}
     exact_mod_cast hi
   obtain ⟨a, u, ha, hu, hmu, haf⟩ := Nat.sq_mul_squarefree_of_pos hm
   obtain ⟨b, v, hb, hv, hmv, hbf⟩ := Nat.sq_mul_squarefree_of_pos (Nat.succ_pos m)
+  change v^2*b = m+1 at hmv
   have had : a ∣ m := ⟨u^2, by rw [← hmu, mul_comm]⟩
   have hbd : b ∣ m+1 := ⟨v^2, by rw [← hmv, mul_comm]⟩
   have hcop : a.Coprime b := by
@@ -910,7 +911,7 @@ private theorem primeProdNat_squarefree (p : ι → ℕ)
     apply (Nat.squarefree_mul ?_).mpr ⟨(hp i).squarefree, ih⟩
     rw [(hp i).coprime_iff_not_dvd]
     intro hd
-    obtain ⟨j, hj, hdj⟩ := ((hp i).dvd_finsetProd_iff _).mp hd
+    obtain ⟨j, hj, hdj⟩ := ((hp i).prime.dvd_finsetProd_iff _).mp hd
     have hij : i = j := hinj (((hp j).dvd_iff_eq (hp i).ne_one).mp hdj)
     exact hi (hij.symm ▸ hj)
 
@@ -940,7 +941,7 @@ theorem exists_positive_pell_split (p : ι → ℕ)
     · intro hq
       obtain ⟨hqp, hqb⟩ := (Nat.mem_primeFactors_of_ne_zero hb.ne').mp hq
       have hqd : q ∣ d := hqb.trans ⟨a, by rw [← hab, mul_comm]⟩
-      obtain ⟨i, hi, hqi⟩ := (hqp.dvd_finsetProd_iff _).mp hqd
+      obtain ⟨i, hi, hqi⟩ := (hqp.prime.dvd_finsetProd_iff _).mp hqd
       have hqeq := ((hp i).dvd_iff_eq hqp.ne_one).mp hqi
       exact Finset.mem_image.mpr ⟨i, Finset.mem_filter.mpr ⟨hi, hqeq ▸ hqb⟩, hqeq.symm⟩
   have htrue : splitProd univ p z true = (b : ℤ) := by
@@ -952,7 +953,7 @@ theorem exists_positive_pell_split (p : ι → ℕ)
         simp [splitProd, z]
       _ = ∏ q ∈ T.image p, (q : ℤ) := (Finset.prod_image hinj.injOn).symm
       _ = ∏ q ∈ b.primeFactors, (q : ℤ) := by rw [hT]
-      _ = (b : ℤ) := by exact_mod_cast Nat.prod_primeFactors_of_squarefree hbf
+      _ = (b : ℤ) := by rw [← Nat.cast_prod, Nat.prod_primeFactors_of_squarefree hbf]
   have hfalse : splitProd univ p z false = (a : ℤ) := by
     apply mul_right_cancel₀ (show (b : ℤ) ≠ 0 by exact_mod_cast hb.ne')
     have he := splitProd_mul univ p z
