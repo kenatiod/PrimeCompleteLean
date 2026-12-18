@@ -149,16 +149,63 @@ For capacity, the same Frobenius calculation for any norm-one unit gives
 and η^q = η⁻¹ in the nonsplit case. The formal capacity realization
 remains a separate task.
 
+## Positive split and whole-branch count assembly
+
+The input split is no longer an assumption:
+
+* `even_y_of_odd_x_of_not_four_dvd`: odd x gives even y for any Pell
+  parameter not divisible by 4, by expanding the equation with odd
+  coordinates and deriving 4 | D if y were odd.
+* `positive_pell_squarefree_split`: for positive squarefree D, put
+  m = (x-1)/2, t = y/2. The equation gives m(m+1) = D t².
+  Mathlib's positive squarefree decomposition gives m = a u²,
+  m+1 = b v². Coprimality makes ab squarefree; comparing the parity of
+  prime valuations in the two square-times-squarefree decompositions
+  gives ab = D, and cancellation plus positivity gives uv = t.
+* `exists_positive_pell_split`: for a product of distinct primes,
+  construct the Boolean vector z by membership of each prime in b.
+  This recovers the exact split products, with no input factorization
+  of the fundamental solution and no smoothness assumption.
+* `exists_forced_prime_of_odd_fundamental`: combine the preceding
+  theorem with the previously verified witness and index bridge.
+  Only an odd first coordinate of the fundamental solution is supplied.
+
+The separate `BranchExclusion.lean` imports the matrix and index-bound
+components. Its theorem `no_prime_complete_branch_of_filtered_kernel`
+states that, for a fundamental solution with odd x, trivial kernel of
+the matrix filtered by 2^(s+1) | N_q and Q.card < s, there is no positive
+index with both full Q-coverage and odd external smoothness. In particular
+take Q to be the odd complement. The condition does **not** claim that
+the filtered matrix is injective in general, nor does it exclude smooth
+pairs that lack required primes. It makes no use of Carmichael.
+
+### Example (integer calculation, not a Lean instance certificate)
+
+At r=8 take D=P₈/17=570570, whose prime columns are
+(2,3,5,7,11,13,19), and Q={17}. The nonzero rows of the matrix filtered
+at s=3 are, in external-then-internal order,
+
+    0 1 1 1 1 0 0
+    1 0 1 0 1 0 0
+    1 1 0 1 0 1 0
+    0 1 1 1 0 1 1
+    1 0 0 1 1 1 1
+    1 0 1 1 1 1 1
+    1 1 0 0 0 1 0
+
+The omitted internal row at 2 is zero. The integer determinant of this
+square submatrix is +1 (computed by exact Bareiss elimination), so the
+kernel over F₂ is trivial. Here (D/17)=1, N₁₇=16, (-D/17)=1; the
+filtered row requires 2^3 | n if 17 occurs. D is even, so every
+Pell x-coordinate is odd. The count bound allows at most one doubling
+layer since Q.card=1. The branch is therefore excluded. The example
+uses no computation of its fundamental solution; the determinant
+calculation has not yet been turned into a Lean certificate.
+
 ## Remaining work
 
-* Formalize the existence of the positive fundamental split for odd x₁.
-* Assemble the supplied witness/index theorem with the existing count
-  squeeze, and with the capacity squeeze once its local capacity
-  implication is formalized. The lower-index input itself is now
-  obtained from the explicit fundamental split, without a hypothesis
-  of fundamental-solution smoothness.
-* Prove the local order/capacity implications for the actual Pell unit
-  over finite fields.
+* Prove the local order/capacity implication and assemble the capacity
+  squeeze.
 * Formalize Lemma 11 (Carmichael and the exceptional/ramified cases) to
   discharge the primitive-witness input to Theorem 12 and Proposition 14.
 * Certify the computed rank/matching exclusions if integrating the filter
@@ -174,8 +221,10 @@ but cannot resolve smoothness of the fundamental solution.
 From the project checkout on the review branch:
 
 ```sh
-lake env lean PrimeComplete/Track2/CombinedCharacterMatrix.lean
-lake env lean PrimeComplete/Track2/PellIndexBounds.lean
+mkdir -p .lake/build/lib/lean/PrimeComplete/Track2
+lake env lean -o .lake/build/lib/lean/PrimeComplete/Track2/CombinedCharacterMatrix.olean PrimeComplete/Track2/CombinedCharacterMatrix.lean
+lake env lean -o .lake/build/lib/lean/PrimeComplete/Track2/PellIndexBounds.olean PrimeComplete/Track2/PellIndexBounds.lean
+lake env lean PrimeComplete/Track2/BranchExclusion.lean
 ```
 
 The source prints the transitive axiom dependencies of the main theorems.
@@ -191,4 +240,7 @@ Corrected [focused run 50352574519](https://github.com/kenatiod/PrimeCompleteLea
 [Focused run 50366100879](https://github.com/kenatiod/PrimeCompleteLean/actions/runs/50366100879) passed at source commit `73ba11f548132b905e7c3efbda5a201b8bd8f222`. Both new witness-extraction declarations, the original combined matrix theorem, and all eight audited index-bound declarations report exactly `propext`, `Classical.choice`, `Quot.sound`, with no `sorryAx`. The preceding run at `8b5cfe2b08dc0c9e2a6e04b8c3d3bd529e6deed0` failed because the two nonzero cases of `jacobiSym.trichotomy` were handled in reverse order; the corrected proof changes no theorem statement. At that commit the half-order proof and capacity realization were still on-paper targets; see the later verification below.
 
 
-[Focused run 50369238275](https://github.com/kenatiod/PrimeCompleteLean/actions/runs/50369238275) passed at source commit `25b21ce51cbb61a5e0a0bf9497e397076e6ca78f`. The five newly audited declarations (`modQuad_frobenius`, `reducedSplitUnit_half_order`, `reducePell_pow_two_of_dvd_y`, `forced_two_power_of_pell_split`, `exists_forced_prime_of_fundamental_split`), the three previously audited matrix declarations, and all eight audited index-bound declarations report exactly `propext`, `Classical.choice`, `Quot.sound`, with no `sorryAx`. The two intermediate runs failed on ambiguous multiplication rewrites in the dependent quadratic-algebra type and a missing explicit ring argument to `CharP.neg_one_ne_one`; no theorem statement or mathematical hypothesis was changed in the repairs. The final source establishes the required-prime lower-index bridge conditional only on the explicitly supplied positive fundamental split and matrix hypotheses. It does not yet derive that split from odd x₁, assemble the branch exclusion into a single declaration, or formalize the capacity and primitive-divisor inputs.
+[Focused run 50369238275](https://github.com/kenatiod/PrimeCompleteLean/actions/runs/50369238275) passed at source commit `25b21ce51cbb61a5e0a0bf9497e397076e6ca78f`. The five newly audited declarations (`modQuad_frobenius`, `reducedSplitUnit_half_order`, `reducePell_pow_two_of_dvd_y`, `forced_two_power_of_pell_split`, `exists_forced_prime_of_fundamental_split`), the three previously audited matrix declarations, and all eight audited index-bound declarations report exactly `propext`, `Classical.choice`, `Quot.sound`, with no `sorryAx`. The two intermediate runs failed on ambiguous multiplication rewrites in the dependent quadratic-algebra type and a missing explicit ring argument to `CharP.neg_one_ne_one`; no theorem statement or mathematical hypothesis was changed in the repairs. The final source establishes the required-prime lower-index bridge conditional only on the explicitly supplied positive fundamental split and matrix hypotheses. At that commit the split was not yet derived from odd x₁, and the count exclusion was not yet assembled in a single declaration (see the subsequent run). Capacity and primitive-divisor inputs remain separate tasks.
+
+
+[Focused run 50372089903](https://github.com/kenatiod/PrimeCompleteLean/actions/runs/50372089903) passed at source commit `fb455b5dc2bc141587bc3372637e02d5a59b53ae`. All 21 audited declarations, including the four new parity/split/odd-fundamental statements and `no_prime_complete_branch_of_filtered_kernel`, report exactly `propext`, `Classical.choice`, `Quot.sound`; none report `sorryAx`. Two intermediate checks failed due to successor notation, prime-divisor API/cast mismatches, then equality orientations. The repairs change no mathematical hypotheses. The workflow now emits the two component oleans and checks the assembly, without building production certificates. The entire local count-exclusion theorem is formalized; it still requires a trivial filtered-matrix kernel, an odd fundamental first coordinate, and the stated complement cardinality inequality.
