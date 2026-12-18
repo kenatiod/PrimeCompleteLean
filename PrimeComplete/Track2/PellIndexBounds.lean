@@ -467,7 +467,7 @@ theorem no_doubling_matching_of_capacity_shortage (s k : ℕ)
     apply hi
     apply hg
     apply Subtype.ext
-    exact congrArg Subtype.val he
+    exact congrArg (fun z : ↥(Q.filter (fun q => k+1 ≤ capacity q)) => z.1) he
   have hc : s-k ≤ (Q.filter (fun q => k+1 ≤ capacity q)).card := by
     simpa using Fintype.card_le_of_injective h hinj
   omega
