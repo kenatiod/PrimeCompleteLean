@@ -1,6 +1,9 @@
 import Mathlib.NumberTheory.LegendreSymbol.JacobiSymbol
 import Mathlib.LinearAlgebra.Matrix.ToLin
 import Mathlib.NumberTheory.Pell
+import Mathlib.Algebra.QuadraticAlgebra.Basic
+import Mathlib.FieldTheory.Finite.Basic
+import Mathlib.Algebra.CharP.Lemmas
 import Mathlib.Tactic
 
 /-!
@@ -531,6 +534,139 @@ theorem exists_obstructing_prime_of_fundamental_split
       (fun q hq => hdisj q ((mem_highTwoAdicComplement p Q s q).mp hq).1) hker h hb
   obtain ⟨hqQ, horder⟩ := (mem_highTwoAdicComplement p Q s q).mp hq
   exact ⟨q, hqQ, hqp, hq2, hd, horder, hD, hB, hA⟩
+
+/-- The split and nonsplit quadratic algebra are treated uniformly. -/
+abbrev ModQuad (D : ℤ) (q : ℕ) :=
+  QuadraticAlgebra (ZMod q) (D : ZMod q) 0
+
+private instance modQuadCharP (D : ℤ) (q : ℕ) : CharP (ModQuad D q) q where
+  cast_eq_zero_iff n := by
+    change (⟨(n : ZMod q), 0⟩ : ModQuad D q) = ⟨0, 0⟩ ↔ q ∣ n
+    simp [QuadraticAlgebra.ext_iff, ZMod.natCast_eq_zero_iff]
+
+private theorem quad_scalar_cancel {D : ℤ} {q : ℕ} [Fact q.Prime]
+    {c : ZMod q} (hc : c ≠ 0) {x y : ModQuad D q}
+    (h : algebraMap (ZMod q) (ModQuad D q) c * x =
+      algebraMap (ZMod q) (ModQuad D q) c * y) : x = y := by
+  apply QuadraticAlgebra.ext
+  · apply mul_left_cancel₀ hc
+    simpa using congrArg (fun z : ModQuad D q => z.re) h
+  · apply mul_left_cancel₀ hc
+    simpa using congrArg (fun z : ModQuad D q => z.im) h
+
+/-- Frobenius on the quadratic algebra, including when D is a square
+modulo q. No field or cyclic-group assumption on the algebra is made. -/
+theorem modQuad_frobenius (D : ℤ) (q : ℕ) [Fact q.Prime]
+    (hq2 : q ≠ 2) (z : ModQuad D q) :
+    z ^ q = ⟨z.re, (legendreSym q D : ZMod q) * z.im⟩ := by
+  let C := algebraMap (ZMod q) (ModQuad D q)
+  let T : ModQuad D q := ⟨0, 1⟩
+  have hodd := (Fact.out : q.Prime).eq_two_or_odd.resolve_left hq2
+  have hq : q = 2*(q/2)+1 := by omega
+  have hT2 : T^2 = C (D : ZMod q) := by
+    apply QuadraticAlgebra.ext <;> simp [T, C, pow_two]
+  have hTq : T^q = C (legendreSym q D : ZMod q) * T := by
+    calc
+      T^q = T^(2*(q/2)+1) := congrArg (fun n : ℕ => T^n) hq
+      _ = (T^2)^(q/2)*T := by rw [pow_succ, pow_mul]
+      _ = _ := by rw [hT2, ← map_pow, ← legendreSym.eq_pow]
+  have hz : z = C z.re + C z.im * T := by
+    apply QuadraticAlgebra.ext <;> simp [C, T]
+  calc
+    z^q = (C z.re + C z.im * T)^q := congrArg (fun x : ModQuad D q => x^q) hz
+    _ = C z.re ^ q + (C z.im * T)^q := add_pow_char _ _ q
+    _ = C z.re + C z.im * (C (legendreSym q D : ZMod q) * T) := by
+      rw [mul_pow, ← map_pow, ← map_pow, ZMod.pow_card, ZMod.pow_card, hTq]
+    _ = _ := by apply QuadraticAlgebra.ext <;> simp [C, T] <;> ring
+
+/-- The reduced Pell unit directly from its squarefree split. -/
+def reducedSplitUnit (q : ℕ) (a b u v : ℤ) : ModQuad (a*b) q :=
+  ⟨((b*v^2+a*u^2 : ℤ) : ZMod q), ((2*u*v : ℤ) : ZMod q)⟩
+
+/-- Denominator-free half-order identity. Only the nonsquare sign of b
+is needed, not the extra character condition on -D used by the external
+matrix rows. The split equation supplies the norm of the square root. -/
+theorem reducedSplitUnit_half_order (q : ℕ) [Fact q.Prime]
+    (hq2 : q ≠ 2) {a b u v : ℤ}
+    (h : a*u^2+1 = b*v^2) (hD : jacobiSym (a*b) q ≠ 0)
+    (hb : jacobiSym b q = -1) :
+    (reducedSplitUnit q a b u v)^(normOneOrder (a*b) q / 2) = -1 := by
+  let C := algebraMap (ZMod q) (ModQuad (a*b) q)
+  let e := reducedSplitUnit q a b u v
+  let w : ModQuad (a*b) q := ⟨((b*v : ℤ) : ZMod q), (u : ZMod q)⟩
+  let k := q/2
+  have hodd := (Fact.out : q.Prime).eq_two_or_odd.resolve_left hq2
+  have hq : q = 2*k+1 := by dsimp [k]; omega
+  have hqpos := (Fact.out : q.Prime).pos
+  have hbL : legendreSym q b = -1 := by rwa [jacobiSym.legendreSym.to_jacobiSym]
+  have hb0 : (b : ZMod q) ≠ 0 := by
+    intro hz
+    have h0 := (legendreSym.eq_zero_iff q b).mpr hz
+    rw [hbL] at h0
+    norm_num at h0
+  have hbpow : (b : ZMod q)^k = -1 := by
+    simpa [k, hbL] using (legendreSym.eq_pow q b).symm
+  have hs : (b : ZMod q)*(v : ZMod q)^2 - (a : ZMod q)*(u : ZMod q)^2 = 1 := by
+    have he := mod_eqs (q := q) h
+    linear_combination -he
+  have hw2 : w^2 = C (b : ZMod q) * e := by
+    apply QuadraticAlgebra.ext <;> simp [w, e, reducedSplitUnit, C, pow_two] <;> ring
+  have hwn : w * star w = C (b : ZMod q) := by
+    apply QuadraticAlgebra.ext
+    · simp [w, C]
+      linear_combination (b : ZMod q) * hs
+    · simp [w, C] <;> ring
+  have hcalc (j : ℕ) : w^(2*j) = C ((b : ZMod q)^j) * e^j := by
+    rw [pow_mul, hw2, mul_pow, map_pow]
+  have hDL : legendreSym q (a*b) ≠ 0 := by
+    rwa [jacobiSym.legendreSym.to_jacobiSym]
+  rcases (jacobiSym.trichotomy (a*b) q).resolve_left hD with hχ | hχ
+  · have hχL : legendreSym q (a*b) = 1 := by
+      rwa [jacobiSym.legendreSym.to_jacobiSym]
+    have hN : normOneOrder (a*b) q / 2 = k := by
+      unfold normOneOrder
+      rw [hχ]
+      omega
+    have hF : w^q = w := by
+      rw [modQuad_frobenius (a*b) q hq2 w, hχL]
+      simp [w]
+    have hmul : w^(q-1) * (w * star w) = w^q * star w := by
+      rw [← mul_assoc, ← pow_succ, show q-1+1=q by omega]
+    rw [hwn, hF, hwn] at hmul
+    have hwp : w^(q-1) = 1 := by
+      apply quad_scalar_cancel hb0
+      simpa [C, mul_comm] using hmul
+    have hwp' : w^(2*k) = 1 := by
+      rw [show 2*k=q-1 by omega, hwp]
+    rw [hcalc, hbpow, map_neg, map_one, neg_mul, one_mul] at hwp'
+    change e^(normOneOrder (a*b) q / 2) = -1
+    rw [hN]
+    exact neg_eq_iff_eq_neg.mp hwp'
+  · have hχL : legendreSym q (a*b) = -1 := by
+      rwa [jacobiSym.legendreSym.to_jacobiSym]
+    have hN : normOneOrder (a*b) q / 2 = k+1 := by
+      unfold normOneOrder
+      rw [hχ]
+      omega
+    have hF : w^q = star w := by
+      rw [modQuad_frobenius (a*b) q hq2 w, hχL]
+      simp [w]
+    have hwp : w^(2*(k+1)) = C (b : ZMod q) := by
+      rw [show 2*(k+1)=q+1 by omega, pow_succ, hF, mul_comm, hwn]
+    have hbpow' : (b : ZMod q)^(k+1) = -(b : ZMod q) := by
+      rw [pow_succ, hbpow, neg_one_mul]
+    rw [hcalc, hbpow', map_neg, neg_mul] at hwp
+    have he : -(e^(k+1)) = 1 := by
+      apply quad_scalar_cancel hb0
+      change C (b : ZMod q) * -(e^(k+1)) = C (b : ZMod q) * 1
+      rw [mul_neg, mul_one]
+      exact hwp
+    change e^(normOneOrder (a*b) q / 2) = -1
+    rw [hN]
+    exact neg_eq_iff_eq_neg.mp he
+
+#print axioms modQuad_frobenius
+#print axioms reducedSplitUnit_half_order
 
 #print axioms exists_obstructing_prime_of_trivial_kernel
 #print axioms exists_obstructing_prime_of_fundamental_split
