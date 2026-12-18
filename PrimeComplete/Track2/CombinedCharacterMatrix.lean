@@ -912,7 +912,7 @@ private theorem primeProdNat_squarefree (p : ι → ℕ)
     rw [(hp i).coprime_iff_not_dvd]
     intro hd
     obtain ⟨j, hj, hdj⟩ := ((hp i).prime.dvd_finsetProd_iff _).mp hd
-    have hij : i = j := hinj (((hp j).dvd_iff_eq (hp i).ne_one).mp hdj)
+    have hij : i = j := hinj (((hp j).dvd_iff_eq (hp i).ne_one).mp hdj).symm
     exact hi (hij.symm ▸ hj)
 
 /-- Recover the Boolean squarefree-part split for every positive odd-x
@@ -943,7 +943,7 @@ theorem exists_positive_pell_split (p : ι → ℕ)
       have hqd : q ∣ d := hqb.trans ⟨a, by rw [← hab, mul_comm]⟩
       obtain ⟨i, hi, hqi⟩ := (hqp.prime.dvd_finsetProd_iff _).mp hqd
       have hqeq := ((hp i).dvd_iff_eq hqp.ne_one).mp hqi
-      exact Finset.mem_image.mpr ⟨i, Finset.mem_filter.mpr ⟨hi, hqeq ▸ hqb⟩, hqeq.symm⟩
+      exact Finset.mem_image.mpr ⟨i, Finset.mem_filter.mpr ⟨hi, hqeq.symm ▸ hqb⟩, hqeq⟩
   have htrue : splitProd univ p z true = (b : ℤ) := by
     calc
       splitProd univ p z true = ∏ i ∈ T, (p i : ℤ) := by
