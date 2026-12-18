@@ -1,0 +1,302 @@
+import PrimeComplete.Track2.PrimitiveDivisors
+import Mathlib.NumberTheory.Padics.PadicVal.Basic
+import Mathlib.NumberTheory.ArithmeticFunction.Misc
+
+/-!
+# Prime-power matching and valuation lifting for Pell-Lucas sequences
+
+The prime-index theorem lifts to every prime power by taking powers of the
+base Pell solution. This needs no ordinary Carmichael existence hypothesis.
+-/
+
+namespace PrimeComplete.Track2
+
+open Finset
+variable {D : ℤ}
+
+theorem positive_pell_power (f : Pell.Solution₁ D) (hx : 1 < f.x)
+    (hy : 0 < f.y) (k : ℕ) (hk : 0 < k) :
+    1 < (f^k).x ∧ 0 < (f^k).y := by
+  have hxp := Pell.Solution₁.x_pow_pos (by omega : 0 < f.x) k
+  have hyp : 0 < (f^k).y := by
+    cases k with
+    | zero => omega
+    | succ k => exact Pell.Solution₁.y_pow_succ_pos (by omega : 0 < f.x) hy k
+  have hD := Pell.Solution₁.d_pos_of_one_lt_x hx
+  have he := (f^k).prop
+  have hpos := mul_pos hD (sq_pos_of_pos hyp)
+  refine ⟨?_, hyp⟩
+  by_contra! h
+  nlinarith [mul_nonneg hxp.le (show 0 ≤ 1-(f^k).x by omega)]
+
+/-- Apply the prime-index result to f^(p^k). The new prime has rank
+dividing p^(k+1) but not p^k, hence exactly p^(k+1). -/
+theorem unramified_primitive_at_prime_power (f : Pell.Solution₁ D)
+    (hx : 1 < f.x) (hy : 0 < f.y) (ho : Odd f.x)
+    (p k : ℕ) (hp : p.Prime) :
+    ∃ q, IndexBounds.UnramifiedPrimitive f (p^(k+1)) q := by
+  have hpk : 0 < p^k := pow_pos hp.pos _
+  obtain ⟨hxp, _⟩ := positive_pell_power f hx hy (p^k) hpk
+  have hop := IndexBounds.pell_x_pow_odd f ho (p^k)
+  obtain ⟨q, _, hq, hq2, hD, hd, he⟩ :=
+    unramified_primitive_at_prime_index (f^(p^k)) hxp hop p hp
+  letI : Fact q.Prime := ⟨hq⟩
+  rw [← pow_mul, ← pow_succ] at hd
+  have hnot : ¬ ((q : ℤ) ∣ (f^(p^k)).y) := by
+    simpa using he 1 (by decide) hp.one_lt
+  have hr := (pell_y_dvd_iff_rank_dvd q hq2 f _).mp hd
+  have hnr : ¬ pellRank f q ∣ p^k := by
+    intro h
+    exact hnot ((pell_y_dvd_iff_rank_dvd q hq2 f _).mpr h)
+  obtain ⟨j, hj, hjr⟩ := (Nat.dvd_prime_pow hp).mp hr
+  have hj' : j = k+1 := by
+    by_contra! h
+    apply hnr
+    rw [hjr]
+    exact pow_dvd_pow p (by omega)
+  have hre : pellRank f q = p^(k+1) := by simpa [hj'] using hjr
+  refine ⟨q, pow_pos hp.pos _, hq, hq2, hD, hd, ?_⟩
+  intro e hpos hlt hdiv
+  have h := (pell_y_dvd_iff_rank_dvd q hq2 f e).mp hdiv
+  rw [hre] at h
+  exact (not_le_of_gt hlt) (Nat.le_of_dvd hpos h)
+
+/-- Finite demands can be any selected divisors, provided each has an
+unramified primitive witness. The injection is certified by exact ranks. -/
+theorem selected_divisor_capacity_matching (f : Pell.Solution₁ D)
+    (n : ℕ) (S Q : Finset ℕ) (hS : ∀ d ∈ S, d ∣ n)
+    (hsmooth : IndexBounds.OddExternalSmooth D (f^n).y Q)
+    (hprimitive : ∀ d ∈ S, ∃ q, IndexBounds.UnramifiedPrimitive f d q) :
+    ∃ g : ↥S → ↥Q, Function.Injective g ∧
+      ∀ d, d.1 ∣ normOneOrder D (g d).1 / 2 := by
+  classical
+  have h : ∀ d : ↥S, ∃ q : ℕ, q ∈ Q ∧ IndexBounds.UnramifiedPrimitive f d.1 q := by
+    intro d
+    obtain ⟨q, hq⟩ := hprimitive d.1 d.2
+    refine ⟨q, ?_, hq⟩
+    exact hsmooth q hq.2.1 hq.2.2.1 hq.2.2.2.1
+      (hq.2.2.2.2.1.trans (IndexBounds.pell_y_dvd_of_dvd f (hS d.1 d.2)))
+  choose q hQ hprim using h
+  let g : ↥S → ↥Q := fun d => ⟨q d, hQ d⟩
+  refine ⟨g, ?_, fun d => primitive_rank_dvd_half_order f (hprim d)⟩
+  intro d e he
+  have hqe : q d = q e := congrArg Subtype.val he
+  apply Subtype.ext
+  rw [← pell_rank_eq_of_primitive f (hprim d), ← pell_rank_eq_of_primitive f (hprim e), hqe]
+
+/-- All prime-power divisors are admissible demands, without Carmichael. -/
+def primePowerDemands (n : ℕ) : Finset ℕ := n.divisors.filter IsPrimePow
+
+theorem prime_power_capacity_matching (f : Pell.Solution₁ D)
+    (hx : 1 < f.x) (hy : 0 < f.y) (ho : Odd f.x)
+    (n : ℕ) (Q : Finset ℕ)
+    (hsmooth : IndexBounds.OddExternalSmooth D (f^n).y Q) :
+    ∃ g : ↥(primePowerDemands n) → ↥Q, Function.Injective g ∧
+      ∀ d, d.1 ∣ normOneOrder D (g d).1 / 2 := by
+  apply selected_divisor_capacity_matching f n (primePowerDemands n) Q ?_ hsmooth
+  · intro d hd
+    exact Nat.dvd_of_mem_divisors (Finset.mem_filter.mp hd).1
+  · intro d hd
+    obtain ⟨p, k, hp, hk, rfl⟩ :=
+      (isPrimePow_nat_iff d).mp (Finset.mem_filter.mp hd).2
+    obtain ⟨j, rfl⟩ : ∃ j : ℕ, k = j+1 := ⟨k-1, by omega⟩
+    exact unramified_primitive_at_prime_power f hx hy ho p j hp
+
+theorem no_smooth_of_no_prime_power_matching (f : Pell.Solution₁ D)
+    (hx : 1 < f.x) (hy : 0 < f.y) (ho : Odd f.x)
+    (n : ℕ) (Q : Finset ℕ)
+    (hno : ¬ ∃ g : ↥(primePowerDemands n) → ↥Q, Function.Injective g ∧
+      ∀ d, d.1 ∣ normOneOrder D (g d).1 / 2) :
+    ¬ IndexBounds.OddExternalSmooth D (f^n).y Q := by
+  intro hs
+  exact hno (prime_power_capacity_matching f hx hy ho n Q hs)
+
+theorem prime_power_count_bound (f : Pell.Solution₁ D)
+    (hx : 1 < f.x) (hy : 0 < f.y) (ho : Odd f.x)
+    (n : ℕ) (Q : Finset ℕ)
+    (hs : IndexBounds.OddExternalSmooth D (f^n).y Q) :
+    (primePowerDemands n).card ≤ Q.card := by
+  obtain ⟨g, hg, _⟩ := prime_power_capacity_matching f hx hy ho n Q hs
+  simpa using Fintype.card_le_of_injective g hg
+
+/-- Injection of each prime and each of its exponents into the demand
+set. In particular the sum of the exponents is bounded by Q.card. -/
+theorem omega_le_prime_power_demands (n : ℕ) :
+    ArithmeticFunction.cardFactors n ≤ (primePowerDemands n).card := by
+  classical
+  let A := Σ p : ↥n.primeFactors, Fin (n.factorization p.1)
+  let g : A → ↥(primePowerDemands n) := fun z =>
+    ⟨z.1.1^(z.2.1+1), by
+      have hp := Nat.prime_of_mem_primeFactors z.1.2
+      have hn : n ≠ 0 := (Nat.mem_primeFactors.mp z.1.2).2.2
+      apply Finset.mem_filter.mpr
+      refine ⟨Nat.mem_divisors.mpr ⟨(hp.pow_dvd_iff_le_factorization hn).mpr
+        (by have := z.2.2; omega), hn⟩, ?_⟩
+      exact (isPrimePow_nat_iff _).mpr ⟨z.1.1, z.2.1+1, hp, by omega, rfl⟩⟩
+  have hg : Function.Injective g := by
+    rintro ⟨p,k⟩ ⟨q,l⟩ h
+    have he : p.1^(k.1+1) = q.1^(l.1+1) := congrArg Subtype.val h
+    have hp := Nat.prime_of_mem_primeFactors p.2
+    have hq := Nat.prime_of_mem_primeFactors q.2
+    have hpq : p.1 = q.1 := Nat.prime_eq_prime_of_dvd_pow hp hq (by
+      rw [← he, pow_succ]
+      exact dvd_mul_left _ _)
+    have hpeq : p = q := Subtype.ext hpq
+    subst q
+    have hkl : k.1+1 = l.1+1 := Nat.pow_right_injective hp.one_lt he
+    have hfin : k = l := Fin.ext (by omega)
+    subst l
+    rfl
+  have hc := Fintype.card_le_of_injective g hg
+  simpa [A, Fintype.card_sigma, ArithmeticFunction.cardFactors_eq_sum_factorization,
+    Finsupp.sum, Nat.support_factorization] using hc
+
+theorem omega_index_bound (f : Pell.Solution₁ D)
+    (hx : 1 < f.x) (hy : 0 < f.y) (ho : Odd f.x)
+    (n : ℕ) (Q : Finset ℕ)
+    (hs : IndexBounds.OddExternalSmooth D (f^n).y Q) :
+    ArithmeticFunction.cardFactors n ≤ Q.card :=
+  (omega_le_prime_power_demands n).trans (prime_power_count_bound f hx hy ho n Q hs)
+
+#print axioms unramified_primitive_at_prime_power
+#print axioms selected_divisor_capacity_matching
+#print axioms prime_power_capacity_matching
+#print axioms no_smooth_of_no_prime_power_matching
+#print axioms prime_power_count_bound
+#print axioms omega_le_prime_power_demands
+#print axioms omega_index_bound
+
+/-! ## Valuation lifting at an already occurring prime -/
+
+/-- Normalized Lucas multiplication identity, without quotients. -/
+theorem normalizedU_mul_index (f : Pell.Solution₁ D) (m k : ℕ) :
+    normalizedU f (m*k) =
+      normalizedU f m * normalizedU (normalizedPell f ^ m) k := by
+  have h := (normalized_pell_coordinates (normalizedPell f ^ m) k).2
+  rw [← pow_mul] at h
+  exact h
+
+/-- When a prime already divides U_m, its square divides the
+discriminant factor of the normalized base at m. -/
+theorem square_dvd_discriminant_of_normalized_dvd (f : Pell.Solution₁ D)
+    (q m : ℕ) (h : (q : ℤ) ∣ normalizedU f m) :
+    ((q*q : ℕ) : ℤ) ∣ (normalizedPell f ^ m).x^2-1 := by
+  have he := (normalizedPell f ^ m).prop
+  obtain ⟨a, ha⟩ := h
+  change (normalizedPell f ^ m).x^2 - (f.x^2-1)* (normalizedU f m)^2 = 1 at he
+  refine ⟨(f.x^2-1)*a^2, ?_⟩
+  push_cast
+  rw [ha] at he
+  linear_combination he
+
+/-- If q² divides the discriminant, U_q has one factor of q, for
+every prime q including 2 and 3. This is stronger than the generic
+ramified-prime lemma because it assumes a square divides the discriminant. -/
+theorem normalized_prime_single_of_square_discriminant (f : Pell.Solution₁ D)
+    (q : ℕ) [Fact q.Prime] (hΔ : ((q*q : ℕ) : ℤ) ∣ f.x^2-1) :
+    (q : ℤ) ∣ normalizedU f q ∧ ¬ (((q*q : ℕ) : ℤ) ∣ normalizedU f q) := by
+  have hΔq : (q : ℤ) ∣ f.x^2-1 := by
+    apply dvd_trans _ hΔ
+    push_cast
+    exact dvd_mul_right _ _
+  refine ⟨(normalized_ramified_dvd_iff f q hΔq q).mpr (dvd_refl _), ?_⟩
+  intro hbad
+  have he := (normalized_ramified_coordinates f (q*q) hΔ q).2
+  have hy0 := (ZMod.intCast_zmod_eq_zero_iff_dvd _ _).mpr hbad
+  rw [hy0, mul_zero] at he
+  have hzero : (((q : ℤ)*f.x^q : ℤ) : ZMod (q*q)) = 0 := by
+    push_cast
+    exact he.symm
+  have hdvd := (ZMod.intCast_zmod_eq_zero_iff_dvd _ _).mp hzero
+  obtain ⟨b, hb⟩ := hdvd
+  have hc : f.x^q = (q : ℤ)*b := by
+    apply mul_left_cancel₀ (show (q : ℤ) ≠ 0 by exact_mod_cast (Fact.out : q.Prime).ne_zero)
+    push_cast at hb
+    linear_combination hb
+  have hx0 := (ZMod.intCast_zmod_eq_zero_iff_dvd _ _).mpr (show (q : ℤ) ∣ f.x^q from ⟨b,hc⟩)
+  push_cast at hx0
+  have hxne : (f.x : ZMod q) ≠ 0 := by
+    intro hx
+    have hz := (ZMod.intCast_zmod_eq_zero_iff_dvd _ _).mpr hΔq
+    push_cast at hz
+    rw [hx] at hz
+    norm_num at hz
+  exact (pow_ne_zero _ hxne) hx0
+
+/-- Multiplicative valuation of nonzero integers. -/
+theorem padicValInt_mul_of_ne_zero (q : ℕ) [Fact q.Prime] {a b : ℤ}
+    (ha : a ≠ 0) (hb : b ≠ 0) :
+    padicValInt q (a*b) = padicValInt q a + padicValInt q b := by
+  unfold padicValInt
+  rw [Int.natAbs_mul, padicValNat.mul (Int.natAbs_ne_zero.mpr ha) (Int.natAbs_ne_zero.mpr hb)]
+
+theorem padicValInt_eq_one_of_single (q : ℕ) [Fact q.Prime] {a : ℤ}
+    (ha : a ≠ 0) (hd : (q : ℤ) ∣ a) (hs : ¬ (((q*q : ℕ) : ℤ) ∣ a)) :
+    padicValInt q a = 1 := by
+  have hn : a.natAbs ≠ 0 := Int.natAbs_ne_zero.mpr ha
+  have h1 : q ∣ a.natAbs := Int.ofNat_dvd_left.mp hd
+  have h2 : ¬ q^2 ∣ a.natAbs := by
+    intro h
+    apply hs
+    apply Int.ofNat_dvd_left.mpr
+    simpa [pow_two] using h
+  have hlow : 1 ≤ padicValNat q a.natAbs :=
+    one_le_padicValNat_of_dvd hn h1
+  have hhigh : ¬ 2 ≤ padicValNat q a.natAbs := by
+    intro h
+    exact h2 ((padicValNat_dvd_iff_le hn).mpr h)
+  unfold padicValInt
+  omega
+
+/-- One LTE step at a prime already occurring in the normalized Lucas
+sequence. Since the new discriminant has a square factor, this proof
+works also at 2 and 3. -/
+theorem normalized_lte_prime_step (f : Pell.Solution₁ D) (hx : 1 < f.x)
+    (q : ℕ) [Fact q.Prime] (m : ℕ) (hm : 0 < m)
+    (hd : (q : ℤ) ∣ normalizedU f m) :
+    padicValInt q (normalizedU f (m*q)) = padicValInt q (normalizedU f m)+1 := by
+  let a := normalizedPell f ^ m
+  have hxa : 1 < a.x := (positive_pell_power (normalizedPell f) hx (by change 0 < (1 : ℤ); decide) m hm).1
+  have hΔ := square_dvd_discriminant_of_normalized_dvd f q m hd
+  obtain ⟨h1,h2⟩ := normalized_prime_single_of_square_discriminant a q hΔ
+  have hUm : normalizedU f m ≠ 0 := by
+    have h := (normalizedU_growth f hx m).1
+    omega
+  have hUq : normalizedU a q ≠ 0 := by
+    have h := (normalizedU_growth a hxa q).1
+    have := (Fact.out : q.Prime).pos
+    omega
+  rw [normalizedU_mul_index, padicValInt_mul_of_ne_zero q hUm hUq,
+    padicValInt_eq_one_of_single q hUq h1 h2]
+
+/-- Multiplying the index by a number coprime to an already occurring
+prime leaves its valuation unchanged. -/
+theorem normalized_lte_coprime_step (f : Pell.Solution₁ D) (hx : 1 < f.x)
+    (q : ℕ) [Fact q.Prime] (m k : ℕ) (hm : 0 < m) (hk : 0 < k)
+    (hd : (q : ℤ) ∣ normalizedU f m) (hc : ¬ q ∣ k) :
+    padicValInt q (normalizedU f (m*k)) = padicValInt q (normalizedU f m) := by
+  let a := normalizedPell f ^ m
+  have hxa : 1 < a.x := (positive_pell_power (normalizedPell f) hx (by change 0 < (1 : ℤ); decide) m hm).1
+  have hΔ2 := square_dvd_discriminant_of_normalized_dvd f q m hd
+  have hΔq : (q : ℤ) ∣ a.x^2-1 := by
+    apply dvd_trans _ hΔ2
+    push_cast
+    exact dvd_mul_right _ _
+  have hnew : ¬ (q : ℤ) ∣ normalizedU a k := fun h =>
+    hc ((normalized_ramified_dvd_iff a q hΔq k).mp h)
+  have hUm : normalizedU f m ≠ 0 := by
+    have h := (normalizedU_growth f hx m).1
+    omega
+  have hUk : normalizedU a k ≠ 0 := by
+    have h := (normalizedU_growth a hxa k).1
+    omega
+  rw [normalizedU_mul_index, padicValInt_mul_of_ne_zero q hUm hUk]
+  rw [padicValInt.eq_zero_of_not_dvd hnew, add_zero]
+
+#print axioms normalizedU_mul_index
+#print axioms square_dvd_discriminant_of_normalized_dvd
+#print axioms normalized_prime_single_of_square_discriminant
+#print axioms normalized_lte_prime_step
+#print axioms normalized_lte_coprime_step
+
+end PrimeComplete.Track2

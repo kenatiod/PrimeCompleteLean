@@ -7,6 +7,7 @@ on:
       - 'PrimeComplete/Track2/PellIndexBounds.lean'
       - 'PrimeComplete/Track2/BranchExclusion.lean'
       - 'PrimeComplete/Track2/PrimitiveDivisors.lean'
+      - 'PrimeComplete/Track2/CarmichaelPell.lean'
       - '.github/workflows/track2-character-matrix.yml'
   workflow_dispatch:
 permissions:
@@ -29,7 +30,8 @@ jobs:
           lake env lean -o .lake/build/lib/lean/PrimeComplete/Track2/CombinedCharacterMatrix.olean PrimeComplete/Track2/CombinedCharacterMatrix.lean 2>&1 | tee track2-matrix.log
           lake env lean -o .lake/build/lib/lean/PrimeComplete/Track2/PellIndexBounds.olean PrimeComplete/Track2/PellIndexBounds.lean 2>&1 | tee -a track2-matrix.log
           lake env lean PrimeComplete/Track2/BranchExclusion.lean 2>&1 | tee -a track2-matrix.log
-          lake env lean PrimeComplete/Track2/PrimitiveDivisors.lean 2>&1 | tee -a track2-matrix.log
+          lake env lean -o .lake/build/lib/lean/PrimeComplete/Track2/PrimitiveDivisors.olean PrimeComplete/Track2/PrimitiveDivisors.lean 2>&1 | tee -a track2-matrix.log
+          lake env lean PrimeComplete/Track2/CarmichaelPell.lean 2>&1 | tee -a track2-matrix.log
           if grep -q 'sorryAx' track2-matrix.log; then exit 1; fi
       - uses: actions/upload-artifact@v4
         if: always()
