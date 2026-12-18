@@ -499,11 +499,9 @@ theorem normalized_valuation_formula (f : Pell.Solution₁ D)
     have hdiv : r*(n/r) = n := by
       obtain ⟨k, hk⟩ := h
       rw [hk, Nat.mul_div_cancel_left k hr]
-    have hk : 0 < n/r := by
-      by_contra! hz
-      have he : n/r = 0 := by omega
+    have hk : 0 < n/r := Nat.pos_of_ne_zero (fun he => by
       rw [he, mul_zero] at hdiv
-      omega
+      exact (Nat.ne_of_gt hn) hdiv.symm)
     have hd : (q : ℤ) ∣ normalizedU f r :=
       (normalizedU_dvd_iff_rank f ho q r).mpr (dvd_refl _)
     have ht := normalized_lte f hx q r (n/r) hr hk hd
@@ -533,7 +531,7 @@ theorem unramified_primitive_of_squarefree_seeds
   | h n ih =>
     by_cases hsq : ∀ p : ℕ, p.Prime → ¬ p*p ∣ n
     · exact hseed f hx hy ho n hn hsq
-    · push_neg at hsq
+    · push Not at hsq
       obtain ⟨p, hp, k, hk⟩ := hsq
       let d := p*k
       have hnd : n = d*p := by dsimp [d]; rw [hk]; ring
