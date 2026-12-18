@@ -202,8 +202,25 @@ layer since Q.card=1. The branch is therefore excluded. The example
 uses no computation of its fundamental solution; the determinant
 calculation has not yet been turned into a Lean certificate.
 
+### Parity scope (independent review)
+
+Odd fundamental x remains an explicit hypothesis of the assembled theorem.
+For squarefree D not congruent to 3 modulo 4, it is automatic: even x in
+x² − Dy² = 1 would give Dy² ≡ 3 (mod 4), forcing odd y and D ≡ 3 (mod 4).
+For D ≡ 3 (mod 4) with even fundamental x, only even indices yield pairs;
+at index 2k, m = D y_k² and m+1 = x_k², so b = 1 and the current
+character extraction does not apply. D = 15, with fundamental (4,1), gives
+the genuine order-three prime-complete pair (15,16). This case requires
+its own treatment. The separate Lean parity criterion and a Lean certificate
+for the D = 570570 example are next tasks.
+
+See [the milestone record](TRACK2_COUNT_EXCLUSION_MILESTONE.md) for the
+review, exact verification anchor, and remaining limitations.
+
 ## Remaining work
 
+* Formalize the parity criterion D ≢ 3 (mod 4) and certify the worked
+  example D = 570570, Q = {17}, s = 3 in Lean.
 * Prove the local order/capacity implication and assemble the capacity
   squeeze.
 * Formalize Lemma 11 (Carmichael and the exceptional/ramified cases) to
