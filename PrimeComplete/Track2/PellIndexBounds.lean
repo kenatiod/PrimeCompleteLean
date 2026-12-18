@@ -247,16 +247,20 @@ theorem no_smooth_index_of_forced_two_power (f : Pell.Solution₁ D)
   intro hsmooth
   exact (not_le_of_gt hbig) (two_power_index_bound f hx hy ho n s hn hpow Q hsmooth)
 
-/-- The branch-wide form, where the lower-index constraint must hold for
-every smooth candidate. -/
-theorem no_smooth_branch_of_forced_two_power (f : Pell.Solution₁ D)
+/-- The branch-wide count squeeze uses two different inputs: coverage
+of the required complement prime q₀ forces the lower index divisor,
+whereas smoothness provides the upper bound. It excludes every
+prime-complete candidate when q₀ is an odd required prime outside D.
+It does not assert that smooth candidates missing q₀ are excluded. -/
+theorem no_prime_complete_of_forced_two_power (f : Pell.Solution₁ D)
     (hx : 1 < f.x) (hy : 0 < f.y) (ho : Odd f.x) (s : ℕ)
-    (Q : Finset ℕ) (hbig : Q.card < s)
-    (hforced : ∀ n : ℕ, 0 < n → OddExternalSmooth D (f^n).y Q → 2^s ∣ n) :
-    ¬ ∃ n : ℕ, 0 < n ∧ OddExternalSmooth D (f^n).y Q := by
-  rintro ⟨n, hn, hs⟩
+    (Q : Finset ℕ) (q₀ : ℕ) (hbig : Q.card < s)
+    (hforced : ∀ n : ℕ, 0 < n → (q₀ : ℤ) ∣ (f^n).y → 2^s ∣ n) :
+    ¬ ∃ n : ℕ, 0 < n ∧ (q₀ : ℤ) ∣ (f^n).y ∧
+      OddExternalSmooth D (f^n).y Q := by
+  rintro ⟨n, hn, hq₀, hs⟩
   exact no_smooth_index_of_forced_two_power f hx hy ho n s hn Q hbig
-    (hforced n hn hs) hs
+    (hforced n hn hq₀) hs
 
 /-- Cyclic-group component of the local lower index constraint. A nonsquare
 power of a generator has an odd exponent. The finite-field realization
@@ -299,21 +303,23 @@ theorem doubling_capacity_assignment (a : Pell.Solution₁ D)
   obtain ⟨hp, h2, hD, hd⟩ := h j
   exact hlocal j.1 (f j).1 hp h2 hD hd
 
-/-- Branch-wide capacity squeeze. This elementary implication uses no
-primitive-divisor theorem. The local capacities and index lower bound are
-inputs to be supplied by the modular-order results. -/
-theorem no_smooth_branch_of_no_doubling_matching (f : Pell.Solution₁ D)
+/-- Branch-wide capacity squeeze. Coverage of q₀ supplies the lower
+index constraint; smoothness supplies the injective assignment of
+doubling factors. This elementary implication uses no primitive-divisor
+theorem. It excludes prime-complete candidates, not every smooth pair. -/
+theorem no_prime_complete_of_no_doubling_matching (f : Pell.Solution₁ D)
     (hx : 1 < f.x) (hy : 0 < f.y) (ho : Odd f.x) (s : ℕ)
-    (Q : Finset ℕ) (capacity : ℕ → ℕ)
-    (hforced : ∀ n : ℕ, 0 < n → OddExternalSmooth D (f^n).y Q → 2^s ∣ n)
+    (Q : Finset ℕ) (q₀ : ℕ) (capacity : ℕ → ℕ)
+    (hforced : ∀ n : ℕ, 0 < n → (q₀ : ℤ) ∣ (f^n).y → 2^s ∣ n)
     (hlocal : ∀ k : ℕ, 0 < k → ∀ j q : ℕ,
       q.Prime → q ≠ 2 → ¬ ((q : ℤ) ∣ D) →
       (q : ℤ) ∣ doubleX (f^k) j → j+1 ≤ capacity q)
     (hno : ¬ ∃ g : Fin s → ↥Q, Function.Injective g ∧
       ∀ j, j.1+1 ≤ capacity (g j).1) :
-    ¬ ∃ n : ℕ, 0 < n ∧ OddExternalSmooth D (f^n).y Q := by
-  rintro ⟨n, hn, hs⟩
-  obtain ⟨k, hk⟩ := hforced n hn hs
+    ¬ ∃ n : ℕ, 0 < n ∧ (q₀ : ℤ) ∣ (f^n).y ∧
+      OddExternalSmooth D (f^n).y Q := by
+  rintro ⟨n, hn, hq₀, hs⟩
+  obtain ⟨k, hk⟩ := hforced n hn hq₀
   have hkpos : 0 < k := by
     by_contra! h
     have he : k = 0 := by omega
@@ -430,10 +436,10 @@ theorem no_smooth_of_no_divisor_matching (f : Pell.Solution₁ D) (n : ℕ)
 
 #print axioms two_power_index_bound
 #print axioms no_smooth_index_of_forced_two_power
-#print axioms no_smooth_branch_of_forced_two_power
+#print axioms no_prime_complete_of_forced_two_power
 #print axioms forced_two_power_of_nonsquare
 #print axioms doubling_capacity_assignment
-#print axioms no_smooth_branch_of_no_doubling_matching
+#print axioms no_prime_complete_of_no_doubling_matching
 #print axioms divisor_count_of_primitive
 #print axioms no_smooth_of_no_divisor_matching
 
