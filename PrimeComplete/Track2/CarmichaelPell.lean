@@ -299,4 +299,128 @@ theorem normalized_lte_coprime_step (f : Pell.Solution₁ D) (hx : 1 < f.x)
 #print axioms normalized_lte_prime_step
 #print axioms normalized_lte_coprime_step
 
+/-! ## Further unconditional mixed-index demands -/
+
+/-- If p already divides d, a primitive prime at index d for the powered
+base f^p has rank exactly d*p for the original base f. Thus existence
+at a seed index extends along its existing prime support. -/
+theorem unramified_primitive_mul_prime (f : Pell.Solution₁ D)
+    (d p q : ℕ) (hp : p.Prime) (hpd : p ∣ d)
+    (h : IndexBounds.UnramifiedPrimitive (f^p) d q) :
+    IndexBounds.UnramifiedPrimitive f (d*p) q := by
+  have hbase := pell_rank_eq_of_primitive (f^p) h
+  obtain ⟨hdpos, hq, hq2, hD, hdiv, he⟩ := h
+  letI : Fact q.Prime := ⟨hq⟩
+  have hdp : (q : ℤ) ∣ (f^(d*p)).y := by
+    rw [Nat.mul_comm d p, pow_mul]
+    exact hdiv
+  have hr := (pell_y_dvd_iff_rank_dvd q hq2 f _).mp hdp
+  have hdR : d ∣ pellRank f q := by
+    have hh : (q : ℤ) ∣ ((f^p)^(pellRank f q)).y := by
+      rw [← pow_mul]
+      exact (pell_y_dvd_iff_rank_dvd q hq2 f _).mpr ⟨p, by ring⟩
+    have hh' := (pell_y_dvd_iff_rank_dvd q hq2 (f^p) _).mp hh
+    rwa [hbase] at hh'
+  obtain ⟨c, hc⟩ := hdR
+  obtain ⟨t, ht⟩ := hr
+  have hcp : c ∣ p := by
+    refine ⟨t, ?_⟩
+    apply mul_left_cancel₀ (Nat.ne_of_gt hdpos)
+    calc
+      d*p = pellRank f q*t := ht
+      _ = d*(c*t) := by rw [hc, Nat.mul_assoc]
+  have hR : pellRank f q = d*p := by
+    rcases (Nat.dvd_prime hp).mp hcp with h1 | h2
+    · obtain ⟨k, hk⟩ := hpd
+      have hkpos : 0 < k := by
+        by_contra! h
+        have hz : k = 0 := by omega
+        simp [hz] at hk
+        omega
+      have hkl : k < d := by
+        have hmul := Nat.mul_le_mul_right k hp.two_le
+        omega
+      have hbad : (q : ℤ) ∣ ((f^p)^k).y := by
+        rw [← pow_mul, ← hk]
+        apply (pell_y_dvd_iff_rank_dvd q hq2 f d).mpr
+        rw [hc, h1, mul_one] <;> exact dvd_refl _
+      exact False.elim (he k hkpos hkl hbad)
+    · simpa [h2] using hc
+  refine ⟨Nat.mul_pos hdpos hp.pos, hq, hq2, hD, hdp, ?_⟩
+  intro e hepos helt hed
+  have hh := (pell_y_dvd_iff_rank_dvd q hq2 f e).mp hed
+  rw [hR] at hh
+  exact (not_le_of_gt helt) (Nat.le_of_dvd hepos hh)
+
+/-- The explicit primitive witness at 6 extends to every 2^a*3^b
+with a,b positive. No general primitive-divisor existence is used. -/
+theorem unramified_primitive_at_two_three_powers (f : Pell.Solution₁ D)
+    (hx : 1 < f.x) (hy : 0 < f.y) (a b : ℕ) :
+    ∃ q, IndexBounds.UnramifiedPrimitive f (2^(a+1)*3^(b+1)) q := by
+  induction a generalizing f with
+  | zero =>
+    induction b generalizing f with
+    | zero => simpa using unramified_primitive_six f hx
+    | succ b ih =>
+      obtain ⟨hxp, hyp⟩ := positive_pell_power f hx hy 3 (by decide)
+      obtain ⟨q, hq⟩ := ih (f^3) hxp hyp
+      have hd : 3 ∣ 2^(0+1)*3^(b+1) := by
+        rw [pow_succ (3 : ℕ) b]
+        exact ⟨2^(0+1)*3^b, by ring⟩
+      have h := unramified_primitive_mul_prime f _ 3 q (by decide) hd hq
+      refine ⟨q, ?_⟩
+      rw [show 2^(0+1)*3^(b+1+1) = (2^(0+1)*3^(b+1))*3 by
+        rw [pow_succ (3 : ℕ) (b+1)]; ring]
+      exact h
+  | succ a ih =>
+    obtain ⟨hxp, hyp⟩ := positive_pell_power f hx hy 2 (by decide)
+    obtain ⟨q, hq⟩ := ih (f^2) hxp hyp
+    have hd : 2 ∣ 2^(a+1)*3^(b+1) := by
+      rw [pow_succ (2 : ℕ) a]
+      exact ⟨2^a*3^(b+1), by ring⟩
+    have h := unramified_primitive_mul_prime f _ 2 q Nat.prime_two hd hq
+    refine ⟨q, ?_⟩
+    rw [show 2^(a+1+1)*3^(b+1) = (2^(a+1)*3^(b+1))*2 by
+      rw [pow_succ (2 : ℕ) (a+1)]; ring]
+    exact h
+
+/-- Unconditional demand set: all prime powers and the entire positive
+2-by-3 exponent grid present in n. The existential is finite, bounded by
+the two valuations of n. -/
+def extendedDemands (n : ℕ) : Finset ℕ :=
+  n.divisors.filter fun d => IsPrimePow d ∨
+    ∃ a : Fin (n.factorization 2), ∃ b : Fin (n.factorization 3),
+      d = 2^(a.val+1)*3^(b.val+1)
+
+theorem extended_capacity_matching (f : Pell.Solution₁ D)
+    (hx : 1 < f.x) (hy : 0 < f.y) (ho : Odd f.x)
+    (n : ℕ) (Q : Finset ℕ)
+    (hs : IndexBounds.OddExternalSmooth D (f^n).y Q) :
+    ∃ g : ↥(extendedDemands n) → ↥Q, Function.Injective g ∧
+      ∀ d, d.1 ∣ normOneOrder D (g d).1 / 2 := by
+  refine selected_divisor_capacity_matching f n (extendedDemands n) Q ?_ hs ?_
+  · intro d hd
+    exact Nat.dvd_of_mem_divisors (Finset.mem_filter.mp hd).1
+  · intro d hd
+    rcases (Finset.mem_filter.mp hd).2 with hp | ⟨a,b,he⟩
+    · obtain ⟨p,k,hp,hk,rfl⟩ := (isPrimePow_nat_iff d).mp hp
+      obtain ⟨j,rfl⟩ : ∃ j : ℕ, k = j+1 := ⟨k-1, by omega⟩
+      exact unramified_primitive_at_prime_power f hx hy ho p j hp
+    · rw [he]
+      exact unramified_primitive_at_two_three_powers f hx hy a.val b.val
+
+theorem no_smooth_of_no_extended_matching (f : Pell.Solution₁ D)
+    (hx : 1 < f.x) (hy : 0 < f.y) (ho : Odd f.x)
+    (n : ℕ) (Q : Finset ℕ)
+    (hno : ¬ ∃ g : ↥(extendedDemands n) → ↥Q, Function.Injective g ∧
+      ∀ d, d.1 ∣ normOneOrder D (g d).1 / 2) :
+    ¬ IndexBounds.OddExternalSmooth D (f^n).y Q :=
+  fun hs => hno (extended_capacity_matching f hx hy ho n Q hs)
+
+#print axioms unramified_primitive_mul_prime
+#print axioms unramified_primitive_at_two_three_powers
+#print axioms extended_capacity_matching
+#print axioms no_smooth_of_no_extended_matching
+
+
 end PrimeComplete.Track2
