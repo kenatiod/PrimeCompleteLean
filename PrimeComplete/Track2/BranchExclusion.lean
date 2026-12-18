@@ -125,11 +125,15 @@ private theorem branch570570_external_entry (j : Fin 7) :
   fin_cases j <;>
     norm_num [branch570570Primes, branch570570ExternalRow, charBit] <;> decide
 
+private theorem branch570570_sum_fin7 (g : Fin 7 → F2) :
+    (∑ j, g j) = g 0 + (g 1 + (g 2 + (g 3 + (g 4 + (g 5 + g 6))))) := by
+  simp [Fin.sum_univ_succ] <;> rfl
+
 set_option maxHeartbeats 3000000 in
 private theorem branch570570_internal_entry (i j : Fin 7) :
     internalEntry branch570570Primes i j = branch570570InternalRows i j := by
   unfold internalEntry
-  simp only [internalDiag, branch570570_sum_erase, Fin.sum_univ_succ]
+  simp only [internalDiag, branch570570_sum_erase, branch570570_sum_fin7]
   fin_cases i <;> fin_cases j <;>
     norm_num [branch570570Primes, branch570570InternalRows, charBit] <;> decide
 
