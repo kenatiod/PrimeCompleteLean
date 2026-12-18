@@ -67,6 +67,16 @@ obtain 2^s dividing n. This is a correction to the intended interface,
 not a claim that the former conditional Lean implications were logically
 invalid.
 
+The same branch gives an example with a genuinely failing character row:
+raise the order to 15 (p_r = 47). For q₀ = 47, D ≡ 45, b₁ = 1309 ≡ 40
+modulo 47, so (-D/47) = +1 and (b₁/47) = -1. The norm-one group order is
+48; Proposition 8 forces 8 dividing n whenever this q₀ is present.
+Direct modular recurrence from (x₁,y₁) ≡ (38,17) gives the first eight
+y-coordinates modulo 47 as 17, 23, 39, 27, 39, 23, 17, 0. The smooth
+index-one candidate still exists and omits 47. This illustrates why the
+required-prime hypothesis cannot be replaced by smoothness even when the
+actual character obstruction applies.
+
 ## Remaining work
 
 * Extract a failing required prime q₀ from the fundamental split and the
@@ -101,3 +111,5 @@ This focused build does not build the large production certificate tree.
 ## Verification record
 
 Focused [GitHub Actions run 50350525134](https://github.com/kenatiod/PrimeCompleteLean/actions/runs/50350525134) passed on 18 December 2026 at source commit `916e4d41f3e928f6bb3cd5a7fe90d1dd7c9824f6`. The existing character-matrix theorem and all eight audited index-bound theorems report exactly `propext`, `Classical.choice`, `Quot.sound`; none report `sorryAx`. This was the pre-correction source. The subsequent correction replaces the two branch-wide theorems to distinguish required-prime coverage from smoothness. The elementary upper bound, group argument and general divisor matching are unchanged.
+
+Corrected [focused run 50352574519](https://github.com/kenatiod/PrimeCompleteLean/actions/runs/50352574519) passed at source commit `7e009fba2a5be28881ca2088d81d04e38485cff1`. The corrected count and capacity exclusions and the six other audited index-bound declarations report exactly `propext`, `Classical.choice`, `Quot.sound`; no `sorryAx`. This is the focused check, not an entire production certificate-tree replay.
