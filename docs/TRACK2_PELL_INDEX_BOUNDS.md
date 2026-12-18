@@ -99,41 +99,64 @@ Neither witness theorem assumes the fundamental solution is smooth or
 has full support. Coverage of the witness prime will be used only in
 the candidate to which the lower-index bound is applied.
 
-### Alternative finite-field proof (on paper, not yet formalized)
+### Denominator-free finite-field proof
 
-Cyclicity of the norm-one group is not needed. Let q be an odd prime
-outside D = ab, with (b/q) = -1, and let R = F_q[T]/(T²-D).
-Write χ = (D/q), N = q-χ and w = v+(u/b)T. The split identity gives
-w times its conjugate = 1/b, so w is a unit. The reduced Pell unit
-η = x₁ + y₁T = b w² (where x₁ = 2bv²-1 and y₁ = 2uv).
+Claude's review confirms the preceding half-order calculation and simplifies
+it. Let q be an odd prime outside D = ab with (b/q) = -1, and let
+R = F_q[T]/(T²-D). Set χ = (D/q), N = q-χ. The extra sign (-D/q) = +1
+is needed by the external row but not by the half-order identity itself.
+The integer numerator w = bv+uT satisfies
 
-Frobenius and Euler's criterion give T^q = χT. Thus if χ = +1,
-w^(q-1) = 1; if χ = -1, w^(q+1) = 1/b. In both cases
+    w² = b η,     w * conjugate(w) = b,
+    η = (bv²+au²) + 2uvT.
 
-    η^(N/2) = b^((q-1)/2) = -1.
+Frobenius and Euler's criterion give T^q = χT. In the split case w^q=w,
+so w^(q-1)=1 by cancellation of the invertible scalar b. In the nonsplit
+case w^q=conjugate(w), so w^(q+1)=b. In each case, using
+b^((q-1)/2) = -1 in F_q,
 
-In particular η^N = 1 but η^(N/2) ≠ 1, so the order of η has the full
-2-part of N. If q divides y_n then η^n is scalar of norm one,
-hence η^(2n) = 1. Therefore 2^(s+1) | N implies 2^s | n whenever
-the witness q divides y_n. The identity works in the split algebra
-as well as the nonsplit field. A separate exhaustive residue-class check
-for odd primes through 47 tested 93,568 nonsplit and 88,656 split
-admissible tuples with no failures. This is a sanity check, not a proof.
-The argument should simplify the remaining
-finite-field Lean development; it does not eliminate the need to
-formalize the quadratic algebra, Frobenius, or the norm/power map.
+    η^(N/2) = -1.
 
-For capacity, the same Frobenius calculation for any norm-one unit
-gives η^N = 1 without the nonsquare assumption: η^q = η in the
-split case and η^q = η⁻¹ in the nonsplit case.
+Both cases are implemented uniformly by Mathlib's two-coordinate
+`QuadraticAlgebra (ZMod q) (D : ZMod q) 0`. There is no irreducibility
+assumption and no cyclicity theorem. The local characteristic and the
+Frobenius formula are proved explicitly. If q divides y_n, then the
+reduced Pell power is scalar of norm one, so η^(2n)=1. The element order
+divides N but not N/2; the quotient of N by that order must be odd.
+Thus 2^(s+1) | N implies 2^s | n. This uses order of a single monoid
+element, not cyclicity or the cardinality of a norm-one group.
+
+* `modQuad_frobenius`: coordinate form of Frobenius.
+* `reducedSplitUnit_half_order`: the denominator-free identity, requiring
+  only nonzero character of D and the nonsquare character of b.
+* `reducePell_pow_two_of_dvd_y`: reduction is multiplicative; coverage of
+  q forces the square of that Pell power to be one.
+* `two_power_dvd_of_half_order`: the elementary period-divisibility step.
+* `forced_two_power_of_pell_split`: the lower-index result on actual
+  Pell powers. The x-coordinate equality is derived from the split,
+  y-coordinate equality and positivity.
+* `exists_forced_prime_of_fundamental_split`: combines the filtered
+  matrix with the local lower-index theorem, providing exactly the
+  required-prime input for the two existing branch exclusion theorems.
+
+The preceding on-paper computation was checked over 182,224 admissible
+residue-class tuples through q=47 by GPT-6. Claude independently reports
+755,900 checks of actual positive splits with m < 20,000 and q < 400,
+including 369,282 with (-D/q) = -1. These checks are not used in the proof.
+
+For capacity, the same Frobenius calculation for any norm-one unit gives
+η^N = 1 without the nonsquare assumption: η^q = η in the split case
+and η^q = η⁻¹ in the nonsplit case. The formal capacity realization
+remains a separate task.
 
 ## Remaining work
 
 * Formalize the existence of the positive fundamental split for odd x₁.
-* Realize the Pell unit in the quadratic algebra modulo the extracted
-  q₀. Prove the half-order identity above (or use the previous abstract
-  nonsquare group theorem) to discharge the required-prime lower-index
-  input to Theorem 15.
+* Assemble the supplied witness/index theorem with the existing count
+  squeeze, and with the capacity squeeze once its local capacity
+  implication is formalized. The lower-index input itself is now
+  obtained from the explicit fundamental split, without a hypothesis
+  of fundamental-solution smoothness.
 * Prove the local order/capacity implications for the actual Pell unit
   over finite fields.
 * Formalize Lemma 11 (Carmichael and the exceptional/ramified cases) to
@@ -165,4 +188,7 @@ Focused [GitHub Actions run 50350525134](https://github.com/kenatiod/PrimeComple
 Corrected [focused run 50352574519](https://github.com/kenatiod/PrimeCompleteLean/actions/runs/50352574519) passed at source commit `7e009fba2a5be28881ca2088d81d04e38485cff1`. The corrected count and capacity exclusions and the six other audited index-bound declarations report exactly `propext`, `Classical.choice`, `Quot.sound`; no `sorryAx`. This is the focused check, not an entire production certificate-tree replay.
 
 
-[Focused run 50366100879](https://github.com/kenatiod/PrimeCompleteLean/actions/runs/50366100879) passed at source commit `73ba11f548132b905e7c3efbda5a201b8bd8f222`. Both new witness-extraction declarations, the original combined matrix theorem, and all eight audited index-bound declarations report exactly `propext`, `Classical.choice`, `Quot.sound`, with no `sorryAx`. The preceding run at `8b5cfe2b08dc0c9e2a6e04b8c3d3bd529e6deed0` failed because the two nonzero cases of `jacobiSym.trichotomy` were handled in reverse order; the corrected proof changes no theorem statement. The half-order proof and capacity realization described above remain on-paper targets, not certified declarations.
+[Focused run 50366100879](https://github.com/kenatiod/PrimeCompleteLean/actions/runs/50366100879) passed at source commit `73ba11f548132b905e7c3efbda5a201b8bd8f222`. Both new witness-extraction declarations, the original combined matrix theorem, and all eight audited index-bound declarations report exactly `propext`, `Classical.choice`, `Quot.sound`, with no `sorryAx`. The preceding run at `8b5cfe2b08dc0c9e2a6e04b8c3d3bd529e6deed0` failed because the two nonzero cases of `jacobiSym.trichotomy` were handled in reverse order; the corrected proof changes no theorem statement. At that commit the half-order proof and capacity realization were still on-paper targets; see the later verification below.
+
+
+[Focused run 50369238275](https://github.com/kenatiod/PrimeCompleteLean/actions/runs/50369238275) passed at source commit `25b21ce51cbb61a5e0a0bf9497e397076e6ca78f`. The five newly audited declarations (`modQuad_frobenius`, `reducedSplitUnit_half_order`, `reducePell_pow_two_of_dvd_y`, `forced_two_power_of_pell_split`, `exists_forced_prime_of_fundamental_split`), the three previously audited matrix declarations, and all eight audited index-bound declarations report exactly `propext`, `Classical.choice`, `Quot.sound`, with no `sorryAx`. The two intermediate runs failed on ambiguous multiplication rewrites in the dependent quadratic-algebra type and a missing explicit ring argument to `CharP.neg_one_ne_one`; no theorem statement or mathematical hypothesis was changed in the repairs. The final source establishes the required-prime lower-index bridge conditional only on the explicitly supplied positive fundamental split and matrix hypotheses. It does not yet derive that split from odd x₁, assemble the branch exclusion into a single declaration, or formalize the capacity and primitive-divisor inputs.
