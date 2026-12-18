@@ -78,3 +78,7 @@ lake env lean PrimeComplete/Track2/PellIndexBounds.lean
 
 The source prints the transitive axiom dependencies of the main theorems.
 This focused build does not build the large production certificate tree.
+
+## Verification record
+
+Focused [GitHub Actions run 50350525134](https://github.com/kenatiod/PrimeCompleteLean/actions/runs/50350525134) passed on 18 December 2026 at source commit `916e4d41f3e928f6bb3cd5a7fe90d1dd7c9824f6`. The existing character-matrix theorem and all eight audited index-bound theorems report exactly `propext`, `Classical.choice`, `Quot.sound`; none report `sorryAx`. Subsequent documentation-only commits do not change the Lean source.
