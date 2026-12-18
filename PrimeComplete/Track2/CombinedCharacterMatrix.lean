@@ -757,8 +757,8 @@ theorem forced_two_power_of_pell_split (q : ℕ) [Fact q.Prime]
   letI : Fact (2 < q) := ⟨hqgt⟩
   have hne : e^k ≠ 1 := by
     rw [hhalf]
-    exact CharP.neg_one_ne_one q
-  have hfull : e^(2*k) = 1 := by rw [mul_comm, pow_mul, hhalf]; norm_num
+    exact CharP.neg_one_ne_one (ModQuad (a*b) q) q
+  have hfull : e^(2*k) = 1 := by rw [mul_comm 2 k, pow_mul, hhalf]; norm_num
   have hNk : normOneOrder (a*b) q = 2*k := by
     dsimp [k]
     unfold normOneOrder
