@@ -12,7 +12,11 @@ divisor of a primorial and `Q` consists of its odd complement primes,
 smoothness of the corresponding pair supplies this condition. The theorem
 `oddExternalSmooth_of_prime_support` constructs precisely this filtered
 set from a finite prime support of `Y`. Full support is NOT assumed by the
-upper bounds.
+upper bounds. The lower bound, by contrast, comes from the presence of a
+specified odd complement prime q₀. The corrected branch exclusions combine
+`(q₀ : ℤ) ∣ (f^n).y` with `OddExternalSmooth`. A prime-complete candidate
+must satisfy both when q₀ lies in the odd complement of D. Smooth pairs
+that omit q₀ are not excluded by these theorems.
 
 The elementary part uses actual Mathlib Pell solutions and their powers.
 If the positive solution has odd first coordinate, every positive power
@@ -28,8 +32,8 @@ from Fin s into Q, not just an informal counting argument.
 | Addendum | Lean declaration in PellIndexBounds.lean | Inputs beyond the stated Pell/support hypotheses |
 |---|---|---|
 | Corollary 13 | `two_power_index_bound` | None |
-| Theorem 15, count squeeze | `no_smooth_branch_of_forced_two_power` | Forced divisibility 2^s of every smooth candidate index |
-| Theorem 15, capacity squeeze | `no_smooth_branch_of_no_doubling_matching` | Forced divisibility and local doubling capacity implication |
+| Theorem 15, count squeeze | `no_prime_complete_of_forced_two_power` | Required prime q₀: its presence forces 2^s to divide the index |
+| Theorem 15, capacity squeeze | `no_prime_complete_of_no_doubling_matching` | Required prime q₀: its presence forces 2^s to divide the index, plus local doubling capacity implication |
 | Two-adic local order argument | `forced_two_power_of_nonsquare` | Abstract group generator power, nonsquare and group-order hypotheses; not yet the finite-field realization |
 | Theorem 12 | `divisor_count_of_primitive` | Unramified primitive witnesses at each nontrivial divisor |
 | Proposition 14 | `divisor_capacity_matching` | Same primitive witnesses and rank-divides-capacity implication |
@@ -50,11 +54,26 @@ Thus 2^(j+2) divides N_q, so j+1 <= v_2(M_q). The matching interface is
 parameterized by that implication, rather than postulating it as a Lean
 axiom. The general divisor matching uses d | M_q instead.
 
+## Review correction
+
+Claude identified a mismatch between the former branch hypotheses and the
+character argument: smoothness alone does not require the presence of the
+particular obstructing prime. For example, D = 255255 at order 9 has odd
+complement {19, 23}; x₁ = 1267111, y₁ = 2508 gives m = 633555, a smooth
+candidate that omits 23. The corrected theorems explicitly assume q₀ divides
+the candidate y-coordinate before applying the lower-index constraint.
+The proof scripts use that hypothesis, not the smoothness hypothesis, to
+obtain 2^s dividing n. This is a correction to the intended interface,
+not a claim that the former conditional Lean implications were logically
+invalid.
+
 ## Remaining work
 
-* Connect the fundamental split and filtered character matrix H^(t) to the
-  forced index divisibility via the finite-field norm-one group; this is
-  the remaining arithmetic bridge for the full statement of Theorem 15.
+* Extract a failing required prime q₀ from the fundamental split and the
+  trivial kernel of H^(t), using the internal rows at index one.
+* For that q₀, construct the finite-field norm-one group and prove the
+  nonsquare/order implication, so q₀ dividing y_n forces 2^s dividing n.
+  These are the two parts of the remaining lower-index bridge for Theorem 15.
 * Prove the local order/capacity implications for the actual Pell unit
   over finite fields.
 * Formalize Lemma 11 (Carmichael and the exceptional/ramified cases) to
@@ -81,4 +100,4 @@ This focused build does not build the large production certificate tree.
 
 ## Verification record
 
-Focused [GitHub Actions run 50350525134](https://github.com/kenatiod/PrimeCompleteLean/actions/runs/50350525134) passed on 18 December 2026 at source commit `916e4d41f3e928f6bb3cd5a7fe90d1dd7c9824f6`. The existing character-matrix theorem and all eight audited index-bound theorems report exactly `propext`, `Classical.choice`, `Quot.sound`; none report `sorryAx`. Subsequent documentation-only commits do not change the Lean source.
+Focused [GitHub Actions run 50350525134](https://github.com/kenatiod/PrimeCompleteLean/actions/runs/50350525134) passed on 18 December 2026 at source commit `916e4d41f3e928f6bb3cd5a7fe90d1dd7c9824f6`. The existing character-matrix theorem and all eight audited index-bound theorems report exactly `propext`, `Classical.choice`, `Quot.sound`; none report `sorryAx`. This was the pre-correction source. The subsequent correction replaces the two branch-wide theorems to distinguish required-prime coverage from smoothness. The elementary upper bound, group argument and general divisor matching are unchanged.
