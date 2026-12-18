@@ -384,6 +384,157 @@ theorem even_index_of_trivial_kernel (p : ι → ℕ) (Q : Finset ℕ)
     (true_split_eq_one_of_trivial_kernel p Q z hp hinj hQ hdisj hker h hcover)
     h hf n hy
 
+
+/-- The internal rows vanish on every genuine squarefree split, independent
+of which complement primes occur in the pair. -/
+theorem internalEntry_sum_eq_zero (p : ι → ℕ) (z : ι → Bool) (i : ι)
+    (hp : ∀ i, (p i).Prime) (hinj : Function.Injective p)
+    {u v : ℤ} (h : splitProd univ p z false * u^2 + 1 =
+      splitProd univ p z true * v^2) :
+    (∑ j, internalEntry p i j * splitBit (z j)) = 0 := by
+  by_cases he : p i = 2
+  · simp [internalEntry, he]
+  · rw [← Finset.sum_erase_add _ _ (Finset.mem_univ i)]
+    have hs : (∑ j ∈ univ.erase i, internalEntry p i j * splitBit (z j)) =
+        ∑ j ∈ univ.erase i, charBit (p i) (p j : ℤ) * splitBit (z j) := by
+      apply Finset.sum_congr rfl
+      intro j hj
+      simp [internalEntry, he, (Finset.mem_erase.mp hj).1]
+    rw [hs]
+    simpa [internalEntry, he] using internal_row p z i hp hinj h
+
+private theorem jacobi_eq_one_of_charBit_zero {q : ℕ} {a : ℤ}
+    (hn : jacobiSym a q ≠ 0) (hz : charBit q a = 0) :
+    jacobiSym a q = 1 := by
+  rcases (jacobiSym.trichotomy a q).resolve_left hn with h | h
+  · simp [charBit, h] at hz
+  · exact h
+
+/-- A nontrivial genuine split cannot vanish on every row of a matrix with
+trivial kernel. The internal rows already vanish, so the failed row
+identifies an odd external prime with the two required character signs.
+No coverage or smoothness is needed in order to extract this witness. -/
+theorem exists_obstructing_prime_of_trivial_kernel
+    (p : ι → ℕ) (Q : Finset ℕ) (z : ι → Bool)
+    (hp : ∀ i, (p i).Prime) (hinj : Function.Injective p)
+    (hQ : ∀ q ∈ Q, q.Prime) (hdisj : ∀ q ∈ Q, ∀ i, q ≠ p i)
+    (hker : ∀ w : ι → F2, (combinedMatrix p Q) *ᵥ w = 0 → w = 0)
+    {u v : ℤ} (h : splitProd univ p z false * u^2 + 1 =
+      splitProd univ p z true * v^2)
+    (hb : splitProd univ p z true ≠ 1) :
+    ∃ q ∈ Q, q.Prime ∧ q ≠ 2 ∧ (∀ i, q ≠ p i) ∧
+      jacobiSym (-primeProd univ p) q = 1 ∧
+      jacobiSym (splitProd univ p z true) q = -1 ∧
+      jacobiSym (-splitProd univ p z false) q = -1 := by
+  classical
+  have hwne : (combinedMatrix p Q) *ᵥ (fun i => splitBit (z i)) ≠ 0 := by
+    intro hw
+    have hz0 := hker _ hw
+    have hz : ∀ i, z i = false := by
+      intro i
+      have hi := congrFun hz0 i
+      cases he : z i
+      · rfl
+      · simp [splitBit, he] at hi
+    exact hb (by simp [splitProd, hz])
+  have hex : ∃ row : ↥Q ⊕ ι,
+      (∑ j, combinedMatrix p Q row j * splitBit (z j)) ≠ 0 := by
+    by_contra! hzero
+    apply hwne
+    funext row
+    change (∑ j, combinedMatrix p Q row j * splitBit (z j)) = 0
+    exact hzero row
+  obtain ⟨row, hr⟩ := hex
+  cases row with
+  | inr i =>
+    change (∑ j, internalEntry p i j * splitBit (z j)) ≠ 0 at hr
+    exact False.elim (hr (internalEntry_sum_eq_zero p z i hp hinj h))
+  | inl q =>
+    change (∑ j, externalEntry p q.1 j * splitBit (z j)) ≠ 0 at hr
+    have he : ¬ (q.1 = 2 ∨ charBit q.1 (-primeProd univ p) ≠ 0) := by
+      intro hzero
+      apply hr
+      simp [externalEntry, hzero]
+    have hq2 : q.1 ≠ 2 := fun hh => he (Or.inl hh)
+    have hbit : charBit q.1 (-primeProd univ p) = 0 := by
+      by_contra hh
+      exact he (Or.inr hh)
+    letI : Fact q.1.Prime := ⟨hQ q.1 q.2⟩
+    have hn : ∀ i ∈ (univ : Finset ι), jacobiSym (p i : ℤ) q.1 ≠ 0 :=
+      fun i _ => prime_char_ne_zero (hp i) (hdisj q.1 q.2 i)
+    have hD : jacobiSym (primeProd univ p) q.1 ≠ 0 :=
+      (charBit_prod q.1 univ (fun i => (p i : ℤ)) hn).1
+    have hnegD : jacobiSym (-primeProd univ p) q.1 ≠ 0 := by
+      rw [show -primeProd univ p = (-1)*primeProd univ p by ring,
+        jacobiSym.mul_left]
+      exact mul_ne_zero (neg_one_char_ne_zero q.1) hD
+    have hD1 := jacobi_eq_one_of_charBit_zero hnegD hbit
+    simp only [externalEntry, if_neg he] at hr
+    rw [← splitProd_true_bit q.1 univ p z hn] at hr
+    have hbJ : jacobiSym (splitProd univ p z true) q.1 = -1 := by
+      by_contra hj
+      exact hr (by simp [charBit, hj])
+    have hmul : (-splitProd univ p z false) * splitProd univ p z true =
+        -primeProd univ p := by rw [neg_mul, splitProd_mul]
+    have hprod : jacobiSym (-splitProd univ p z false) q.1 *
+        jacobiSym (splitProd univ p z true) q.1 = 1 := by
+      rw [← jacobiSym.mul_left, hmul, hD1]
+    rw [hbJ] at hprod
+    refine ⟨q.1, q.2, hQ q.1 q.2, hq2, hdisj q.1 q.2, hD1, hbJ, ?_⟩
+    linarith
+
+/-- Finite-field norm-one group order for an odd prime outside D,
+expressed using the integer Jacobi symbol, then converted to Nat. -/
+def normOneOrder (D : ℤ) (q : ℕ) : ℕ :=
+  ((q : ℤ) - jacobiSym D q).toNat
+
+/-- Rows capable of forcing an index divisible by 2^s. Other unusable
+external rows (at 2 or with the wrong sign) are still zero by definition
+of combinedMatrix. Here s = t+1 in H^(t) of the memo. -/
+def highTwoAdicComplement (p : ι → ℕ) (Q : Finset ℕ) (s : ℕ) : Finset ℕ :=
+  Q.filter fun q => 2^(s+1) ∣ normOneOrder (primeProd univ p) q
+
+theorem mem_highTwoAdicComplement (p : ι → ℕ) (Q : Finset ℕ) (s q : ℕ) :
+    q ∈ highTwoAdicComplement p Q s ↔
+      q ∈ Q ∧ 2^(s+1) ∣ normOneOrder (primeProd univ p) q := by
+  simp [highTwoAdicComplement]
+
+/-- The first bridge for H^(t): a genuine fundamental split and a trivial
+kernel of the filtered matrix yield a concrete obstructing complement
+prime, with both nonsquare signs and the required group-order divisor.
+The positive squarefree split is supplied explicitly; no assertion about
+smoothness of the fundamental solution is needed. -/
+theorem exists_obstructing_prime_of_fundamental_split
+    (p : ι → ℕ) (Q : Finset ℕ) (s : ℕ) (z : ι → Bool)
+    (hp : ∀ i, (p i).Prime) (hinj : Function.Injective p)
+    (hQ : ∀ q ∈ Q, q.Prime) (hdisj : ∀ q ∈ Q, ∀ i, q ≠ p i)
+    (hker : ∀ w : ι → F2,
+      (combinedMatrix p (highTwoAdicComplement p Q s)) *ᵥ w = 0 → w = 0)
+    {u v : ℤ} (hu : 0 < u) (hv : 0 < v)
+    (h : splitProd univ p z false * u^2 + 1 =
+      splitProd univ p z true * v^2)
+    {f : Pell.Solution₁ (primeProd univ p)} (hf : Pell.IsFundamental f)
+    (hy : f.y = 2*u*v) :
+    ∃ q ∈ Q, q.Prime ∧ q ≠ 2 ∧ (∀ i, q ≠ p i) ∧
+      2^(s+1) ∣ normOneOrder (primeProd univ p) q ∧
+      jacobiSym (-primeProd univ p) q = 1 ∧
+      jacobiSym (splitProd univ p z true) q = -1 ∧
+      jacobiSym (-splitProd univ p z false) q = -1 := by
+  have hb : splitProd univ p z true ≠ 1 := by
+    intro hb
+    have he := even_index_of_true_split_eq_one p z hu hv hb h hf 1
+      (by simpa using hy)
+    exact (by decide : ¬ Even (1 : ℕ)) he
+  obtain ⟨q, hq, hqp, hq2, hd, hD, hB, hA⟩ :=
+    exists_obstructing_prime_of_trivial_kernel p (highTwoAdicComplement p Q s) z
+      hp hinj (fun q hq => hQ q ((mem_highTwoAdicComplement p Q s q).mp hq).1)
+      (fun q hq => hdisj q ((mem_highTwoAdicComplement p Q s q).mp hq).1) hker h hb
+  obtain ⟨hqQ, horder⟩ := (mem_highTwoAdicComplement p Q s q).mp hq
+  exact ⟨q, hqQ, hqp, hq2, hd, horder, hD, hB, hA⟩
+
+#print axioms exists_obstructing_prime_of_trivial_kernel
+#print axioms exists_obstructing_prime_of_fundamental_split
+
 #print axioms even_index_of_trivial_kernel
 
 end PrimeComplete.Track2
