@@ -652,7 +652,8 @@ theorem reducedSplitUnit_half_order (q : ℕ) [Fact q.Prime]
       rw [modQuad_frobenius (a*b) q hq2 w, hχL]
       simp [w]
     have hwp : w^(2*(k+1)) = C (b : ZMod q) := by
-      rw [show 2*(k+1)=q+1 by omega, pow_succ, hF, mul_comm, hwn]
+      rw [show 2*(k+1)=q+1 by omega, pow_succ, hF]
+      exact (mul_comm (star w) w).trans hwn
     have hbpow' : (b : ZMod q)^(k+1) = -(b : ZMod q) := by
       rw [pow_succ, hbpow, neg_one_mul]
     rw [hcalc, hbpow', map_neg, neg_mul] at hwp
@@ -664,6 +665,147 @@ theorem reducedSplitUnit_half_order (q : ℕ) [Fact q.Prime]
     change e^(normOneOrder (a*b) q / 2) = -1
     rw [hN]
     exact neg_eq_iff_eq_neg.mp he
+
+/-- Reduce both Pell coordinates modulo q as a multiplicative map. -/
+def reducePell (D : ℤ) (q : ℕ) : Pell.Solution₁ D →* ModQuad D q where
+  toFun f := ⟨(f.x : ZMod q), (f.y : ZMod q)⟩
+  map_one' := by
+    apply QuadraticAlgebra.ext <;> simp [QuadraticAlgebra.re_one, QuadraticAlgebra.im_one]
+  map_mul' f g := by
+    apply QuadraticAlgebra.ext <;> simp <;> ring
+
+/-- A Pell power with y divisible by q reduces to a scalar whose square
+is one. This does not use cyclicity or even primality of q. -/
+theorem reducePell_pow_two_of_dvd_y {D : ℤ} {q : ℕ}
+    (f : Pell.Solution₁ D) (n : ℕ) (hy : (q : ℤ) ∣ (f^n).y) :
+    (reducePell D q f)^(2*n) = 1 := by
+  rw [mul_comm 2 n, pow_mul, ← map_pow]
+  have hz : ((f^n).y : ZMod q) = 0 :=
+    (ZMod.intCast_zmod_eq_zero_iff_dvd _ _).mpr hy
+  have hP := congrArg (fun z : ℤ => (z : ZMod q)) (f^n).prop
+  push_cast at hP
+  apply QuadraticAlgebra.ext
+  · simpa [reducePell, pow_two, hz, QuadraticAlgebra.re_one] using hP
+  · simp [reducePell, pow_two, hz, QuadraticAlgebra.im_one]
+
+/-- The full 2-part of a period is retained if the half-period is not
+the identity. This argument uses only the order of one monoid element. -/
+theorem two_power_dvd_of_half_order {M : Type*} [Monoid M] (e : M)
+    (k s n : ℕ) (hhalf : e^k ≠ 1) (hfull : e^(2*k) = 1)
+    (hbig : 2^(s+1) ∣ 2*k) (hn : e^(2*n) = 1) : 2^s ∣ n := by
+  obtain ⟨c, hc⟩ := orderOf_dvd_of_pow_eq_one hfull
+  have hodd : ¬ 2 ∣ c := by
+    rintro ⟨l, hl⟩
+    apply hhalf
+    have hkl : k = orderOf e*l := by
+      rw [hl] at hc
+      have h' : 2*k = 2*(orderOf e*l) := by
+        calc
+          2*k = orderOf e*(2*l) := hc
+          _ = 2*(orderOf e*l) := by ring
+      omega
+    rw [hkl, pow_mul, pow_orderOf_eq_one, one_pow]
+  have hcop := (Nat.prime_two.coprime_iff_not_dvd.mpr hodd).pow_left (s+1)
+  have hdiv : 2^(s+1) ∣ orderOf e :=
+    hcop.dvd_of_dvd_mul_left (by rw [mul_comm, ← hc]; exact hbig)
+  have h2 : 2^(s+1) ∣ 2*n := hdiv.trans (orderOf_dvd_of_pow_eq_one hn)
+  rw [pow_succ] at h2
+  obtain ⟨l, hl⟩ := h2
+  refine ⟨l, ?_⟩
+  have heq : 2*n = 2*(2^s*l) := by
+    calc
+      2*n = (2^s*2)*l := hl
+      _ = 2*(2^s*l) := by ring
+  omega
+
+/-- The actual Pell-index lower bound from the denominator-free identity.
+Only b is required to be a nonsquare. The sign at -D is used by the
+character matrix to locate the prime, but not by this theorem. -/
+theorem forced_two_power_of_pell_split (q : ℕ) [Fact q.Prime]
+    (hq2 : q ≠ 2) {D a b u v : ℤ} (hab : a*b = D)
+    (ha : 0 ≤ a) (hbpos : 0 ≤ b)
+    (h : a*u^2+1 = b*v^2)
+    (hD : jacobiSym D q ≠ 0) (hb : jacobiSym b q = -1)
+    (f : Pell.Solution₁ D) (hx : 0 < f.x) (hy : f.y = 2*u*v)
+    (s n : ℕ) (hbig : 2^(s+1) ∣ normOneOrder D q)
+    (hdvd : (q : ℤ) ∣ (f^n).y) : 2^s ∣ n := by
+  subst D
+  have hsub : (b*v^2-a*u^2)^2 = 1 := by
+    rw [show b*v^2-a*u^2 = 1 by linarith]
+    norm_num
+  have hx2 : f.x^2 = (b*v^2+a*u^2)^2 := by
+    calc
+      f.x^2 = 1+(a*b)*f.y^2 := f.prop_x
+      _ = 1+4*(a*u^2)*(b*v^2) := by rw [hy]; ring
+      _ = _ := by linear_combination -hsub
+  have hxval : f.x = b*v^2+a*u^2 :=
+    (sq_eq_sq₀ hx.le (by positivity)).mp hx2
+  have he : reducePell (a*b) q f = reducedSplitUnit q a b u v := by
+    apply QuadraticAlgebra.ext
+    · change (f.x : ZMod q) = ((b*v^2+a*u^2 : ℤ) : ZMod q)
+      rw [hxval]
+    · change (f.y : ZMod q) = ((2*u*v : ℤ) : ZMod q)
+      rw [hy]
+  let e := reducePell (a*b) q f
+  let k := normOneOrder (a*b) q / 2
+  have hhalf : e^k = -1 := by
+    change (reducePell (a*b) q f)^_ = -1
+    rw [he]
+    exact reducedSplitUnit_half_order q hq2 h hD hb
+  have hqodd := (Fact.out : q.Prime).eq_two_or_odd.resolve_left hq2
+  have hqgt : 2 < q := lt_of_le_of_ne (Fact.out : q.Prime).two_le (Ne.symm hq2)
+  letI : Fact (2 < q) := ⟨hqgt⟩
+  have hne : e^k ≠ 1 := by
+    rw [hhalf]
+    exact CharP.neg_one_ne_one q
+  have hfull : e^(2*k) = 1 := by rw [mul_comm, pow_mul, hhalf]; norm_num
+  have hNk : normOneOrder (a*b) q = 2*k := by
+    dsimp [k]
+    unfold normOneOrder
+    rcases (jacobiSym.trichotomy (a*b) q).resolve_left hD with hχ | hχ <;>
+      rw [hχ] <;> omega
+  apply two_power_dvd_of_half_order e k s n hne hfull
+  · rwa [← hNk]
+  · exact reducePell_pow_two_of_dvd_y f n hdvd
+
+#print axioms reducePell_pow_two_of_dvd_y
+#print axioms forced_two_power_of_pell_split
+
+/-- Combine both lower-index bridges. When the filtered character matrix
+has trivial kernel, a concrete required complement prime forces every
+index at which it occurs to be divisible by 2^s. The fundamental split
+remains an explicit input. -/
+theorem exists_forced_prime_of_fundamental_split
+    (p : ι → ℕ) (Q : Finset ℕ) (s : ℕ) (z : ι → Bool)
+    (hp : ∀ i, (p i).Prime) (hinj : Function.Injective p)
+    (hQ : ∀ q ∈ Q, q.Prime) (hdisj : ∀ q ∈ Q, ∀ i, q ≠ p i)
+    (hker : ∀ w : ι → F2,
+      (combinedMatrix p (highTwoAdicComplement p Q s)) *ᵥ w = 0 → w = 0)
+    {u v : ℤ} (hu : 0 < u) (hv : 0 < v)
+    (h : splitProd univ p z false * u^2 + 1 =
+      splitProd univ p z true * v^2)
+    {f : Pell.Solution₁ (primeProd univ p)} (hf : Pell.IsFundamental f)
+    (hy : f.y = 2*u*v) :
+    ∃ q ∈ Q, q.Prime ∧ q ≠ 2 ∧ (∀ i, q ≠ p i) ∧
+      ∀ n : ℕ, (q : ℤ) ∣ (f^n).y → 2^s ∣ n := by
+  obtain ⟨q, hqQ, hqp, hq2, hd, hN, hnegD, hb, hA⟩ :=
+    exists_obstructing_prime_of_fundamental_split p Q s z hp hinj hQ hdisj hker
+      hu hv h hf hy
+  letI : Fact q.Prime := ⟨hqp⟩
+  have hD : jacobiSym (primeProd univ p) q ≠ 0 :=
+    (charBit_prod q univ (fun i => (p i : ℤ))
+      (fun i _ => prime_char_ne_zero (hp i) (hd i))).1
+  have hnonneg (side : Bool) : 0 ≤ splitProd univ p z side := by
+    unfold splitProd
+    apply Finset.prod_nonneg
+    intro i _
+    split <;> positivity
+  refine ⟨q, hqQ, hqp, hq2, hd, ?_⟩
+  intro n hn
+  exact forced_two_power_of_pell_split q hq2 (splitProd_mul univ p z)
+    (hnonneg false) (hnonneg true) h hD hb f hf.x_pos hy s n hN hn
+
+#print axioms exists_forced_prime_of_fundamental_split
 
 #print axioms modQuad_frobenius
 #print axioms reducedSplitUnit_half_order
