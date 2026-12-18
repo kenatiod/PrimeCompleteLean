@@ -4,6 +4,7 @@ import Mathlib.NumberTheory.Pell
 import Mathlib.Algebra.QuadraticAlgebra.Basic
 import Mathlib.FieldTheory.Finite.Basic
 import Mathlib.Algebra.CharP.Lemmas
+import Mathlib.Data.Nat.Squarefree
 import Mathlib.Tactic
 
 /-!
@@ -804,6 +805,183 @@ theorem exists_forced_prime_of_fundamental_split
   intro n hn
   exact forced_two_power_of_pell_split q hq2 (splitProd_mul univ p z)
     (hnonneg false) (hnonneg true) h hD hb f hf.x_pos hy s n hN hn
+
+/-- An odd x-coordinate and a parameter not divisible by four force
+the y-coordinate to be even, irrespective of fundamentality. -/
+theorem even_y_of_odd_x_of_not_four_dvd {D : ℤ}
+    (f : Pell.Solution₁ D) (hD : ¬ (4 : ℤ) ∣ D) (hx : Odd f.x) : Even f.y := by
+  by_contra hy
+  obtain ⟨k, hk⟩ := hx
+  have hyodd := Int.not_even_iff.mp hy
+  let l := f.y / 2
+  have hl : f.y = 2*l+1 := by dsimp [l]; omega
+  have h := f.prop
+  rw [hk, hl] at h
+  apply hD
+  refine ⟨k^2+k-D*(l^2+l), ?_⟩
+  linear_combination -h
+
+/-- Positive squarefree parts are uniquely determined by parity of
+prime valuations in a square-times-squarefree representation. -/
+private theorem squarefree_part_unique {a b u v : ℕ}
+    (ha : Squarefree a) (hb : Squarefree b) (hu : u ≠ 0) (hv : v ≠ 0)
+    (h : u^2*a = v^2*b) : a = b := by
+  apply Nat.eq_of_factorization_eq ha.ne_zero hb.ne_zero
+  intro p
+  have hvp := congrArg (fun n : ℕ => n.factorization p) h
+  rw [Nat.factorization_mul (pow_ne_zero _ hu) ha.ne_zero,
+    Nat.factorization_mul (pow_ne_zero _ hv) hb.ne_zero] at hvp
+  simp only [Nat.factorization_pow, Finsupp.add_apply, Finsupp.smul_apply,
+    nsmul_eq_mul] at hvp
+  have ha1 := ha.natFactorization_le_one p
+  have hb1 := hb.natFactorization_le_one p
+  omega
+
+/-- Positive Pell solution with odd first coordinate: the two consecutive
+integers have positive squarefree parts whose product is the parameter.
+The y-coordinate equals twice the product of their square roots. -/
+theorem positive_pell_squarefree_split {D : ℤ} {d : ℕ}
+    (hD : D = (d : ℤ)) (hsf : Squarefree d)
+    (f : Pell.Solution₁ D) (hx : 1 < f.x) (hy : 0 < f.y) (ho : Odd f.x) :
+    ∃ a b u v : ℕ, 0 < a ∧ 0 < b ∧ 0 < u ∧ 0 < v ∧
+      Squarefree a ∧ Squarefree b ∧ a*b = d ∧
+      a*u^2+1 = b*v^2 ∧ f.y = 2*(u : ℤ)*(v : ℤ) := by
+  subst D
+  have h4 : ¬ (4 : ℤ) ∣ (d : ℤ) := by
+    intro hd
+    have hd' : (4 : ℕ) ∣ d := by exact_mod_cast hd
+    exact (Nat.squarefree_iff_prime_squarefree.mp hsf 2 Nat.prime_two) (by simpa using hd')
+  have hye := even_y_of_odd_x_of_not_four_dvd f h4 ho
+  obtain ⟨j, hj⟩ := ho
+  obtain ⟨k, hk⟩ := hye
+  let m := j.toNat
+  let t := k.toNat
+  have hjp : 0 < j := by omega
+  have hkp : 0 < k := by omega
+  have hm : 0 < m := by dsimp [m]; omega
+  have ht : 0 < t := by dsimp [t]; omega
+  have hxm : f.x = 2*(m : ℤ)+1 := by
+    dsimp [m]
+    omega
+  have hyt : f.y = 2*(t : ℤ) := by dsimp [t]; omega
+  have hP := f.prop
+  rw [hxm, hyt] at hP
+  have hmul : m*(m+1) = d*t^2 := by
+    have hi : (m : ℤ)*((m : ℤ)+1) = (d : ℤ)*(t : ℤ)^2 := by
+      nlinarith only [hP]
+    exact_mod_cast hi
+  obtain ⟨a, u, ha, hu, hmu, haf⟩ := Nat.sq_mul_squarefree_of_pos hm
+  obtain ⟨b, v, hb, hv, hmv, hbf⟩ := Nat.sq_mul_squarefree_of_pos (Nat.succ_pos m)
+  have had : a ∣ m := ⟨u^2, by rw [← hmu, mul_comm]⟩
+  have hbd : b ∣ m+1 := ⟨v^2, by rw [← hmv, mul_comm]⟩
+  have hcop : a.Coprime b := by
+    apply Nat.coprime_of_dvd
+    intro p hp hpa hpb
+    have h1 : p ∣ 1 := by
+      simpa using Nat.dvd_sub (hpb.trans hbd) (hpa.trans had)
+    exact hp.ne_one (Nat.dvd_one.mp h1)
+  have habf : Squarefree (a*b) := (Nat.squarefree_mul hcop).mpr ⟨haf, hbf⟩
+  have hprod : (u*v)^2*(a*b) = t^2*d := by
+    calc
+      (u*v)^2*(a*b) = (u^2*a)*(v^2*b) := by ring
+      _ = m*(m+1) := by rw [hmu, hmv]
+      _ = t^2*d := by rw [hmul, mul_comm d]
+  have hab : a*b = d :=
+    squarefree_part_unique habf hsf (mul_ne_zero hu.ne' hv.ne') ht.ne' hprod
+  have hsq : (u*v)^2 = t^2 := by
+    apply mul_right_cancel₀ hsf.ne_zero
+    simpa [hab] using hprod
+  have hsqI : ((u : ℤ)*(v : ℤ))^2 = (t : ℤ)^2 := by exact_mod_cast hsq
+  have huv : (u : ℤ)*(v : ℤ) = (t : ℤ) :=
+    (sq_eq_sq₀ (by positivity) (by positivity)).mp hsqI
+  refine ⟨a, b, u, v, ha, hb, hu, hv, haf, hbf, hab, ?_, ?_⟩
+  · rw [mul_comm a, hmu, mul_comm b, hmv]
+  · rw [hyt, ← huv]
+    ring
+
+/-- A finite product of distinct primes is squarefree. -/
+private theorem primeProdNat_squarefree (p : ι → ℕ)
+    (hp : ∀ i, (p i).Prime) (hinj : Function.Injective p)
+    (S : Finset ι) : Squarefree (∏ i ∈ S, p i) := by
+  induction S using Finset.induction_on with
+  | empty => simp
+  | @insert i S hi ih =>
+    rw [Finset.prod_insert hi]
+    apply (Nat.squarefree_mul ?_).mpr ⟨(hp i).squarefree, ih⟩
+    rw [(hp i).coprime_iff_not_dvd]
+    intro hd
+    obtain ⟨j, hj, hdj⟩ := ((hp i).dvd_finsetProd_iff _).mp hd
+    have hij : i = j := hinj (((hp j).dvd_iff_eq (hp i).ne_one).mp hdj)
+    exact hi (hij.symm ▸ hj)
+
+/-- Recover the Boolean squarefree-part split for every positive odd-x
+Pell solution over a product of distinct primes, with no input split. -/
+theorem exists_positive_pell_split (p : ι → ℕ)
+    (hp : ∀ i, (p i).Prime) (hinj : Function.Injective p)
+    (f : Pell.Solution₁ (primeProd univ p)) (hx : 1 < f.x) (hy : 0 < f.y)
+    (ho : Odd f.x) :
+    ∃ (z : ι → Bool) (u v : ℤ), 0 < u ∧ 0 < v ∧
+      splitProd univ p z false * u^2 + 1 = splitProd univ p z true * v^2 ∧
+      f.y = 2*u*v := by
+  classical
+  let d := ∏ i ∈ (univ : Finset ι), p i
+  have hd : primeProd univ p = (d : ℤ) := by simp [primeProd, d]
+  have hsf : Squarefree d := primeProdNat_squarefree p hp hinj univ
+  obtain ⟨a, b, u, v, ha, hb, hu, hv, haf, hbf, hab, hsplit, hyuv⟩ :=
+    positive_pell_squarefree_split hd hsf f hx hy ho
+  let z : ι → Bool := fun i => decide (p i ∣ b)
+  let T := (univ : Finset ι).filter fun i => p i ∣ b
+  have hT : T.image p = b.primeFactors := by
+    ext q
+    constructor
+    · intro hq
+      obtain ⟨i, hi, rfl⟩ := Finset.mem_image.mp hq
+      exact (Nat.mem_primeFactors_of_ne_zero hb.ne').mpr ⟨hp i, (Finset.mem_filter.mp hi).2⟩
+    · intro hq
+      obtain ⟨hqp, hqb⟩ := (Nat.mem_primeFactors_of_ne_zero hb.ne').mp hq
+      have hqd : q ∣ d := hqb.trans ⟨a, by rw [← hab, mul_comm]⟩
+      obtain ⟨i, hi, hqi⟩ := (hqp.dvd_finsetProd_iff _).mp hqd
+      have hqeq := ((hp i).dvd_iff_eq hqp.ne_one).mp hqi
+      exact Finset.mem_image.mpr ⟨i, Finset.mem_filter.mpr ⟨hi, hqeq ▸ hqb⟩, hqeq.symm⟩
+  have htrue : splitProd univ p z true = (b : ℤ) := by
+    calc
+      splitProd univ p z true = ∏ i ∈ T, (p i : ℤ) := by
+        symm
+        change (∏ i ∈ univ.filter (fun i => p i ∣ b), (p i : ℤ)) = _
+        rw [Finset.prod_filter]
+        simp [splitProd, z]
+      _ = ∏ q ∈ T.image p, (q : ℤ) := (Finset.prod_image hinj.injOn).symm
+      _ = ∏ q ∈ b.primeFactors, (q : ℤ) := by rw [hT]
+      _ = (b : ℤ) := by exact_mod_cast Nat.prod_primeFactors_of_squarefree hbf
+  have hfalse : splitProd univ p z false = (a : ℤ) := by
+    apply mul_right_cancel₀ (show (b : ℤ) ≠ 0 by exact_mod_cast hb.ne')
+    have he := splitProd_mul univ p z
+    rw [htrue, hd, ← hab, Nat.cast_mul] at he
+    exact he
+  refine ⟨z, (u : ℤ), (v : ℤ), by exact_mod_cast hu, by exact_mod_cast hv, ?_, hyuv⟩
+  rw [hfalse, htrue]
+  exact_mod_cast hsplit
+
+/-- The filtered matrix yields a required prime with a forced index
+divisor using only a fundamental solution with odd first coordinate. -/
+theorem exists_forced_prime_of_odd_fundamental
+    (p : ι → ℕ) (Q : Finset ℕ) (s : ℕ)
+    (hp : ∀ i, (p i).Prime) (hinj : Function.Injective p)
+    (hQ : ∀ q ∈ Q, q.Prime) (hdisj : ∀ q ∈ Q, ∀ i, q ≠ p i)
+    (hker : ∀ w : ι → F2,
+      (combinedMatrix p (highTwoAdicComplement p Q s)) *ᵥ w = 0 → w = 0)
+    {f : Pell.Solution₁ (primeProd univ p)} (hf : Pell.IsFundamental f)
+    (ho : Odd f.x) :
+    ∃ q ∈ Q, q.Prime ∧ q ≠ 2 ∧ (∀ i, q ≠ p i) ∧
+      ∀ n : ℕ, (q : ℤ) ∣ (f^n).y → 2^s ∣ n := by
+  obtain ⟨z, u, v, hu, hv, h, hy⟩ :=
+    exists_positive_pell_split p hp hinj f hf.1 hf.2.1 ho
+  exact exists_forced_prime_of_fundamental_split p Q s z hp hinj hQ hdisj hker hu hv h hf hy
+
+#print axioms even_y_of_odd_x_of_not_four_dvd
+#print axioms positive_pell_squarefree_split
+#print axioms exists_positive_pell_split
+#print axioms exists_forced_prime_of_odd_fundamental
 
 #print axioms exists_forced_prime_of_fundamental_split
 
