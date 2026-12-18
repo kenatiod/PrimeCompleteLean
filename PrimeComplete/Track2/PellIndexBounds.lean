@@ -348,7 +348,7 @@ theorem no_prime_complete_of_no_doubling_matching (f : Pell.Solution₁ D)
 ramified primes and of 2. This is precisely the witness supplied by the
 unramified form of Carmichael's theorem. -/
 def UnramifiedPrimitive (f : Pell.Solution₁ D) (d q : ℕ) : Prop :=
-  q.Prime ∧ q ≠ 2 ∧ ¬ ((q : ℤ) ∣ D) ∧
+  0 < d ∧ q.Prime ∧ q ≠ 2 ∧ ¬ ((q : ℤ) ∣ D) ∧
     ((q : ℤ) ∣ (f^d).y) ∧
     ∀ e : ℕ, 0 < e → e < d → ¬ ((q : ℤ) ∣ (f^e).y)
 
@@ -383,9 +383,9 @@ theorem divisor_prime_assignment (f : Pell.Solution₁ D) (n : ℕ) (Q : Finset 
   have h : ∀ d : ↥(nontrivialDivisors n), ∃ q : ℕ, q ∈ Q ∧ UnramifiedPrimitive f d.1 q := by
     intro d
     obtain ⟨q, hq⟩ := hprimitive d.1 d.2
-    obtain ⟨hp, h2, hD, hd, he⟩ := hq
+    obtain ⟨hdpos, hp, h2, hD, hd, he⟩ := hq
     have hdn := Nat.dvd_of_mem_divisors (Finset.mem_erase.mp d.2).2
-    exact ⟨q, hsmooth q hp h2 hD (hd.trans (pell_y_dvd_of_dvd f hdn)), hp, h2, hD, hd, he⟩
+    exact ⟨q, hsmooth q hp h2 hD (hd.trans (pell_y_dvd_of_dvd f hdn)), hdpos, hp, h2, hD, hd, he⟩
   choose q hQ hprim using h
   let g : ↥(nontrivialDivisors n) → ↥Q := fun d => ⟨q d, hQ d⟩
   refine ⟨g, ?_, fun d => hprim d⟩
@@ -393,11 +393,11 @@ theorem divisor_prime_assignment (f : Pell.Solution₁ D) (n : ℕ) (Q : Finset 
   have heq : q d = q e := congrArg Subtype.val he
   apply Subtype.ext
   rcases lt_trichotomy d.1 e.1 with hlt | h | hlt
-  · exact False.elim ((hprim e).2.2.2.2 d.1 (by have := nontrivialDivisors_pos d.2; omega)
-      hlt (by simpa [heq] using (hprim d).2.2.2.1))
+  · exact False.elim ((hprim e).2.2.2.2.2 d.1 (by have := nontrivialDivisors_pos d.2; omega)
+      hlt (by simpa [heq] using (hprim d).2.2.2.2.1))
   · exact h
-  · exact False.elim ((hprim d).2.2.2.2 e.1 (by have := nontrivialDivisors_pos e.2; omega)
-      hlt (by simpa [← heq] using (hprim e).2.2.2.1))
+  · exact False.elim ((hprim d).2.2.2.2.2 e.1 (by have := nontrivialDivisors_pos e.2; omega)
+      hlt (by simpa [← heq] using (hprim e).2.2.2.2.1))
 
 /-- The divisor-count theorem, with the external primitive existence
 assumption visible in the statement. -/
