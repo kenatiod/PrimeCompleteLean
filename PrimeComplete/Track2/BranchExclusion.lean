@@ -57,14 +57,15 @@ theorem odd_x_of_mod_four_ne_three {D : ℤ} (f : Pell.Solution₁ D)
     · let l := f.y / 2
       have hl : f.y = 2*l+1 := by
         have hy' := Int.not_even_iff.mp hy
-        obtain ⟨j, hj⟩ := hy'
         dsimp [l]
         omega
       rw [hl] at he
       have hd : (4 : ℤ) ∣ D+1 :=
         ⟨k^2 - D*(l^2+l), by linear_combination -he⟩
       omega
-  · exact Int.not_even_iff.mp hx
+  · refine ⟨f.x / 2, ?_⟩
+    have hx' := Int.not_even_iff.mp hx
+    omega
 
 /-- Whole-branch count exclusion without a fundamental-coordinate check
 whenever the parameter is not 3 modulo 4. -/
@@ -119,22 +120,23 @@ private theorem branch570570_sum_erase (i : Fin 7) (g : Fin 7 → F2) :
 
 private theorem branch570570_external_entry (j : Fin 7) :
     externalEntry branch570570Primes 17 j = branch570570ExternalRow j := by
+  unfold externalEntry
+  rw [branch570570_primeProd]
   fin_cases j <;>
-    norm_num [externalEntry, branch570570_primeProd, branch570570Primes,
-      branch570570ExternalRow, charBit] <;> decide
+    norm_num [branch570570Primes, branch570570ExternalRow, charBit] <;> decide
 
 set_option maxHeartbeats 3000000 in
 private theorem branch570570_internal_entry (i j : Fin 7) :
     internalEntry branch570570Primes i j = branch570570InternalRows i j := by
+  unfold internalEntry
+  simp only [internalDiag, branch570570_sum_erase, Fin.sum_univ_succ]
   fin_cases i <;> fin_cases j <;>
-    norm_num [internalEntry, internalDiag, branch570570_sum_erase,
-      branch570570Primes, branch570570InternalRows, charBit, Fin.sum_univ_succ] <;>
-    decide
+    norm_num [branch570570Primes, branch570570InternalRows, charBit] <;> decide
 
 private theorem branch570570_filter_mem :
     17 ∈ highTwoAdicComplement branch570570Primes {17} 3 := by
   rw [mem_highTwoAdicComplement]
-  norm_num [normOneOrder, branch570570_primeProd]
+  norm_num [normOneOrder, branch570570_primeProd] <;> decide
 
 /-- Trivial kernel for the actual filtered character matrix at s = 3. -/
 theorem branch570570_trivial_kernel (w : Fin 7 → F2)
