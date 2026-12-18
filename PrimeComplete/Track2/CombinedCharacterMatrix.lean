@@ -407,8 +407,8 @@ private theorem jacobi_eq_one_of_charBit_zero {q : ℕ} {a : ℤ}
     (hn : jacobiSym a q ≠ 0) (hz : charBit q a = 0) :
     jacobiSym a q = 1 := by
   rcases (jacobiSym.trichotomy a q).resolve_left hn with h | h
-  · simp [charBit, h] at hz
   · exact h
+  · simp [charBit, h] at hz
 
 /-- A nontrivial genuine split cannot vanish on every row of a matrix with
 trivial kernel. The internal rows already vanish, so the failed row
