@@ -40,7 +40,12 @@ from Fin s into Q, not just an informal counting argument.
 | Compact capacity certificate | `no_prime_complete_branch_of_capacity_shortage_mod_four` (BranchExclusion.lean) | Trivial filtered kernel, D not 3 mod 4, and a Hall shortage |
 | Theorem 12 | `divisor_count_of_primitive` | Unramified primitive witnesses at each nontrivial divisor |
 | Proposition 14 | `divisor_capacity_matching` | Same primitive witnesses and rank-divides-capacity implication |
-| Finite matching exclusion | `no_smooth_of_no_divisor_matching` | Same inputs, plus absence of an injective assignment |
+| Finite matching exclusion (abstract) | `no_smooth_of_no_divisor_matching` | Same inputs, plus absence of an injective assignment |
+| Proposition 14, actual rank | `pell_y_dvd_iff_rank_dvd`, `pell_rank_dvd_half_order`, `primitive_rank_dvd_half_order` (PrimitiveDivisors.lean) | None beyond odd prime, unramified for the half-period bound |
+| Proposition 14, actual capacities | `divisor_capacity_matching_of_primitive`, `no_smooth_of_no_divisor_matching_of_primitive` (PrimitiveDivisors.lean) | Unramified primitive existence only (and no assignment for exclusion) |
+| Lemma 11, ramification repair | `normalized_ramified_prime_not_square_dvd`, `unramified_of_ordinary_normalized_primitive` (PrimitiveDivisors.lean) | Ordinary primitive witness for the latter; no extra ramification hypothesis |
+| Lemma 11, special indices | `unramified_primitive_two`, `unramified_primitive_three`, `unramified_primitive_six`, `unramified_primitive_at_prime_index` (PrimitiveDivisors.lean) | None beyond stated conditions on the Pell solution |
+| Lemma 11 and Proposition 14, conditional transfer | `unramified_primitive_of_ordinary_carmichael`, `divisor_capacity_matching_of_ordinary_carmichael` (PrimitiveDivisors.lean) | Ordinary Carmichael existence for the normalized Lucas sequence; NOT currently proved in Lean |
 
 The primitive witnesses must be odd, outside D, divide the actual Pell y
 at the given index and divide no earlier positive Pell y. An unramified
@@ -57,8 +62,9 @@ Thus 2^(j+2) divides N_q, so j+1 <= v_2(M_q). The matching interface is
 parameterized by that implication, rather than postulating it as a Lean
 axiom. The implication is now proved for actual Pell solutions and supplied
 to the assembled branch theorem below. The general divisor matching uses
-d | M_q instead; its primitive-witness and rank-of-apparition inputs are
-still explicit hypotheses.
+d | M_q instead. Its local rank input is now proved for actual Pell
+solutions; the unramified primitive-witness input is reduced to ordinary
+Carmichael existence below.
 
 ## Review correction
 
@@ -333,12 +339,92 @@ complements in a large order. The capacity version can fail even with
 kernel, and the even-fundamental-x case and the narrow index-one
 purity obstruction remain open.
 
-## Remaining work
-* Formalize the full rank-of-apparition implication d | N_q/2 for
-  actual primitive witnesses, to remove the local-order input to
-  the general divisor matching.
-* Formalize Lemma 11 (Carmichael and the exceptional/ramified cases) to
-  discharge the primitive-witness input to Theorem 12 and Proposition 14.
+## General rank and primitive-divisor repair (18 December 2026)
+
+New module: `PrimeComplete/Track2/PrimitiveDivisors.lean`.
+
+For an odd prime q, let e be the reduced Pell unit in the quadratic algebra
+over ZMod q, and let rho = orderOf(e²). The existing reduction lemma gives
+q | y_n => e^(2n) = 1. Conversely, if z=e^n has z²=1, then
+z*conjugate(z)=1 implies z=conjugate(z), so its imaginary coordinate
+vanishes in odd characteristic. Hence
+
+    q | y_n iff rho | n.
+
+For q outside D, N_q=q-(D/q) is even and e^N_q=1 by the already
+formalized norm-one period theorem. Therefore rho | N_q/2, without a
+fundamental-split hypothesis or any cyclicity theorem. A primitive witness
+at a positive index d has rho=d. The definition of
+`IndexBounds.UnramifiedPrimitive` now explicitly requires 0<d:
+otherwise y_0=0 would make index zero a spurious primitive witness.
+The earlier divisor-count applications always used positive divisors.
+
+For the classical existence input, set X=x₁ and define U_n as the y
+coordinate of (X,1)^n in Pell parameter X²-1. This entirely
+division-free representation gives y_n=y₁ U_n and the recurrence
+
+    U_0=0, U_1=1, U_(n+2)=2X U_(n+1)-U_n.
+
+For X>1 and X odd, an odd primitive divisor of U_d outside X²-1 is an
+actual unramified primitive divisor of y_d, since X²-1=D y₁².
+
+* Ramified first occurrence: if q | X²-1, then U_n vanishes modulo q
+  iff q | n. The first positive occurrence is q itself.
+* Ramified valuation: for q>=5 and q | X²-1, q² does not divide U_q.
+  In ZMod(q²), put delta=X²-1; delta²=0. The proof of the
+  division-free truncated binomial expansion multiplies both coordinates
+  by 6X³, eliminating factorials and negative exponents. For U_q this
+  gives q times a factor nonzero modulo q, and 6X³ is invertible
+  modulo q². This establishes exactly the one ramified factor needed.
+* Growth: U_q>q for q>1 and X>1. Hence at a ramified prime index
+  q>=5, a prime divisor of U_q/q is different from q. It cannot be
+  ramified, since any ramified divisor at prime index q must equal q.
+  The rank theorem then proves it is primitive.
+* Exceptional indices: U_2=2X, U_3=(2X-1)(2X+1),
+  U_6=2X(4X²-1)(4X²-3). Use an odd prime of X at 2, a prime
+  other than 3 of one of the two coprime factors at 3, and a prime
+  other than 3 of 4X²-3 at 6. All three witnesses are proved
+  unramified and primitive.
+* Extra theorem: every prime index d has an unramified primitive
+  divisor without Carmichael. If d is ramified use the preceding repair;
+  otherwise any prime divisor of U_d must be unramified, and its
+  rank is d (it cannot have rank 1). Index 2 is handled separately.
+
+The ordinary Carmichael theorem (see R. D. Carmichael, Annals of
+Mathematics 15 (1913–1914), [DOI](https://doi.org/10.2307/1967798);
+M. Yabuta, [A Simple Proof of Carmichael's Theorem on Primitive
+Divisors](https://www.fq.math.ca/Scanned/39-5/yabuta.pdf), Fibonacci
+Quarterly 39 (2001)) concerns an ordinary primitive divisor of a real
+Lucas sequence. Its exceptional Fibonacci parameters at index 12 do
+not apply to L=2X, M=1 with X>1 odd. The ordinary theorem itself is
+not proved here. The definition `OrdinaryCarmichaelForPell f` is a
+proposition supplied as an explicit hypothesis, not an axiom.
+It currently asks for ordinary primitive existence at all d>3 except
+6 (including prime indices, which the separate prime-index theorem
+now proves independently).
+
+`unramified_primitive_of_ordinary_carmichael` proves the stronger
+unramified conclusion for every d>1 from exactly that existence input.
+`divisor_capacity_matching_of_ordinary_carmichael` combines it with the
+full rank theorem and the already verified finite injection. In
+particular, for any smooth index n, each divisor d>1 of n must be matched
+injectively with a q in Q satisfying d | (q-(D/q))/2.
+
+### Remaining work
+
+* Prove ordinary primitive existence for this normalized Pell-Lucas
+  sequence in Lean; the remaining nontrivial cases are composite
+  indices other than six. A specialized route to investigate is
+  the Möbius product of U_d over d|n: prove the valuation formula at
+  each prime via the rank and lifting-of-exponent, use Möbius inversion
+  to bound the product by rad(n) if no prime first appears at n, and
+  use Pell growth to show it exceeds n. This is a proposed proof
+  decomposition, not a verified Lean theorem.
+* If desired, prove the reverse Hall-shortage implication for the
+  doubling case. The layer eligibility sets are nested, so greedy
+  matching from the highest layer succeeds exactly when all suffix
+  cardinality inequalities hold. Only the shortage-to-exclusion
+  direction is machine-checked at present.
 * Certify the computed rank/matching exclusions if integrating the filter
   into LC_Solver.
 
@@ -356,6 +442,7 @@ mkdir -p .lake/build/lib/lean/PrimeComplete/Track2
 lake env lean -o .lake/build/lib/lean/PrimeComplete/Track2/CombinedCharacterMatrix.olean PrimeComplete/Track2/CombinedCharacterMatrix.lean
 lake env lean -o .lake/build/lib/lean/PrimeComplete/Track2/PellIndexBounds.olean PrimeComplete/Track2/PellIndexBounds.lean
 lake env lean PrimeComplete/Track2/BranchExclusion.lean
+lake env lean PrimeComplete/Track2/PrimitiveDivisors.lean
 ```
 
 The source prints the transitive axiom dependencies of the main theorems.
@@ -381,3 +468,6 @@ Corrected [focused run 50352574519](https://github.com/kenatiod/PrimeCompleteLea
 
 
 [Focused run 50380133532](https://github.com/kenatiod/PrimeCompleteLean/actions/runs/50380133532) passed at source commit `5448152710ed2b2368000e503a02284f05b74424`. All 39 audited declarations report exactly `propext`, `Classical.choice`, and `Quot.sound`; none report `sorryAx`. The five new finite-field and local capacity results, the Hall-shortage theorem, both assembled matching results and the five audited concrete D = 10 results all passed. The preceding run 50379615475 verified the local capacity results but failed on an ambiguous subtype projection in the Hall-shortage injection; the corrected proof makes that projection explicit and changes no theorem statements. The whole-branch doubling-capacity exclusion is now fully realized from actual Pell solutions. The full divisor-to-prime matching still needs the rank-of-apparition implication and unramified primitive existence.
+
+
+[Focused run 50385092608](https://github.com/kenatiod/PrimeCompleteLean/actions/runs/50385092608) passed at source commit `38786985dba50f5fbb769dcd8c290bd1025ada81`. All 62 audited declarations (23 new), including the actual rank constraint, actual-rank matching, normalized Lucas transfer, ramified congruence and valuation, exceptional indices, all prime indices and the conditional ordinary-to-unramified Carmichael transfer, report only subsets of `propext`, `Classical.choice`, `Quot.sound`; none report `sorryAx` or a native allowance. Intermediate runs 50383529542 and 50384511682 failed on coordinate reduction and dependent recurrence rewrites; the final corrections do not weaken any mathematical hypotheses or conclusions. Ordinary Carmichael existence remains an explicit proposition input, not a machine-proved theorem; no production-catalogue replay or A141399 tail closure is claimed.
