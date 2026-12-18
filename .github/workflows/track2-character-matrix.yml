@@ -4,6 +4,7 @@ on:
     branches: [track2/combined-character-matrix]
     paths:
       - 'PrimeComplete/Track2/CombinedCharacterMatrix.lean'
+      - 'PrimeComplete/Track2/PellIndexBounds.lean'
       - '.github/workflows/track2-character-matrix.yml'
   workflow_dispatch:
 permissions:
@@ -23,6 +24,7 @@ jobs:
         run: |
           set -euo pipefail
           lake env lean PrimeComplete/Track2/CombinedCharacterMatrix.lean 2>&1 | tee track2-matrix.log
+          lake env lean PrimeComplete/Track2/PellIndexBounds.lean 2>&1 | tee -a track2-matrix.log
           if grep -q 'sorryAx' track2-matrix.log; then exit 1; fi
       - uses: actions/upload-artifact@v4
         if: always()
