@@ -179,7 +179,7 @@ take Q to be the odd complement. The condition does **not** claim that
 the filtered matrix is injective in general, nor does it exclude smooth
 pairs that lack required primes. It makes no use of Carmichael.
 
-### Example (integer calculation, not a Lean instance certificate)
+### Example (now a Lean instance certificate)
 
 At r=8 take D=P₈/17=570570, whose prime columns are
 (2,3,5,7,11,13,19), and Q={17}. The nonzero rows of the matrix filtered
@@ -199,28 +199,46 @@ kernel over F₂ is trivial. Here (D/17)=1, N₁₇=16, (-D/17)=1; the
 filtered row requires 2^3 | n if 17 occurs. D is even, so every
 Pell x-coordinate is odd. The count bound allows at most one doubling
 layer since Q.card=1. The branch is therefore excluded. The example
-uses no computation of its fundamental solution; the determinant
-calculation has not yet been turned into a Lean certificate.
+uses no computation of its fundamental solution. Initially the determinant
+was an independent integer calculation. The verified Lean instance now
+certifies the actual filtered character matrix and its trivial kernel,
+without relying on an unverified determinant calculation.
 
 ### Parity scope (independent review)
 
-Odd fundamental x remains an explicit hypothesis of the assembled theorem.
-For squarefree D not congruent to 3 modulo 4, it is automatic: even x in
+Odd fundamental x remains an explicit hypothesis of the original assembled theorem.
+For any integer D not congruent to 3 modulo 4, it is automatic: even x in
 x² − Dy² = 1 would give Dy² ≡ 3 (mod 4), forcing odd y and D ≡ 3 (mod 4).
 For D ≡ 3 (mod 4) with even fundamental x, only even indices yield pairs;
 at index 2k, m = D y_k² and m+1 = x_k², so b = 1 and the current
 character extraction does not apply. D = 15, with fundamental (4,1), gives
 the genuine order-three prime-complete pair (15,16). This case requires
-its own treatment. The separate Lean parity criterion and a Lean certificate
-for the D = 570570 example are next tasks.
+its own treatment. The new Lean parity criterion `odd_x_of_mod_four_ne_three`
+and wrapper `no_prime_complete_branch_of_filtered_kernel_mod_four` discharge
+the parity input whenever D is not congruent to 3 modulo 4.
 
 See [the milestone record](TRACK2_COUNT_EXCLUSION_MILESTONE.md) for the
 review, exact verification anchor, and remaining limitations.
 
-## Remaining work
+### Verified concrete exclusion
 
-* Formalize the parity criterion D ≢ 3 (mod 4) and certify the worked
-  example D = 570570, Q = {17}, s = 3 in Lean.
+`BranchExclusion.lean` now includes `branch570570_primeProd`,
+`branch570570_trivial_kernel`, and `no_prime_complete_branch_570570`.
+Lean verifies the prime columns, the complement membership under the
+2-adic filter, all raw Jacobi bits using `norm_num`, the internal diagonals
+and external row, and then the kernel using seven explicit integer row
+combinations (the inverse of the nonzero-row submatrix). Finally the parity
+wrapper and the singleton complement instantiate the all-index exclusion.
+This is a kernel-checked finite certificate with no native-evaluation
+allowance. The result needs neither a computed fundamental solution nor
+any upper bound on the index or size of a potential pair.
+
+This is a template for certifying a mask in LC_Solver, not a claim that
+all masks at large order pass the test. The earlier named milestone is
+preserved as a historical snapshot; the two proposed follow-up items
+(parity and the specific instance) are complete.
+
+## Remaining work
 * Prove the local order/capacity implication and assemble the capacity
   squeeze.
 * Formalize Lemma 11 (Carmichael and the exceptional/ramified cases) to
@@ -261,3 +279,6 @@ Corrected [focused run 50352574519](https://github.com/kenatiod/PrimeCompleteLea
 
 
 [Focused run 50372089903](https://github.com/kenatiod/PrimeCompleteLean/actions/runs/50372089903) passed at source commit `fb455b5dc2bc141587bc3372637e02d5a59b53ae`. All 21 audited declarations, including the four new parity/split/odd-fundamental statements and `no_prime_complete_branch_of_filtered_kernel`, report exactly `propext`, `Classical.choice`, `Quot.sound`; none report `sorryAx`. Two intermediate checks failed due to successor notation, prime-divisor API/cast mismatches, then equality orientations. The repairs change no mathematical hypotheses. The workflow now emits the two component oleans and checks the assembly, without building production certificates. The entire local count-exclusion theorem is formalized; it still requires a trivial filtered-matrix kernel, an odd fundamental first coordinate, and the stated complement cardinality inequality.
+
+
+[Focused run 50377253373](https://github.com/kenatiod/PrimeCompleteLean/actions/runs/50377253373) passed at source commit `58dc757876fb479993a09c6e4ceaa99f76311207`. All 26 audited declarations report exactly `propext`, `Classical.choice`, and `Quot.sound`, with no `sorryAx`. The five additional declarations are `odd_x_of_mod_four_ne_three`, `no_prime_complete_branch_of_filtered_kernel_mod_four`, `branch570570_primeProd`, `branch570570_trivial_kernel`, and `no_prime_complete_branch_570570`. The intermediate runs 50375386060, 50375999488, and 50376590674 failed on integer parity witness representation and normalization of Jacobi symbols inside finite diagonal sums. The final proof separates the raw character table from the finite arithmetic and changes no theorem statements. The verified focus is the parity criterion and concrete all-index branch exclusion, not the capacity realization or Carmichael theorem still listed above.
