@@ -79,8 +79,8 @@ D = 754963433070 the predecessor contains 5 and 37. Both rows are
 (1,0,1,1,0). The right-hand sides are 1 and 0 respectively.
 `no_supported_successor_15334` excludes every positive v with the stated
 support bound for which 5 and 37 both divide 15334 v² − 1. This is a
-specific assignment certificate. Determining the possible assignments
-for D remains part of the external enumeration.
+specific assignment certificate. The assembly below verifies that the support contradictions cover
+every possible assignment for this D.
 
 ## Scope and reproduction
 
@@ -125,8 +125,8 @@ finding a unit. For odd fundamental x and smooth D, smoothness of y₁
 is equivalent to smoothness of the associated consecutive pair.
 Full prime coverage is an additional condition.
 
-These are external finite counts. Lean proves the necessary conditions
-and the example. A surviving branch need not have a solution. No
+These are external finite counts. Lean proves the necessary conditions,
+the example and the individual exclusions detailed below. A surviving branch need not have a solution. No
 infinite-tail exclusion follows from this table.
 
 ## Additional order-13 witnesses
@@ -153,19 +153,80 @@ the audit searches subsets of opposite-side primes for a row-sum witness.
 The [CSV](odd_index_order13.csv) gives the sign convention by side.
 Predecessor rows use −a and successor rows use b.
 
-Lean checks a branch theorem for each of the 107 parameters and a
-contradiction for each of the 31 listed supports. Exhaustiveness of
-the assignment list for the 18 parameters is checked by Python. Thus
-the 18 statements about entire branches still rely on external
-enumeration. The 107 odd-index results do not exclude even indices.
+## Assignment coverage for the 18 branches
+
+[Focused run 50434513150](https://github.com/kenatiod/PrimeCompleteLean/actions/runs/50434513150)
+passed at [3cd7734](https://github.com/kenatiod/PrimeCompleteLean/commit/3cd77348e56715eab5296d66e2982570ffdc4077).
+It reported 354 axiom dependencies across the focused development.
+Each of the 18 [generated branch proofs](OddAssembly.lean.txt) uses
+only propext, Classical.choice and Quot.sound.
+
+[AssignmentCoverage.lean](../PrimeComplete/Track2/AssignmentCoverage.lean)
+and [generate_assignment_coverage.py](../scripts/generate_assignment_coverage.py)
+close the earlier assignment-enumeration gap. For each listed D with
+odd complement Q the generated theorem `no_index_one_D` rules out a
+fundamental solution f of x² − D y² = 1 satisfying all three conditions
+
+- f.x is odd,
+- every q in Q divides f.y,
+- every odd prime dividing f.y outside D belongs to Q.
+
+These are necessary conditions at original index one. The branch
+statements contain no proposed split, chosen support, enumeration
+assumption or exponent bound.
+
+### Proof
+
+1. Use the positive fundamental split a u² + 1 = b v² with f.y = 2uv.
+   If b = 1, the index would be even. Hence its split vector is nonzero.
+   Coverage supplies all external equations in the combined matrix.
+2. Append one coordinate row to the combined matrix. Check a left inverse
+   and recover the actual vector from its last column. This uses external
+   rows as well as internal rows, so it also works when the internal
+   kernel alone has dimension two.
+3. Let E consist of the missing primes, including 2 exactly when D is odd.
+   Define W as the subset of E dividing u. Each remaining odd prime
+   divides v by coverage and primality. When D is odd, a and b are odd,
+   so if u is odd the split forces v even. No prime divides both sides
+   of the split because the sides differ by one.
+4. For q in W test b v² ≡ 1, and for q in E outside W test −a u² ≡ 1,
+   modulo q for odd q and modulo 4 for q = 2. Lean checks a universal
+   implication over the **entire powerset of E**. Each viable W must
+   fit at least one of the supplied row contradictions. The proof checks
+   the support inclusion by showing every excluded allowed prime divides
+   the opposite side. It also verifies divisibility at each test prime.
+5. Apply the matching fixed-support theorem from OddOrder13. The CSV
+   provides candidate witnesses. The kernel checks their sufficiency.
+
+The external audit counts 164 assignments. Testing odd primes first
+rejects 124, testing modulo 4 rejects nine more, and 31 remain. The
+Lean implication requires no count or ordering of these tests.
+
+The original 107 odd-index exclusions and these 18 index-one exclusions
+account for the additional 125 branches. This does not certify the
+enumeration of all 598 parameters, the counts at other orders, or
+the existence of solutions on any surviving branch.
+
+### Reproduction
+
+The [focused workflow](../.github/workflows/track2-character-matrix.yml)
+archives both generated modules and the build log. It checks the pinned
+[SHA-256 of OddOrder13.lean](OddOrder13.sha256) before compiling.
+On macOS use `shasum -a 256 -c docs/OddOrder13.sha256` for the hash check.
 
 From the repository root after compiling the prerequisites through
-LehmerNormalization as in the [focused workflow](../.github/workflows/track2-character-matrix.yml):
+LehmerNormalization as in the workflow, use Python 3.10 or later.
 
 ```sh
+set -eu
 python3 scripts/audit_odd_index_order13.py > /tmp/order13.csv
 diff -u docs/odd_index_order13.csv /tmp/order13.csv
 python3 scripts/generate_odd_order13.py > OddOrder13.lean
+sha256sum -c docs/OddOrder13.sha256
+python3 scripts/generate_assignment_coverage.py > OddAssembly.lean
+diff -u docs/OddAssembly.lean.txt OddAssembly.lean
 lake env lean -o .lake/build/lib/lean/PrimeComplete/Track2/OddIndexCharacters.olean PrimeComplete/Track2/OddIndexCharacters.lean
-lake env lean OddOrder13.lean
+lake env lean -o .lake/build/lib/lean/PrimeComplete/Track2/AssignmentCoverage.olean PrimeComplete/Track2/AssignmentCoverage.lean
+lake env lean -o .lake/build/lib/lean/OddOrder13.olean OddOrder13.lean
+lake env lean OddAssembly.lean
 ```
