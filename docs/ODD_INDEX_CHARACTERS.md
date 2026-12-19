@@ -11,6 +11,10 @@ The run also checked exact regeneration and recompiled the original 61
 order-13 certificates (at most three odd complement primes, odd x₁ known,
 398 of 598 branches left open at index 1 by the original test).
 
+[Run 50432187683](https://github.com/kenatiod/PrimeCompleteLean/actions/runs/50432187683)
+checked the three further parity and square-successor results at
+[9278a1f](https://github.com/kenatiod/PrimeCompleteLean/commit/9278a1fcf75dd999d1389e99edcfde0eccba7db4).
+
 ## Two different uses of parity
 
 Write f for the original positive fundamental unit of the squarefree
@@ -30,6 +34,15 @@ nor computation of the fundamental unit is needed for this implication.
 The corollary `no_odd_index_of_trivial_kernel` excludes all such odd
 indices if the combined threshold-one matrix has trivial kernel.
 
+The internal matrix alone can sometimes determine the parity.
+`even_fundamental_x_of_trivial_internal_kernel` needs no external
+coverage. If the internal kernel is trivial, odd fundamental x would
+supply an impossible nonzero vector. For even fundamental x,
+`even_x_pair_square_successor` then forces n = 2k and m+1 = xₖ²,
+using `square_successor_of_even_index`. For m > 0 this gives the
+consecutive triple |xₖ|−1, |xₖ|, |xₖ|+1, whose product divides
+m(m+1). The square-successor alternative still requires analysis.
+
 ## A common exponent vector for all rows
 
 Fix a split a u² + 1 = b v² with positive natural u and v. Choose primes
@@ -39,7 +52,14 @@ c w² ≡ 1 (mod q). Raising to (q−1)/4 and applying Euler's criterion gives
 
     (w/q) = c^((q−1)/4) mod q.
 
-The right side is necessarily ±1 under the congruence. Encoding −1 as
+Only primes q ≡ 1 (mod 4) contribute these fourth-power rows. For
+q ≡ 3 (mod 4), negating a nonzero root flips its quadratic character,
+so c w² ≡ 1 alone cannot determine the sign of (w/q). It still
+requires c to be a quadratic residue. This limits the extra information
+available to the refinement, which removes 98 further index-1 candidates
+at order 100.
+
+For q ≡ 1 (mod 4), the right side is necessarily ±1 under the congruence. Encoding −1 as
 one in F₂, the row equation for a support S containing every prime
 divisor of w becomes
 
@@ -94,6 +114,16 @@ enabled. The script tests the 28 known starts before printing CSV.
 python3 scripts/odd_index_census.py --orders 13 20 30 40 66 100 > /tmp/odd_index_census.csv
 diff -u docs/odd_index_census.csv /tmp/odd_index_census.csv
 ```
+
+Order 13 illustrates the gap between necessary conditions and existence.
+Separate exhaustive Pell verification rules out every prime-complete
+pair of this order. Even so, the two tests here leave 273 of 598
+narrow branches open at index 1. The separate smooth-part experiment
+excluded 595 of 598 using actual Pell units. That experiment measures
+the benefit of additional information and still incurs the cost of
+finding a unit. For odd fundamental x and smooth D, smoothness of y₁
+is equivalent to smoothness of the associated consecutive pair.
+Full prime coverage is an additional condition.
 
 These are external finite counts. Lean proves the necessary conditions
 and the example. A surviving branch need not have a solution. No
