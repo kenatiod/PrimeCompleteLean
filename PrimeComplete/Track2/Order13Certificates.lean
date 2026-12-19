@@ -1033,4 +1033,212 @@ theorem no_branch_9814524629910 :
 
 #print axioms no_branch_9814524629910
 
+
+/-! The six additional exclusions have a one-dimensional internal
+kernel. Adjoining a single coordinate row gives an explicit left
+inverse. Each unique signature prevents a primitive divisor at a
+specific required power of two. -/
+
+private def augmentedInternal {m : ℕ} (p : Fin m → ℕ) (k : Fin m) :
+    Matrix (Fin m ⊕ Unit) (Fin m) F2 :=
+  fun r j => match r with
+    | Sum.inl i => internalEntry p i j
+    | Sum.inr _ => if j = k then 1 else 0
+
+private theorem augmented_mulVec {m : ℕ} (p : Fin m → ℕ) (k : Fin m)
+    (w : Fin m → F2) (hw : ∀ i, (∑ j, internalEntry p i j * w j) = 0) :
+    augmentedInternal p k *ᵥ w = fun r => match r with
+      | Sum.inl _ => 0
+      | Sum.inr _ => w k := by
+  funext r
+  cases r with
+  | inl i =>
+    exact hw i
+  | inr u =>
+    change (∑ j, (if j = k then (1 : F2) else 0) * w j) = w k
+    simp [ite_mul]
+
+private theorem unique_nonzero_internal_kernel {m : ℕ}
+    (p : Fin m → ℕ) (k : Fin m)
+    (B : Matrix (Fin m) (Fin m ⊕ Unit) F2)
+    (hleft : ∀ i j, (B * augmentedInternal p k) i j =
+      (1 : Matrix (Fin m) (Fin m) F2) i j)
+    (v : Fin m → F2) (hv : ∀ i, (∑ j, internalEntry p i j * v j) = 0)
+    (hvk : v k = 1) (w : Fin m → F2) (hw : w ≠ 0)
+    (hi : ∀ i, (∑ j, internalEntry p i j * w j) = 0) : w = v := by
+  have hwk : w k ≠ 0 := by
+    intro he
+    apply hw
+    apply kernel_of_left_inverse (augmentedInternal p k) B hleft
+    rw [augmented_mulVec p k w hi]
+    funext r
+    cases r <;> simp [he]
+  have hw1 : w k = 1 :=
+    (by decide : ∀ x : F2, x ≠ 0 → x = 1) _ hwk
+  have he : augmentedInternal p k *ᵥ w = augmentedInternal p k *ᵥ v := by
+    rw [augmented_mulVec p k w hi, augmented_mulVec p k v hv, hw1, hvk]
+  have hmat : B * augmentedInternal p k = 1 := by
+    ext i j
+    exact hleft i j
+  have hmul := congrArg (fun x => B *ᵥ x) he
+  simpa only [Matrix.mulVec_mulVec, hmat, Matrix.one_mulVec] using hmul
+
+private theorem certify_new {m : ℕ} (p : Fin m → ℕ) (Q : Finset ℕ)
+    (k : Fin m) (B : Matrix (Fin m) (Fin m ⊕ Unit) F2)
+    (v : Fin m → F2) (q₀ s a : ℕ)
+    (hp : ∀ i, (p i).Prime)
+    (hinj : ∀ i j, p i = p j → i = j)
+    (hQ : ∀ q : ↥Q, q.1.Prime)
+    (hQ2 : ∀ q : ↥Q, q.1 ≠ 2)
+    (hdisj : ∀ q : ↥Q, ∀ i, q.1 ≠ p i)
+    (hleft : ∀ i j, (B * augmentedInternal p k) i j =
+      (1 : Matrix (Fin m) (Fin m) F2) i j)
+    (hv : ∀ i, (∑ j, internalEntry p i j * v j) = 0)
+    (hvk : v k = 1) (hpar : primeProd univ p % 4 ≠ 3)
+    (hq₀ : q₀ ∈ Q) (hperiod : 2^(s+1) ∣ normOneOrder (primeProd univ p) q₀)
+    (hsign : (∑ j, charBit q₀ (p j : ℤ) * v j) ≠ 0)
+    (ha : 1 < a) (had : a ∣ 2^s)
+    (hbad : ∀ q : ↥Q, ¬ signatureEligible p v a q.1)
+    {f : Pell.Solution₁ (primeProd univ p)} (hf : Pell.IsFundamental f) :
+    ¬ ∃ n : ℕ, 0 < n ∧ (∀ q ∈ Q, (q : ℤ) ∣ (f^n).y) ∧
+      IndexBounds.OddExternalSmooth (primeProd univ p) (f^n).y Q := by
+  rintro ⟨n,hn,hc,hs⟩
+  obtain ⟨w,hw,hi,hcover,g,hg,hm⟩ :=
+    signature_conditioned_index_necessary p Q hp (fun {i j} h => hinj i j h)
+      (fun q hq => hQ ⟨q,hq⟩) (fun q hq => hQ2 ⟨q,hq⟩)
+      (fun q hq i => hdisj ⟨q,hq⟩ i) hf
+      (odd_x_of_mod_four_ne_three f hpar) n hn hc hs
+  have hwv := unique_nonzero_internal_kernel p k B hleft v hv hvk w hw hi
+  subst w
+  have hdvd : a ∣ n := had.trans (hcover q₀ hq₀ s hperiod hsign)
+  have ham : a ∈ IndexBounds.nontrivialDivisors n :=
+    Finset.mem_erase.mpr ⟨by omega, Nat.mem_divisors.mpr ⟨hdvd,hn.ne'⟩⟩
+  exact hbad (g ⟨a,ham⟩) (hm ⟨a,ham⟩)
+
+theorem no_branch_signature_8254436190 :
+    ∀ {f : Pell.Solution₁ (8254436190 : ℤ)}, Pell.IsFundamental f →
+      ¬ ∃ n : ℕ, 0 < n ∧ (∀ q ∈ ({29, 31, 41} : Finset ℕ), (q : ℤ) ∣ (f^n).y) ∧
+        IndexBounds.OddExternalSmooth 8254436190 (f^n).y {29, 31, 41} := by
+  let p : Fin 10 → ℕ := ![2,3,5,7,11,13,17,19,23,37]
+  let Q : Finset ℕ := {29, 31, 41}
+  let v : Fin 10 → F2 := ![0,0,1,1,1,1,0,0,0,1]
+  let B : Matrix (Fin 10) (Fin 10 ⊕ Unit) F2 :=
+    fun i r => match r with
+    | Sum.inl j => (![![0,1,0,0,1,0,1,1,0,0],![0,0,1,0,1,0,1,1,1,1],![0,0,0,0,0,0,0,0,0,0],![0,1,1,1,1,0,0,0,1,1],![0,1,0,0,0,1,0,0,1,0],![0,0,0,1,0,0,1,0,1,0],![0,0,1,1,1,1,1,1,0,0],![0,0,0,1,0,1,1,0,0,1],![0,1,1,1,0,0,0,0,1,0],![0,1,1,0,0,1,0,1,0,0]] : Fin 10 → Fin 10 → F2) i j
+    | Sum.inr _ => (![0,0,1,1,1,1,0,0,0,1] : Fin 10 → F2) i
+  have hprod : primeProd univ p = 8254436190 := by decide
+  rw [← hprod]
+  intro f hf
+  exact certify_new p Q 2 B v 41 2 2 (by decide) (by decide) (by decide)
+    (by decide) (by decide) (by decide) (by decide) (by decide) (by decide)
+    (by decide) (by decide) (by decide) (by decide) (by decide)
+    (by unfold signatureEligible; decide) hf
+
+#print axioms no_branch_signature_8254436190
+
+theorem no_branch_signature_10555815270 :
+    ∀ {f : Pell.Solution₁ (10555815270 : ℤ)}, Pell.IsFundamental f →
+      ¬ ∃ n : ℕ, 0 < n ∧ (∀ q ∈ ({19, 37, 41} : Finset ℕ), (q : ℤ) ∣ (f^n).y) ∧
+        IndexBounds.OddExternalSmooth 10555815270 (f^n).y {19, 37, 41} := by
+  let p : Fin 10 → ℕ := ![2,3,5,7,11,13,17,23,29,31]
+  let Q : Finset ℕ := {19, 37, 41}
+  let v : Fin 10 → F2 := ![1,1,0,1,1,1,0,0,1,0]
+  let B : Matrix (Fin 10) (Fin 10 ⊕ Unit) F2 :=
+    fun i r => match r with
+    | Sum.inl j => (![![0,0,0,0,0,0,0,0,0,0],![0,1,1,0,0,1,1,1,0,0],![0,1,1,0,1,0,1,1,1,0],![0,1,1,1,0,0,0,0,1,0],![0,0,1,1,0,1,0,0,1,1],![0,0,0,1,1,0,0,1,0,1],![0,0,1,1,0,1,1,1,0,1],![0,0,0,1,1,0,0,1,1,0],![0,1,0,1,0,1,1,0,1,0],![0,0,1,1,0,0,1,0,1,0]] : Fin 10 → Fin 10 → F2) i j
+    | Sum.inr _ => (![1,1,0,1,1,1,0,0,1,0] : Fin 10 → F2) i
+  have hprod : primeProd univ p = 10555815270 := by decide
+  rw [← hprod]
+  intro f hf
+  exact certify_new p Q 0 B v 41 2 2 (by decide) (by decide) (by decide)
+    (by decide) (by decide) (by decide) (by decide) (by decide) (by decide)
+    (by decide) (by decide) (by decide) (by decide) (by decide)
+    (by unfold signatureEligible; decide) hf
+
+#print axioms no_branch_signature_10555815270
+
+theorem no_branch_signature_18413742270 :
+    ∀ {f : Pell.Solution₁ (18413742270 : ℤ)}, Pell.IsFundamental f →
+      ¬ ∃ n : ℕ, 0 < n ∧ (∀ q ∈ ({13, 31, 41} : Finset ℕ), (q : ℤ) ∣ (f^n).y) ∧
+        IndexBounds.OddExternalSmooth 18413742270 (f^n).y {13, 31, 41} := by
+  let p : Fin 10 → ℕ := ![2,3,5,7,11,17,19,23,29,37]
+  let Q : Finset ℕ := {13, 31, 41}
+  let v : Fin 10 → F2 := ![1,1,1,0,1,0,0,1,1,1]
+  let B : Matrix (Fin 10) (Fin 10 ⊕ Unit) F2 :=
+    fun i r => match r with
+    | Sum.inl j => (![![0,0,0,0,0,0,0,0,0,0],![0,0,0,0,1,0,0,1,1,1],![0,1,1,0,0,0,0,1,0,1],![0,1,0,0,0,0,1,1,0,0],![0,0,1,1,0,1,0,1,1,1],![0,1,0,0,0,1,1,1,1,1],![0,1,1,1,1,1,0,0,0,1],![0,0,1,0,1,0,1,0,0,0],![0,1,1,1,0,0,0,0,1,0],![0,0,0,0,0,1,1,1,0,0]] : Fin 10 → Fin 10 → F2) i j
+    | Sum.inr _ => (![1,1,1,0,1,0,0,1,1,1] : Fin 10 → F2) i
+  have hprod : primeProd univ p = 18413742270 := by decide
+  rw [← hprod]
+  intro f hf
+  exact certify_new p Q 0 B v 41 2 2 (by decide) (by decide) (by decide)
+    (by decide) (by decide) (by decide) (by decide) (by decide) (by decide)
+    (by decide) (by decide) (by decide) (by decide) (by decide)
+    (by unfold signatureEligible; decide) hf
+
+#print axioms no_branch_signature_18413742270
+
+theorem no_branch_signature_59856435870 :
+    ∀ {f : Pell.Solution₁ (59856435870 : ℤ)}, Pell.IsFundamental f →
+      ¬ ∃ n : ℕ, 0 < n ∧ (∀ q ∈ ({13, 17, 23} : Finset ℕ), (q : ℤ) ∣ (f^n).y) ∧
+        IndexBounds.OddExternalSmooth 59856435870 (f^n).y {13, 17, 23} := by
+  let p : Fin 10 → ℕ := ![2,3,5,7,11,19,29,31,37,41]
+  let Q : Finset ℕ := {13, 17, 23}
+  let v : Fin 10 → F2 := ![1,1,1,0,0,1,0,1,0,0]
+  let B : Matrix (Fin 10) (Fin 10 ⊕ Unit) F2 :=
+    fun i r => match r with
+    | Sum.inl j => (![![0,0,0,0,0,0,0,0,0,0],![0,0,0,0,1,1,1,0,0,1],![0,0,1,1,0,0,0,1,0,1],![0,1,0,0,0,1,1,1,1,1],![0,0,0,0,0,1,1,0,0,0],![0,0,1,1,1,0,0,0,1,0],![0,1,0,0,1,1,0,0,1,1],![0,0,1,0,1,1,0,0,0,0],![0,1,1,0,1,0,0,1,1,0],![0,0,1,1,1,0,1,1,1,0]] : Fin 10 → Fin 10 → F2) i j
+    | Sum.inr _ => (![1,1,1,0,0,1,0,1,0,0] : Fin 10 → F2) i
+  have hprod : primeProd univ p = 59856435870 := by decide
+  rw [← hprod]
+  intro f hf
+  exact certify_new p Q 0 B v 17 3 4 (by decide) (by decide) (by decide)
+    (by decide) (by decide) (by decide) (by decide) (by decide) (by decide)
+    (by decide) (by decide) (by decide) (by decide) (by decide)
+    (by unfold signatureEligible; decide) hf
+
+#print axioms no_branch_signature_59856435870
+
+theorem no_branch_signature_81546572910 :
+    ∀ {f : Pell.Solution₁ (81546572910 : ℤ)}, Pell.IsFundamental f →
+      ¬ ∃ n : ℕ, 0 < n ∧ (∀ q ∈ ({7, 13, 41} : Finset ℕ), (q : ℤ) ∣ (f^n).y) ∧
+        IndexBounds.OddExternalSmooth 81546572910 (f^n).y {7, 13, 41} := by
+  let p : Fin 10 → ℕ := ![2,3,5,11,17,19,23,29,31,37]
+  let Q : Finset ℕ := {7, 13, 41}
+  let v : Fin 10 → F2 := ![1,1,0,1,0,1,0,1,1,0]
+  let B : Matrix (Fin 10) (Fin 10 ⊕ Unit) F2 :=
+    fun i r => match r with
+    | Sum.inl j => (![![0,0,0,0,0,0,0,0,0,0],![0,1,0,1,1,0,0,1,0,0],![0,0,0,0,1,0,0,0,1,0],![0,1,1,1,1,0,1,0,1,0],![0,1,0,1,0,1,0,0,0,1],![0,0,1,0,1,0,1,1,1,1],![0,0,1,0,1,0,1,0,0,1],![0,0,0,1,0,1,0,1,0,0],![0,1,0,0,0,1,1,1,1,0],![0,0,0,0,1,1,1,1,1,0]] : Fin 10 → Fin 10 → F2) i j
+    | Sum.inr _ => (![1,1,0,1,0,1,0,1,1,0] : Fin 10 → F2) i
+  have hprod : primeProd univ p = 81546572910 := by decide
+  rw [← hprod]
+  intro f hf
+  exact certify_new p Q 0 B v 7 2 2 (by decide) (by decide) (by decide)
+    (by decide) (by decide) (by decide) (by decide) (by decide) (by decide)
+    (by decide) (by decide) (by decide) (by decide) (by decide)
+    (by unfold signatureEligible; decide) hf
+
+#print axioms no_branch_signature_81546572910
+
+theorem no_branch_signature_696224859330 :
+    ∀ {f : Pell.Solution₁ (696224859330 : ℤ)}, Pell.IsFundamental f →
+      ¬ ∃ n : ℕ, 0 < n ∧ (∀ q ∈ ({19, 23} : Finset ℕ), (q : ℤ) ∣ (f^n).y) ∧
+        IndexBounds.OddExternalSmooth 696224859330 (f^n).y {19, 23} := by
+  let p : Fin 11 → ℕ := ![2,3,5,7,11,13,17,29,31,37,41]
+  let Q : Finset ℕ := {19, 23}
+  let v : Fin 11 → F2 := ![1,0,1,1,1,0,1,1,0,1,1]
+  let B : Matrix (Fin 11) (Fin 11 ⊕ Unit) F2 :=
+    fun i r => match r with
+    | Sum.inl j => (![![0,0,0,0,0,0,0,0,0,0,0],![0,1,1,1,1,0,0,1,0,0,1],![0,1,0,1,0,1,1,0,0,1,1],![0,0,0,1,0,1,1,1,1,1,0],![0,1,0,1,0,0,1,1,0,1,0],![0,1,1,1,0,0,0,0,1,0,0],![0,1,0,0,0,0,1,0,1,0,1],![0,0,0,0,1,1,1,1,1,0,1],![0,1,1,0,1,0,1,1,1,0,1],![0,1,1,1,1,1,0,0,1,1,0],![0,1,1,1,0,0,0,1,0,0,0]] : Fin 11 → Fin 11 → F2) i j
+    | Sum.inr _ => (![1,0,1,1,1,0,1,1,0,1,1] : Fin 11 → F2) i
+  have hprod : primeProd univ p = 696224859330 := by decide
+  rw [← hprod]
+  intro f hf
+  exact certify_new p Q 0 B v 23 2 2 (by decide) (by decide) (by decide)
+    (by decide) (by decide) (by decide) (by decide) (by decide) (by decide)
+    (by decide) (by decide) (by decide) (by decide) (by decide)
+    (by unfold signatureEligible; decide) hf
+
+#print axioms no_branch_signature_696224859330
+
 end PrimeComplete.Track2.Order13
