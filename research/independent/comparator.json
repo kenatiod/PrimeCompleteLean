@@ -1,0 +1,49 @@
+{
+  "challenge_module": "Challenge",
+  "solution_module": "Solution",
+  "theorem_names": [
+    "PellSupport.rank_spec",
+    "PellSupport.rank_inclusions",
+    "PellSupport.exact_index",
+    "PellSupport.divisor_image",
+    "PellSupport.rank_power",
+    "PellSupport.transfer",
+    "PellSupport.missing_support",
+    "PellSupport.zero_floor",
+    "PellSupport.power_floor",
+    "PellSupport.witness_deficit",
+    "PellSupport.iota_omega",
+    "PellSupport.bad_shape",
+    "PellSupport.smooth_candidate",
+    "PellSupport.fundamental_cube",
+    "PellSupport.coordinates",
+    "PellSupport.restricted_support",
+    "PellSupport.descent",
+    "PellSupport.exclude",
+    "PellSupport.exclude_of_size",
+    "PellSupport.rank_dvd_third",
+    "PellSupport.inner_rank"
+  ],
+  "definition_names": [
+    "PellSupport.Quad",
+    "PellSupport.residue",
+    "PellSupport.rank",
+    "PellSupport.capacity",
+    "PellSupport.external",
+    "PellSupport.outside",
+    "PellSupport.ranks",
+    "PellSupport.dropRank",
+    "PellSupport.missing",
+    "PellSupport.viable",
+    "PellSupport.deficitFloor",
+    "PellSupport.primesThrough",
+    "PellSupport.Cube",
+    "PellSupport.allowed",
+    "PellSupport.Candidate"
+  ],
+  "permitted_axioms": [
+    "propext",
+    "Quot.sound",
+    "Classical.choice"
+  ]
+}
