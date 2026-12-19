@@ -27,5 +27,13 @@ jobs:
       - name: Verify all witnesses and audit dependencies
         run: |
           set -eo pipefail
-          lake env lean research/parity11/Parity11.lean 2>&1 | tee parity.log
+          lake env lean -o Parity11.olean research/parity11/Parity11.lean 2>&1 | tee parity.log
           python3 research/parity11/check.py parity.log
+      - name: Link the census to the frozen list and check proof dependencies
+        run: |
+          set -eo pipefail
+          python3 research/parity11/reproduce.py
+          cp challenge/Challenge.lean .
+          lake env lean -o Challenge.olean Challenge.lean
+          lake env bash -c 'export LEAN_PATH=".:$LEAN_PATH"; lean research/parity11/FrozenLink.lean' | tee link.log
+          grep -Fx "'PrimeComplete.Parity11.frozen_census' depends on axioms: [propext, Quot.sound]" link.log
