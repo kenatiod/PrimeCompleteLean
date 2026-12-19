@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Emit a Lean module for odd-index kernels and fixed-support row sums.
 Use from repository root after building OddIndexCharacters. See the
-focused workflow for the exact commands. Assignment coverage is external.
+focused workflow for the exact commands. OddAssembly checks the assignment coverage.
 """
 import csv
 from ast import literal_eval
@@ -117,6 +117,9 @@ def main():
                 rank_proof(int(r["D"]), r["test"] == "internal")
             else:
                 support_proof(r, i)
+    from order13_partition import partition
+    for d in sorted(partition()["baseline"]):
+        rank_proof(d, False)
     print("end PrimeComplete.Track2.OddOrder13")
 
 

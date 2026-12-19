@@ -230,3 +230,29 @@ lake env lean -o .lake/build/lib/lean/PrimeComplete/Track2/AssignmentCoverage.ol
 lake env lean -o .lake/build/lib/lean/OddOrder13.olean OddOrder13.lean
 lake env lean OddAssembly.lean
 ```
+
+## Completing the baseline list
+
+The [partition](order13_partition.csv) assigns a family to each of the
+598 squarefree parameters with at most three missing odd primes at order
+13. The script [order13_partition.py](../scripts/order13_partition.py)
+traverses the masks and checks the earlier witness lists. Of the original
+200 index-one rejections, 61 already have all-index certificates. The
+generator now emits odd-index exclusions for the other 139 by giving a
+left inverse at threshold one. These assume a fundamental unit, odd index,
+odd x at that index and coverage of the listed odd complement. They require
+no smoothness hypothesis. The original 107 odd-index proofs remain in place.
+
+The three families thus target 61 + 246 + 18 = 325 distinct D values.
+The remaining 273 are candidates under these tests. The completeness
+of the census and its reconciliation with the theorem names are external
+computations. Lean checks the named implications individually. The separate
+A141399Kernel classification already excludes prime-complete pairs at
+order 13. Neither this example nor the index bound settles the index-one
+problem or the general smooth-triple case.
+
+Run `python3 scripts/order13_partition.py | cmp - docs/order13_partition.csv`
+before regeneration. The focused workflow compares both generated modules
+with pinned evidence and checks all 493 named reports against the
+[manifest](track2_declarations.txt). The only permitted axioms are
+propext, Classical.choice and Quot.sound.
