@@ -22,27 +22,8 @@ jobs:
           lint: false
           test: false
       - run: lake build Challenge
-      - name: Check enumeration interfaces
+      - name: Prove and audit the finite enumeration
         run: |
-          cat > Review.lean <<'LEAN'
-          import Mathlib
-          #check Finset.card_powersetCard
-          #check Finset.mem_powersetCard
-          #check Finset.card_union_le
-          #check Finset.eq_of_subset_of_card_le
-          #check Finset.card_image_of_injOn
-          #check List.toFinset_card_of_nodup
-          #check List.nodup_iff_injective_get
-          #check List.nodup_iff_count_le_one
-          #check List.Nodup.map
-          #check Nat.prod_primeFactors_of_squarefree
-          #check Nat.mem_primeFactors
-          #check Squarefree.squarefree_of_dvd
-          #check Nat.Prime.dvd_mul
-          #check Nat.Prime.dvd_iff_eq
-          #check Nat.dvd_antisymm
-          #check Nat.squarefree_mul
-          #check Finset.card_product
-          #check Nat.pos_of_dvd_of_pos
-          LEAN
-          lake env lean Review.lean
+          python3 challenge/make_count.py > Count.lean
+          echo '#print axioms PrimeComplete.PalomarPell.enumeration' >> Count.lean
+          lake env lean -s 65536 Count.lean

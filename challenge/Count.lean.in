@@ -1,0 +1,140 @@
+import Mathlib.Data.Finset.Powerset
+import Mathlib.Data.Finset.Prod
+import Mathlib.Data.Nat.Squarefree
+import Mathlib.Tactic
+
+namespace PrimeComplete.PalomarPell
+open Finset
+
+-- INSERT LISTS
+
+set_option maxHeartbeats 16000000
+set_option maxRecDepth 10000
+
+private def odds : Finset ℕ := {3,5,7,11,13,17,19,23,29,31,37,41}
+private def primes : Finset ℕ := insert 2 odds
+private abbrev P : ℕ := 304250263527210
+private def missing (d : ℕ) := odds.filter fun p => ¬ p ∣ d
+private def code (d : ℕ) := (decide (2 ∣ d), missing d)
+private def rows13 := allIndices ++ baselineOdd ++ evenBase ++ additionalOdd ++ indexOne ++ remaining
+
+private theorem product13 : ∏ p ∈ primes, p = P := by decide +kernel
+
+private theorem primes13 : ∀ p ∈ primes, Nat.Prime p := by decide +kernel
+
+private theorem sf13 : Squarefree P := by
+  rw [← product13]
+  have aux (S : Finset ℕ) (hs : ∀ p ∈ S, Nat.Prime p) :
+      Squarefree (∏ p ∈ S, p) := by
+    induction S using Finset.induction_on with
+    | empty => simp
+    | @insert i S hi ih =>
+      have hp := hs i (mem_insert_self _ _)
+      have ht : ∀ j ∈ S, Nat.Prime j := fun j hj => hs j (mem_insert_of_mem hj)
+      rw [prod_insert hi]
+      apply (Nat.squarefree_mul ?_).mpr ⟨hp.squarefree, ih ht⟩
+      rw [hp.coprime_iff_not_dvd]
+      intro h
+      obtain ⟨j,hj,hij⟩ := (hp.prime.dvd_finsetProd_iff _).mp h
+      have e : j = i := ((ht j hj).dvd_iff_eq hp.ne_one).mp hij
+      exact hi (e ▸ hj)
+  exact aux primes primes13
+
+private theorem factor13 {p : ℕ} (hp : p.Prime) (hd : p ∣ P) : p = 2 ∨ p ∈ odds := by
+  rw [← product13] at hd
+  obtain ⟨j,hj,hij⟩ := (hp.prime.dvd_finsetProd_iff _).mp hd
+  have e : j = p := ((primes13 j hj).dvd_iff_eq hp.ne_one).mp hij
+  exact mem_insert.mp (show p ∈ primes from e ▸ hj)
+
+private theorem unique13 {a b : ℕ} (ha : a ∣ P) (hb : b ∣ P)
+    (eq : code a = code b) : a = b := by
+  have sa := sf13.squarefree_of_dvd ha
+  have sb := sf13.squarefree_of_dvd hb
+  have same (p : ℕ) (hp : p.Prime) (hd : p ∣ P) : p ∣ a ↔ p ∣ b := by
+    rcases factor13 hp hd with rfl | h
+    · have e : decide (2 ∣ a) = decide (2 ∣ b) := congrArg Prod.fst eq
+      simpa using e
+    · have e : missing a = missing b := congrArg Prod.snd eq
+      have hh : p ∈ missing a ↔ p ∈ missing b := by rw [e]
+      simpa [missing, h] using hh
+  have he : a.primeFactors = b.primeFactors := by
+    ext p
+    simp only [Nat.mem_primeFactors]
+    exact ⟨fun ⟨hp,hp',_⟩ => ⟨hp,(same p hp (hp'.trans ha)).mp hp',sb.ne_zero⟩,
+      fun ⟨hp,hp',_⟩ => ⟨hp,(same p hp (hp'.trans hb)).mpr hp',sa.ne_zero⟩⟩
+  calc
+    a = ∏ p ∈ a.primeFactors, p := (Nat.prod_primeFactors_of_squarefree sa).symm
+    _ = ∏ p ∈ b.primeFactors, p := by rw [he]
+    _ = b := Nat.prod_primeFactors_of_squarefree sb
+
+private def choices := (univ : Finset Bool) ×ˢ
+  (odds.powersetCard 0 ∪ odds.powersetCard 1 ∪ odds.powersetCard 2 ∪ odds.powersetCard 3)
+
+private theorem upper : choices.card ≤ 598 := by
+  unfold choices
+  rw [card_product]
+  have ho : odds.card = 12 := by decide
+  have hu : (univ : Finset Bool).card = 2 := by decide
+  rw [hu]
+  have a := card_union_le (odds.powersetCard 0) (odds.powersetCard 1)
+  have b := card_union_le (odds.powersetCard 0 ∪ odds.powersetCard 1) (odds.powersetCard 2)
+  have c := card_union_le (odds.powersetCard 0 ∪ odds.powersetCard 1 ∪ odds.powersetCard 2)
+    (odds.powersetCard 3)
+  simp only [card_powersetCard, ho] at a b c
+  have h0 : Nat.choose 12 0 = 1 := by decide
+  have h1 : Nat.choose 12 1 = 12 := by decide
+  have h2 : Nat.choose 12 2 = 66 := by decide
+  have h3 : Nat.choose 12 3 = 220 := by decide
+  omega
+
+private theorem allowed (d : ℕ) (hc : (missing d).card ≤ 3) : code d ∈ choices := by
+  have hs : missing d ⊆ odds := filter_subset _ _
+  unfold choices code
+  simp only [mem_product, mem_univ, true_and, mem_union, mem_powersetCard, hs]
+  omega
+
+private theorem valid13 :
+    ∀ r ∈ rows13, r.1 ∣ P ∧ r.2 = missing r.1 ∧ r.2.card ≤ 3 := by decide +kernel
+
+private theorem distinct13 : (rows13.map Prod.fst).Nodup := by decide +kernel
+
+private theorem total13 : rows13.length = 598 := by decide +kernel
+
+private theorem complete13 (D : ℕ) (Q : Finset ℕ) :
+    (D,Q) ∈ rows13 ↔ Squarefree D ∧ D ∣ P ∧ Q = missing D ∧ Q.card ≤ 3 := by
+  constructor
+  · intro h
+    obtain ⟨hd,he,hc⟩ := valid13 _ h
+    exact ⟨sf13.squarefree_of_dvd hd,hd,he,hc⟩
+  rintro ⟨_,hd,rfl,hc⟩
+  let S := (rows13.map Prod.fst).toFinset
+  have get (d : ℕ) (hm : d ∈ S) : d ∣ P ∧ (d,missing d) ∈ rows13 ∧ (missing d).card ≤ 3 := by
+    obtain ⟨⟨e,q⟩,he,eq⟩ := List.mem_map.mp (List.mem_toFinset.mp hm)
+    change e = d at eq
+    subst e
+    obtain ⟨h1,h2,h3⟩ := valid13 _ he
+    change q = missing d at h2
+    subst q
+    exact ⟨h1,he,h3⟩
+  have hsub : S.image code ⊆ choices := by
+    intro x hx
+    obtain ⟨d,hm,rfl⟩ := mem_image.mp hx
+    exact allowed d (get d hm).2.2
+  have hi : Set.InjOn code (↑S : Set ℕ) :=
+    fun a ha b hb e => unique13 (get a ha).1 (get b hb).1 e
+  have hsize : (S.image code).card = 598 := by
+    rw [card_image_of_injOn hi]
+    exact (List.toFinset_card_of_nodup distinct13).trans ((List.length_map).trans total13)
+  have heq := eq_of_subset_of_card_le hsub (by rw [hsize]; exact upper)
+  have hmem := allowed D hc
+  rw [← heq] at hmem
+  obtain ⟨d,hm,he⟩ := mem_image.mp hmem
+  have eq := unique13 (get d hm).1 hd he
+  subst d
+  exact (get D hm).2.1
+
+-- INSERT ENUMERATION
+  exact ⟨by decide, by decide, by decide, by decide, by decide, by decide,
+    total13, distinct13, complete13⟩
+
+end PrimeComplete.PalomarPell
