@@ -193,6 +193,104 @@ private theorem prod_support (p : Fin m → ℕ) (hp : ∀ i, (p i).Prime)
   exact aux univ hnat
 
 end Recovery
+
+/-- At index one, every actual covered smooth solution selects one
+of the viable assignments. No assumptions about the uniqueness of
+the split or the enumeration of assignments enter the conclusion. -/
+theorem assemble {m : ℕ} (p : Fin m → ℕ) (Q E : Finset ℕ) (k : Fin m)
+    (B : Matrix (Fin m) ((↥Q ⊕ Fin m) ⊕ Unit) F2)
+    (z₀ : Fin m → Bool) (a b : ℕ)
+    (hp : ∀ i, (p i).Prime) (hi : ∀ i j, p i = p j → i = j)
+    (ha : ∀ i, p i ∈ allowed)
+    (hq : ∀ q : ↥Q, q.1.Prime ∧ q.1 ≠ 2 ∧ q.1 ∈ allowed)
+    (hd : ∀ q : ↥Q, ∀ i, q.1 ≠ p i)
+    (he : ∀ q : ↥E, q.1.Prime ∧ (q.1 ∈ Q ∨ (q.1 = 2 ∧ 2 ∤ a ∧ 2 ∤ b)))
+    (hl : ∀ i j, (B * augmented p Q k) i j = (1 : Matrix (Fin m) (Fin m) F2) i j)
+    (hz : ∀ i, B i (Sum.inr ()) = splitBit (z₀ i))
+    (hA : splitProd univ p z₀ false = (a : ℤ))
+    (hB : splitProd univ p z₀ true = (b : ℤ))
+    (cases_ok : ∀ W ∈ E.powerset, viable a b E W →
+      ∀ u v : ℕ, Assignment a b u v E W → False)
+    {f : Pell.Solution₁ (primeProd univ p)} (hf : Pell.IsFundamental f)
+    (ho : Odd f.x) (hc : ∀ q ∈ Q, (q : ℤ) ∣ f.y)
+    (hs : IndexBounds.OddExternalSmooth (primeProd univ p) f.y Q) : False := by
+  have inj : Function.Injective p := fun {i j} h => hi i j h
+  obtain ⟨z,x,y,hx,hy,hxy,hfy⟩ := exists_positive_pell_split p hp inj f hf.1 hf.2.1 ho
+  let u := x.toNat
+  let v := y.toNat
+  have ux : (u : ℤ) = x := Int.toNat_of_nonneg hx.le
+  have vy : (v : ℤ) = y := Int.toNat_of_nonneg hy.le
+  have hprod : f.y = ((2*u*v : ℕ) : ℤ) := by push_cast; rw [ux,vy,hfy]
+  have divs : ∀ q ∈ Q, q ∣ u ∨ q ∣ v := by
+    intro q h
+    obtain ⟨hpr,h2,_⟩ := hq ⟨q,h⟩
+    have hdiv := hc q h
+    rw [hprod] at hdiv
+    have hn : q ∣ 2*u*v := by exact_mod_cast hdiv
+    rcases hpr.dvd_mul.mp hn with hqu | hqv
+    · rcases hpr.dvd_mul.mp hqu with hqt | hqu'
+      · exact False.elim (h2 ((Nat.prime_dvd_prime_iff_eq hpr Nat.prime_two).mp hqt))
+      · exact Or.inl hqu'
+    · exact Or.inr hqv
+  have hkernel := combinedMatrix_mulVec_eq_zero p Q z hp inj
+    (fun q h => (hq ⟨q,h⟩).1) (fun q h => hd ⟨q,h⟩) hxy (by
+      intro q h
+      rcases divs q h with hqu | hqv
+      · have hxq : (q : ℤ) ∣ x^2 := by rw [← ux]; exact_mod_cast sq_dvd_of_factor hqu
+        exact dvd_mul_of_dvd_left (dvd_mul_of_dvd_right hxq _) _
+      · have hyq : (q : ℤ) ∣ y^2 := by rw [← vy]; exact_mod_cast sq_dvd_of_factor hqv
+        exact dvd_mul_of_dvd_right (dvd_mul_of_dvd_right hyq _) _)
+  have hn : (fun i => splitBit (z i)) ≠ (0 : Fin m → F2) := by
+    intro hw
+    have hz' : ∀ i, z i = false := by
+      intro i
+      have hh := congrFun hw i
+      cases hh' : z i
+      · rfl
+      · simp [splitBit, hh'] at hh
+    have hb : splitProd univ p z true = 1 := by simp [splitProd, hz']
+    have hh := even_index_of_true_split_eq_one p z hx hy hb hxy hf 1 (by simpa using hfy)
+    exact (by decide : ¬ Even (1 : ℕ)) hh
+  have hz' := recover p Q k B hl z₀ hz z hn hkernel
+  rw [hz', hA, hB, ← ux, ← vy] at hxy
+  have hsplit : a*u^2 + 1 = b*v^2 := by exact_mod_cast hxy
+  have support : ∀ q : ℕ, q.Prime → q ∣ 2*u*v → q ∈ allowed := by
+    intro q hpr hdiv
+    by_cases h2 : q = 2
+    · subst q; decide
+    by_cases hD : (q : ℤ) ∣ primeProd univ p
+    · exact prod_support p hp ha q hpr hD
+    have hY : (q : ℤ) ∣ f.y := by rw [hprod]; exact_mod_cast hdiv
+    exact (hq ⟨q,hs q hpr h2 hD hY⟩).2.2
+  let W := E.filter fun q => q ∣ u
+  have hw : Assignment a b u v E W := by
+    refine ⟨by dsimp [u]; omega, by dsimp [v]; omega, hsplit, ?_, ?_, ?_, ?_⟩
+    · intro q h
+      obtain ⟨hpr,hdiv,_⟩ := Nat.mem_primeFactors.mp h
+      exact support q hpr (dvd_mul_of_dvd_left (dvd_mul_of_dvd_right hdiv _) _)
+    · intro q h
+      obtain ⟨hpr,hdiv,_⟩ := Nat.mem_primeFactors.mp h
+      exact support q hpr (dvd_mul_of_dvd_right hdiv _)
+    · intro q h
+      exact (mem_filter.mp h).2
+    · intro q h
+      obtain ⟨hE,hw'⟩ := mem_sdiff.mp h
+      have hnu : ¬ q ∣ u := fun hu => hw' (mem_filter.mpr ⟨hE,hu⟩)
+      rcases (he ⟨q,hE⟩).2 with hQ | ⟨h2,hna,hnb⟩
+      · exact (divs q hQ).resolve_left hnu
+      · change q = 2 at h2
+        subst q
+        have hodd : ¬ 2 ∣ a*u^2 := by
+          intro hd'
+          rcases Nat.prime_two.dvd_mul.mp hd' with h | h
+          · exact hna h
+          · exact hnu (Nat.prime_two.dvd_of_dvd_pow h)
+        have hside : 2 ∣ b*v^2 := by rw [← hsplit]; omega
+        exact Nat.prime_two.dvd_of_dvd_pow ((Nat.prime_two.dvd_mul.mp hside).resolve_left hnb)
+  exact cases_ok W (mem_powerset.mpr (filter_subset _ _))
+    (hw.viable (fun q h => (he ⟨q,h⟩).1)) u v hw
+
+#print axioms assemble
 #print axioms Assignment.viable
 #print axioms Assignment.predecessor
 #print axioms Assignment.successor
