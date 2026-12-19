@@ -29,8 +29,8 @@ theorem local_root (hq : q ≠ 2) (hc : Cube a b f) :
     linear_combination hn
   refine ⟨⟨r,s⟩,?_,?_,hs⟩
   · apply QuadraticAlgebra.ext
-    · simp [QuadraticAlgebra.re_one] <;> linear_combination hnorm
-    · simp [QuadraticAlgebra.im_one] <;> ring
+    · simp [QuadraticAlgebra.re_one]; linear_combination hnorm
+    · simp [QuadraticAlgebra.im_one]; ring
   · rw [pow_succ,pow_two]
     apply QuadraticAlgebra.ext
     · simp [reducePell]
@@ -91,7 +91,8 @@ theorem inner_rank (hq : 3 < q) (hc : Cube (2*(k:ℤ)+1) b f)
     rw [orderOf_dvd_iff_pow_eq_one,← pow_mul,mul_comm 2 3,pow_mul,hr]
   have hne : orderOf (e^2) ≠ 1 := by
     intro hone
-    have hh : e^2 = 1 := by simpa [hone] using pow_orderOf_eq_one (e^2)
+    have hh := pow_orderOf_eq_one (e^2)
+    rw [hone,pow_one] at hh
     rw [pow_succ,hh,one_mul] at hu
     rw [hu] at hi
     have hz := (ZMod.intCast_zmod_eq_zero_iff_dvd _ _).mpr hv
