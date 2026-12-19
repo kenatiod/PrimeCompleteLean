@@ -30,3 +30,9 @@ The [original statement snapshot](https://github.com/kenatiod/PrimeCompleteLean/
 The publication project has 18 Lean files. Challenge has 820 lines and 29,674 bytes. Most of its length is the explicit list data. This exceeds the preferred 300 lines but stays within the [documented source limits](https://palomar-registry.org/how-to-submit). The largest generated source has fewer than 6,000 lines.
 
 The project retains the verified Lean v4.35.0-rc2 and Mathlib pair. This toolchain meets the [minimum](https://github.com/PalomarRegistry/PalomarSubmission/blob/main/toolchains.json) checked during preparation but is outside the [current Verso support window](https://github.com/PalomarRegistry/PalomarSubmission/blob/main/verso-toolchains.json). Rendering on this version is best effort. The local comparison does not test the registry's rendered page size, remote sandbox or independent editorial assessment. Check the current policy and actual rendering result before treating a snapshot as registered.
+
+## Publication build evidence
+
+The [publication module run](https://github.com/kenatiod/PrimeCompleteLean/actions/runs/50508644054/job/155847743307) built the Lean sources and checked all twenty theorem reports against the axiom policy. Comparator reported acceptance by con-ron (29,487 declarations), nanoda and the Lean default kernel.
+
+The [packaging run](https://github.com/kenatiod/PrimeCompleteLean/actions/runs/50509467030/job/155850298350) checked the metadata and reproduced the standalone files. This evidence section was added after that run. The Lean files, comparison configuration and toolchain are unchanged.
