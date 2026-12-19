@@ -1,0 +1,31 @@
+name: Eleven Pell parity exclusions
+on:
+  push:
+    branches: [track2/parity11]
+    paths: ['research/parity11/**', '.github/workflows/parity11.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-22.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - name: Check frozen data and stage Mathlib
+        run: |
+          (cd challenge && sha256sum -c frozen.sha256)
+          python3 research/parity11/check.py
+          mv lakefile.lean lakefile.lean.original
+          cp challenge/{lean-toolchain,lake-manifest.json} .
+          cp challenge/full.toml lakefile.toml
+      - uses: leanprover/lean-action@v1
+        with:
+          build: false
+          test: false
+          lint: false
+      - name: Verify all witnesses and audit dependencies
+        run: |
+          set -eo pipefail
+          lake env lean research/parity11/Parity11.lean 2>&1 | tee parity.log
+          python3 research/parity11/check.py parity.log
