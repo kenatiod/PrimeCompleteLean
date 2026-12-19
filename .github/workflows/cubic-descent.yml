@@ -36,7 +36,7 @@ jobs:
             echo 'import PrimeComplete.Track2.Witness'
             echo 'import Mathlib.Data.Nat.Prime.Int'
             echo 'import Mathlib.Data.Nat.PrimeFin'
-            for m in CubicRoot CubicDescent; do
+            for m in CubicRoot CubicDescent CubicRank; do
               sed '/^import /d' PrimeComplete/Track2/$m.lean
             done
           } > Diagnostics.lean

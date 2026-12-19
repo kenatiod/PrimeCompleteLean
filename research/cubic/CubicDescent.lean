@@ -17,7 +17,7 @@ theorem coordinates (hc : Cube (2*(k:ℤ)+1) b f) :
 theorem character (hn : (2*(k:ℤ)+1)^2 - D*b^2 = 4)
     (hp : q.Prime) (hq : 3 < q) (hd : q ∣ k*(k+1)) :
     ¬ (q:ℤ) ∣ D ∧ ¬ (q:ℤ) ∣ b ∧ jacobiSym D q = jacobiSym (-3) q := by
-  letI : Fact q.Prime := ⟨hp⟩
+  let _ : Fact q.Prime := ⟨hp⟩
   have he : (q:ℤ) ∣ D*b^2+3 := by
     rw [show D*b^2+3 = 4*((k*(k+1):ℕ):ℤ) by push_cast; nlinarith only [hn]]
     exact dvd_mul_of_dvd_right (by exact_mod_cast hd) _
@@ -36,7 +36,7 @@ theorem character (hn : (2*(k:ℤ)+1)^2 - D*b^2 = 4)
     exact mul_ne_zero (neg_ne_zero.mpr h3) hD
   have hsym : legendreSym q ((-3)*D) = 1 := by
     apply legendreSym.eq_one_of_sq_sub_mul_sq_eq_zero' hne
-      (x := (D:ZMod q)*b) (y := 1) (by simp)
+      (x := (D:ZMod q)*b) (y := 1) (by simp [hD,hb])
     push_cast
     linear_combination (D:ZMod q)*hz
   rw [jacobiSym.legendreSym.to_jacobiSym,jacobiSym.mul_left] at hsym
@@ -108,5 +108,19 @@ theorem exclude {a : ℤ} (hn : a^2 - D*b^2 = 4) (ha : Odd a)
   rintro ⟨m,z,hm,hp,hs⟩
   obtain ⟨k,hk⟩ := descent hn ha hx hy hm hp hs
   exact bad k hk
+
+/-- A bound on the largest allowed inner pair suffices even without
+enumerating the exact square condition. -/
+theorem exclude_of_size {a : ℤ} {K : ℕ} (hn : a^2 - D*b^2 = 4) (ha : Odd a)
+    (hx : 2 < a) (hy : 0 < b)
+    (hK : ∀ t : ℕ, 0 < t → (t*(t+1)).primeFactors ⊆ allowed D S → t ≤ K)
+    (hD : (2*(K:ℤ)+1)^2-4 < D) :
+    ¬ ∃ (m : ℕ) (z : ℤ), 0 < m ∧ (m:ℤ)*((m:ℤ)+1) = D*z^2 ∧
+      (m*(m+1)).primeFactors ⊆ S := by
+  apply exclude hn ha hx hy
+  intro t ht
+  have hb := (candidate_bound ht).1
+  have hle : (t:ℤ) ≤ K := by exact_mod_cast hK t ht.1 ht.2.1
+  nlinarith [mul_nonneg (sub_nonneg.mpr hle) (show 0 ≤ (K:ℤ)+t+1 by positivity)]
 
 end PrimeComplete.Track2.Cubic

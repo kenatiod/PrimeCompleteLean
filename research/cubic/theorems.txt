@@ -9,3 +9,8 @@ restricted_support
 candidate_bound
 descent
 exclude
+exclude_of_size
+local_root
+local_period
+rank_dvd_third
+inner_rank

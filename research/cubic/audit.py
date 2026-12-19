@@ -2,7 +2,7 @@
 import re,sys
 from pathlib import Path
 ns='PrimeComplete.Track2.Cubic.'
-mods=['CubicRoot','CubicDescent']
+mods=['CubicRoot','CubicDescent','CubicRank']
 names=[]
 for mod in mods:
     src=Path('PrimeComplete/Track2',mod+'.lean').read_text()
@@ -12,7 +12,7 @@ for mod in mods:
 if names != [ns+n for n in Path("theorems.txt").read_text().split()]:
     raise SystemExit("declarations differ from pinned inventory")
 if len(sys.argv)==1:
-    print('import PrimeComplete.Track2.CubicDescent')
+    print('import PrimeComplete.Track2.CubicRank')
     for name in names: print('#print axioms',name)
 else:
     log=Path(sys.argv[1]).read_text()
