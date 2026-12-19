@@ -69,12 +69,12 @@ theorem exact_index (h : Pell.Solution₁ D) (hx : 1 < h.x) (hy : 0 < h.y)
   refine ⟨hh,?_,hm'.2⟩
   change (RankSet.ranks h (RankSet.outside D S)).max = _
   rw [← hm'.1]
-  exact (Finset.coe_max' _ _).symm
+  exact (Finset.coe_max' (show (RankSet.ranks h (RankSet.outside D S)).Nonempty from ⟨1,mem_insert_self _ _⟩)).symm
 
 /-- Every divisor of the transformed index has a preimage. -/
 theorem divisor_image (n j : ℕ) (hn : 0 < n) :
     n.divisors.image (dropRank j) = (dropRank j n).divisors := by
-  exact RankSet.image_divisors hn
+  exact RankSet.image_divisors hn j
 
 theorem rank_power (h : Pell.Solution₁ D) (q j : ℕ)
     (hp : q.Prime) (h2 : q ≠ 2) (hd : ¬ (q : ℤ) ∣ D) :
@@ -153,6 +153,8 @@ theorem iota_omega (g : Pell.Solution₁ D) (hx : 1 < g.x) (hy : 0 < g.y)
     (hP : P ∈ (m*(m+1)).primeFactors) (hb : ∀ q ∈ (m*(m+1)).primeFactors, q ≤ P) :
     deficitFloor g (outside D (primesThrough P)) ≤
       (primesThrough P).card - (m*(m+1)).primeFactors.card := by
+  -- Membership pins the intended endpoint. The bound works at any larger cutoff too.
+  clear hP
   apply witness_deficit g hx hy ho m z hm he (primesThrough P)
   · exact fun q hq => (mem_filter.mp hq).2
   · intro q hq
@@ -213,6 +215,8 @@ theorem restricted_support (f : Pell.Solution₁ D) (k : ℕ) (e : ℤ)
     (hc : Cube (2*(k : ℤ)+1) e f) (m n : ℕ) (hm : 0 < m) (hn : 0 < n)
     (hx : (f^n).x = 2*(m : ℤ)+1) (S : Finset ℕ) (hs : (m*(m+1)).primeFactors ⊆ S) :
     (k*(k+1)).primeFactors ⊆ allowed D S := by
+  -- The supporting divisibility lemma works for index zero as well.
+  clear hn
   exact Cubic.restricted_support (f := f) (n := n) (k := k) (b := e) hc hm hx hs
 
 theorem descent (A B : ℤ) (hn : A^2 - D*B^2 = 4) (ha : Odd A)
