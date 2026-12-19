@@ -76,6 +76,50 @@ theorem no_odd_index_of_trivial_kernel {ι : Type*} [Fintype ι] [DecidableEq ι
 
 #print axioms no_odd_index_of_trivial_kernel
 
+/-- A trivial *internal* kernel forces even fundamental x. This covers
+the unresolved D = 3 mod 4 case without any external-prime premise. -/
+theorem even_fundamental_x_of_trivial_internal_kernel
+    {ι : Type*} [Fintype ι] [DecidableEq ι]
+    (p : ι → ℕ) (hp : ∀ i, (p i).Prime) (hinj : Function.Injective p)
+    (hker : ∀ w : ι → F2,
+      (∀ i, (∑ j, internalEntry p i j * w j) = 0) → w = 0)
+    {f : Pell.Solution₁ (primeProd univ p)} (hf : Pell.IsFundamental f) :
+    Even f.x := by
+  by_contra he
+  have ho : Odd f.x := ⟨f.x / 2, by have := Int.not_even_iff.mp he; omega⟩
+  obtain ⟨w, hw, hi, _⟩ := fundamental_split_signature_data p hp hinj hf ho
+  exact hw (hker w hi)
+
+/-- At every even original index 2k yielding x = 2m+1, the successor
+is the square of the first coordinate at k. -/
+theorem square_successor_of_even_index {D : ℤ} (f : Pell.Solution₁ D)
+    {k : ℕ} {m : ℤ} (hx : (f^(2*k)).x = 2*m + 1) :
+    m + 1 = (f^k).x ^ 2 := by
+  rw [mul_comm 2 k, pow_mul, pow_two, Pell.Solution₁.x_mul] at hx
+  have hp := (f^k).prop
+  have h : 2 * (m + 1) = 2 * (f^k).x ^ 2 := by
+    linear_combination -hx - hp
+  omega
+
+/-- Even fundamental x routes every consecutive pair to the square
+successor case, independently of the complement or smoothness. -/
+theorem even_x_pair_square_successor {D : ℤ} (f : Pell.Solution₁ D)
+    (he : Even f.x) {n : ℕ} {m : ℤ} (hx : (f^n).x = 2*m+1) :
+    ∃ k : ℕ, n = 2*k ∧ m + 1 = (f^k).x ^ 2 := by
+  have hn : n = 2 * (n / 2) := by
+    by_contra h
+    have ho : Odd n := ⟨n / 2, by omega⟩
+    obtain ⟨j, hj⟩ := odd_x_of_odd_pell_index f ho ⟨m, hx⟩
+    obtain ⟨i, hi⟩ := he
+    omega
+  refine ⟨n / 2, hn, square_successor_of_even_index f ?_⟩
+  rw [← hn]
+  exact hx
+
+#print axioms even_fundamental_x_of_trivial_internal_kernel
+#print axioms square_successor_of_even_index
+#print axioms even_x_pair_square_successor
+
 namespace Simultaneous
 
 private theorem self_add_f2 (x : F2) : x + x = 0 := by
