@@ -1,0 +1,28 @@
+import Mathlib.NumberTheory.Pell
+
+/- Statement-only pilot. Each proof is supplied separately in Solution. -/
+namespace PrimeComplete.Pilot
+
+theorem primitive {D : ℤ} (f : Pell.Solution₁ D)
+    (hx : 1 < f.x) (hy : 0 < f.y) (ho : Odd f.x) (n : ℕ) (hn : 1 < n) :
+    ∃ q : ℕ, q.Prime ∧ q ≠ 2 ∧ ¬ ((q : ℤ) ∣ D) ∧
+      (q : ℤ) ∣ (f^n).y ∧
+      ∀ j : ℕ, 0 < j → j < n → ¬ ((q : ℤ) ∣ (f^j).y) := by sorry
+
+theorem signature {f : Pell.Solution₁ (8254436190 : ℤ)} (hf : Pell.IsFundamental f) :
+    ¬ ∃ n : ℕ, 0 < n ∧ (∀ q ∈ ({29, 31, 41} : Finset ℕ), (q : ℤ) ∣ (f^n).y) ∧
+      (∀ q : ℕ, q.Prime → q ≠ 2 → ¬ ((q : ℤ) ∣ 8254436190) →
+        (q : ℤ) ∣ (f^n).y → q ∈ ({29, 31, 41} : Finset ℕ)) := by sorry
+
+theorem baseline {f : Pell.Solution₁ (5898837945 : ℤ)} (hf : Pell.IsFundamental f)
+    {n : ℕ} (hn : Odd n) (hx : Odd (f^n).x)
+    (hc : ∀ q ∈ ({17, 37, 41} : Finset ℕ), (q : ℤ) ∣ (f^n).y) :
+    False := by sorry
+
+theorem assignments {f : Pell.Solution₁ (596569144171 : ℤ)} (hf : Pell.IsFundamental f)
+    (ho : Odd f.x) (hc : ∀ q ∈ ({3, 5, 17} : Finset ℕ), (q : ℤ) ∣ f.y)
+    (hs : ∀ q : ℕ, q.Prime → q ≠ 2 → ¬ ((q : ℤ) ∣ 596569144171) →
+      (q : ℤ) ∣ f.y → q ∈ ({3, 5, 17} : Finset ℕ)) :
+    False := by sorry
+
+end PrimeComplete.Pilot

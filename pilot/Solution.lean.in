@@ -1,0 +1,33 @@
+import OddAssembly
+import PrimeComplete.Track2.Order13Certificates
+
+namespace PrimeComplete.Pilot
+
+theorem primitive {D : ℤ} (f : Pell.Solution₁ D)
+    (hx : 1 < f.x) (hy : 0 < f.y) (ho : Odd f.x) (n : ℕ) (hn : 1 < n) :
+    ∃ q : ℕ, q.Prime ∧ q ≠ 2 ∧ ¬ ((q : ℤ) ∣ D) ∧
+      (q : ℤ) ∣ (f^n).y ∧
+      ∀ j : ℕ, 0 < j → j < n → ¬ ((q : ℤ) ∣ (f^j).y) := by
+  obtain ⟨q, _, hq⟩ := Track2.unramified_primitive_every_index f hx hy ho n hn
+  exact ⟨q, hq⟩
+
+theorem signature {f : Pell.Solution₁ (8254436190 : ℤ)} (hf : Pell.IsFundamental f) :
+    ¬ ∃ n : ℕ, 0 < n ∧ (∀ q ∈ ({29, 31, 41} : Finset ℕ), (q : ℤ) ∣ (f^n).y) ∧
+      (∀ q : ℕ, q.Prime → q ≠ 2 → ¬ ((q : ℤ) ∣ 8254436190) →
+        (q : ℤ) ∣ (f^n).y → q ∈ ({29, 31, 41} : Finset ℕ)) :=
+  Track2.Order13.no_branch_signature_8254436190 hf
+
+theorem baseline {f : Pell.Solution₁ (5898837945 : ℤ)} (hf : Pell.IsFundamental f)
+    {n : ℕ} (hn : Odd n) (hx : Odd (f^n).x)
+    (hc : ∀ q ∈ ({17, 37, 41} : Finset ℕ), (q : ℤ) ∣ (f^n).y) :
+    False :=
+  Track2.OddOrder13.no_odd_5898837945 hf hn hx hc
+
+theorem assignments {f : Pell.Solution₁ (596569144171 : ℤ)} (hf : Pell.IsFundamental f)
+    (ho : Odd f.x) (hc : ∀ q ∈ ({3, 5, 17} : Finset ℕ), (q : ℤ) ∣ f.y)
+    (hs : ∀ q : ℕ, q.Prime → q ≠ 2 → ¬ ((q : ℤ) ∣ 596569144171) →
+      (q : ℤ) ∣ f.y → q ∈ ({3, 5, 17} : Finset ℕ)) :
+    False :=
+  Track2.Coverage.Order13.no_index_one_596569144171 hf ho hc hs
+
+end PrimeComplete.Pilot

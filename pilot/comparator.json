@@ -1,0 +1,12 @@
+{
+  "challenge_module": "Challenge",
+  "solution_module": "Solution",
+  "theorem_names": [
+    "PrimeComplete.Pilot.primitive",
+    "PrimeComplete.Pilot.signature",
+    "PrimeComplete.Pilot.baseline",
+    "PrimeComplete.Pilot.assignments"
+  ],
+  "definition_names": [],
+  "permitted_axioms": ["propext", "Quot.sound", "Classical.choice"]
+}

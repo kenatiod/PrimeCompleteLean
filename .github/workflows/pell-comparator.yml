@@ -1,0 +1,46 @@
+name: Pell Comparator pilot
+on:
+  push:
+    branches: [track2/pell-comparator]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  compare:
+    runs-on: ubuntu-22.04
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - name: Stage the standalone pilot
+        run: |
+          bash pilot/stage.sh standalone
+          mv lakefile.lean lakefile.lean.original
+          cp pilot/{lean-toolchain,lakefile.toml,lake-manifest.json} .
+      - uses: leanprover/lean-action@v1
+        with:
+          build: false
+          test: false
+          lint: false
+      - name: Build independent statements and proofs
+        working-directory: standalone
+        run: |
+          set -eo pipefail
+          mv ../.lake .lake
+          lake build 2>&1 | tee build.log
+      - name: Run bundled Comparator and external kernels
+        working-directory: standalone
+        run: |
+          set -eo pipefail
+          if ! command -v bwrap; then
+            sudo apt-get update
+            sudo apt-get install -y bubblewrap
+          fi
+          bash scripts/verify-comparator.sh 2>&1 | tee comparator.log
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: pell-pilot
+          path: |
+            standalone/*.log
+            standalone/*.lean
+            standalone/comparator.json
