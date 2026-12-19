@@ -56,6 +56,26 @@ theorem odd_index_character_necessary {ι : Type*} [Fintype ι] [DecidableEq ι]
 #print axioms odd_x_of_odd_pell_index
 #print axioms odd_index_character_necessary
 
+/-- A left inverse for the combined threshold-one matrix excludes
+every covered odd original index with odd first coordinate, including 1. -/
+theorem no_odd_index_of_trivial_kernel {ι : Type*} [Fintype ι] [DecidableEq ι]
+    (p : ι → ℕ) (Q : Finset ℕ)
+    (hp : ∀ i, (p i).Prime) (hinj : Function.Injective p)
+    (hQ : ∀ q ∈ Q, q.Prime) (hd : ∀ q ∈ Q, ∀ i, q ≠ p i)
+    (hker : ∀ w : ι → F2,
+      (combinedMatrix p (highTwoAdicComplement p Q 1)) *ᵥ w = 0 → w = 0)
+    {f : Pell.Solution₁ (primeProd univ p)} (hf : Pell.IsFundamental f)
+    {n : ℕ} (hn : Odd n) (hx : Odd (f^n).x)
+    (hc : ∀ q ∈ Q, (q : ℤ) ∣ (f^n).y) : False := by
+  obtain ⟨q, hq, _, _, _, force⟩ :=
+    exists_forced_prime_of_odd_fundamental p Q 1 hp hinj hQ hd hker hf
+      (odd_x_of_odd_pell_index f hn hx)
+  have h2 : 2 ∣ n := force n (hc q hq)
+  obtain ⟨k, hk⟩ := hn
+  omega
+
+#print axioms no_odd_index_of_trivial_kernel
+
 namespace Simultaneous
 
 private theorem self_add_f2 (x : F2) : x + x = 0 := by
@@ -165,6 +185,59 @@ theorem no_solution_of_row_sum (S T : Finset ℕ) (c : ℤ)
 #print axioms simultaneous_rows
 #print axioms no_solution_of_row_sum
 
+/-- Use the actual factorization. The support may contain extra primes
+with zero exponent, so the caller can supply the whole assigned side. -/
+theorem supported_product (S : Finset ℕ) (v : ℕ) (hv : v ≠ 0)
+    (hs : v.primeFactors ⊆ S) :
+    (v : ℤ) = ∏ p ∈ S, (p : ℤ) ^ v.factorization p := by
+  have h : v = ∏ p ∈ S, p ^ v.factorization p := by
+    calc
+      v = ∏ p ∈ v.primeFactors, p ^ v.factorization p :=
+        (Nat.prod_factorization_pow_eq_self hv).symm
+      _ = _ := Finset.prod_subset hs (by
+        intro p _ hn
+        have hz : v.factorization p = 0 := Finsupp.notMem_support_iff.mp hn
+        rw [hz, pow_zero])
+  exact_mod_cast h
+
+private theorem cast_row {c v : ℤ} {q : ℕ} (hd : (q : ℤ) ∣ c * v^2 - 1) :
+    (c : ZMod q) * (v : ZMod q)^2 = 1 := by
+  have hz := (ZMod.intCast_zmod_eq_zero_iff_dvd _ _).mpr hd
+  push_cast at hz
+  exact sub_eq_zero.mp hz
+
+/-- The actual split a u² + 1 = b v² yields both linear systems.
+A and B are allowed prime supports for u and v. TA and TB are selected
+opposite-side test primes, which need not exhaust the support. -/
+theorem split_character_constraints (a b : ℤ) (u v : ℕ)
+    (hu : u ≠ 0) (hv : v ≠ 0)
+    (hsplit : a * (u : ℤ)^2 + 1 = b * (v : ℤ)^2)
+    (A B TA TB : Finset ℕ)
+    (hA : ∀ p ∈ A, p.Prime) (hB : ∀ p ∈ B, p.Prime)
+    (hsu : u.primeFactors ⊆ A) (hsv : v.primeFactors ⊆ B)
+    (ha : ∀ q ∈ TA, q.Prime ∧ q % 4 = 1 ∧ (q : ℤ) ∣ a * (u : ℤ)^2)
+    (hb : ∀ q ∈ TB, q.Prime ∧ q % 4 = 1 ∧ (q : ℤ) ∣ b * (v : ℤ)^2)
+    (hda : ∀ q ∈ TA, ∀ p ∈ B, q ≠ p)
+    (hdb : ∀ q ∈ TB, ∀ p ∈ A, q ≠ p) :
+    (∀ q ∈ TA, (∑ p ∈ B, charBit q (p : ℤ) * (v.factorization p : F2)) = target b q) ∧
+    (∀ q ∈ TB, (∑ p ∈ A, charBit q (p : ℤ) * (u.factorization p : F2)) = target (-a) q) := by
+  constructor
+  · refine simultaneous_rows B TA b v v.factorization hB
+      (fun q h => ⟨(ha q h).1, (ha q h).2.1⟩) hda (supported_product B v hv hsv) ?_
+    intro q h
+    apply cast_row
+    rw [← hsplit, add_sub_cancel_right]
+    exact (ha q h).2.2
+  · refine simultaneous_rows A TB (-a) u u.factorization hA
+      (fun q h => ⟨(hb q h).1, (hb q h).2.1⟩) hdb (supported_product A u hu hsu) ?_
+    intro q h
+    apply cast_row
+    rw [show -a * (u : ℤ)^2 - 1 = -(b * (v : ℤ)^2) by rw [← hsplit]; ring]
+    exact dvd_neg.mpr (hb q h).2.2
+
+#print axioms supported_product
+#print axioms split_character_constraints
+
 section Example
 
 private def evalJ (a : ℤ) (q : ℕ) : ℤ :=
@@ -214,6 +287,13 @@ theorem no_successor_15334 (v : ℤ) (e : ℕ → ℕ)
     exact sub_eq_zero.mp hz
 
 #print axioms no_successor_15334
+theorem no_supported_successor_15334 (v : ℕ) (hv : v ≠ 0)
+    (hs : v.primeFactors ⊆ ({2,11,13,17,41} : Finset ℕ))
+    (h5 : (5 : ℤ) ∣ 15334 * (v : ℤ)^2 - 1)
+    (h37 : (37 : ℤ) ∣ 15334 * (v : ℤ)^2 - 1) : False :=
+  no_successor_15334 v v.factorization (supported_product _ v hv hs) h5 h37
+
+#print axioms no_supported_successor_15334
 end Example
 
 end Simultaneous
