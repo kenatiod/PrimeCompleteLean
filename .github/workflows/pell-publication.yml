@@ -1,0 +1,53 @@
+name: Pell publication module verification
+on:
+  push:
+    branches: [track2/pell-publication]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  compare:
+    runs-on: ubuntu-22.04
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - name: Stage the frozen project
+        run: |
+          bash challenge/stage.sh standalone
+          python3 publication/port.py standalone
+          cp publication/check-lean-sources.py standalone/scripts/
+          python3 standalone/scripts/check-lean-sources.py
+          mv lakefile.lean lakefile.lean.original
+          cp standalone/{lean-toolchain,lakefile.toml,lake-manifest.json} .
+      - uses: leanprover/lean-action@v1
+        with:
+          build: false
+          test: false
+          lint: false
+      - name: Build independent statements and proofs
+        working-directory: standalone
+        run: |
+          set -eo pipefail
+          mv ../.lake .lake
+          lake build 2>&1 | tee build.log
+          lake env lean Check.lean | tee audit.log
+          python3 ../challenge/audit.py
+          sha256sum -c publication.sha256
+      - name: Run bundled Comparator and external kernels
+        working-directory: standalone
+        run: |
+          set -eo pipefail
+          if ! command -v bwrap; then
+            sudo apt-get update
+            sudo apt-get install -y bubblewrap
+          fi
+          bash scripts/verify-comparator.sh 2>&1 | tee comparator.log
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: pell-publication
+          path: |
+            standalone/*.log
+            standalone/*.lean
+            standalone/comparator.json
+            standalone/PrimeComplete/Track2/*.lean
