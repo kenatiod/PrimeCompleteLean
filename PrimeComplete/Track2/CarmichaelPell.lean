@@ -929,15 +929,199 @@ theorem normalized_moebius_ratio_eq_cyclo (f : Pell.Solution₁ D)
   have hg := (normalizedU_growth f hx x.2).1
   have hU0 : 0 ≤ normalizedU f x.2 := by omega
   have hcast : ((normalizedU f x.2).natAbs : ℝ) = (normalizedU f x.2 : ℝ) := by
-    exact_mod_cast Int.natAbs_of_nonneg hU0
+    simpa only [Int.cast_natCast] using congrArg (fun z : ℤ => (z : ℝ))
+      (Int.natAbs_of_nonneg hU0)
   rcases ArithmeticFunction.moebius_eq_or x.1 with h | h | h <;>
-    simp [h,hcast,zpow_neg_one,one_div]
+    simp [h,hcast,one_div]
 
 #print axioms odd_pell_roots
 #print axioms normalized_binet_mul
 #print axioms normalized_binet_alpha
 #print axioms normalized_cyclo_divisor_product
 #print axioms normalized_moebius_ratio_eq_cyclo
+
+
+
+/-! ## Elementary size comparison and completion of the squeeze -/
+
+private theorem squarefree_odd_le_totient_sq (n : ℕ) (hn : 0 < n)
+    (hsq : ∀ p : ℕ, p.Prime → ¬ p*p ∣ n) (hodd : ¬ 2 ∣ n) :
+    n ≤ n.totient^2 := by
+  induction n using Nat.strong_induction_on with
+  | h n ih =>
+    by_cases h1 : n = 1
+    · subst n
+      simp
+    · obtain ⟨p,hp,k,hk⟩ := Nat.exists_prime_and_dvd h1
+      have hkp : k ∣ n := ⟨p, by rw [hk]; ring⟩
+      have hkpos : 0 < k := Nat.pos_of_ne_zero (fun he => by
+        simp [he] at hk
+        omega)
+      have hlt : k < n := by
+        have hmul := Nat.mul_le_mul_right k hp.two_le
+        omega
+      have hsqk : ∀ q : ℕ, q.Prime → ¬ q*q ∣ k :=
+        fun q hq hd => hsq q hq (hd.trans hkp)
+      have hkodd : ¬ 2 ∣ k := fun hd => hodd (hd.trans hkp)
+      have hnot : ¬ p ∣ k := by
+        rintro ⟨v,hv⟩
+        exact hsq p hp ⟨v, by rw [hk,hv]; ring⟩
+      have hp3 : 3 ≤ p := by
+        by_contra! hh
+        have hp2 : p = 2 := by have := hp.two_le; omega
+        exact hodd (hp2 ▸ (show p ∣ n from ⟨k,hk⟩))
+      have hp_le : p ≤ (p-1)^2 := by
+        have hh := Nat.mul_le_mul_right (p-1) (show 2 ≤ p-1 by omega)
+        rw [pow_two]
+        omega
+      have hk_le := ih k hlt hkpos hsqk hkodd
+      have hphi : n.totient = (p-1)*k.totient := by
+        rw [hk, Nat.totient_mul_of_prime_of_not_dvd hp hnot]
+      calc
+        n = p*k := hk
+        _ ≤ p*k.totient^2 := Nat.mul_le_mul_left p hk_le
+        _ ≤ (p-1)^2*k.totient^2 := Nat.mul_le_mul_right _ hp_le
+        _ = n.totient^2 := by rw [hphi, mul_pow]
+
+/-- For a positive squarefree integer the totient is at least sqrt(n/2).
+The odd case costs no factor of two. -/
+theorem squarefree_le_twice_totient_sq (n : ℕ) (hn : 0 < n)
+    (hsq : ∀ p : ℕ, p.Prime → ¬ p*p ∣ n) : n ≤ 2*n.totient^2 := by
+  by_cases h2 : 2 ∣ n
+  · obtain ⟨k,hk⟩ := h2
+    have hkn : k ∣ n := ⟨2, by rw [hk]; ring⟩
+    have hkpos : 0 < k := by omega
+    have hsqk : ∀ p : ℕ, p.Prime → ¬ p*p ∣ k :=
+      fun p hp hd => hsq p hp (hd.trans hkn)
+    have hkodd : ¬ 2 ∣ k := by
+      rintro ⟨a,ha⟩
+      exact hsq 2 Nat.prime_two ⟨a, by rw [hk,ha]; ring⟩
+    have hphi : n.totient = k.totient := by
+      rw [hk, Nat.totient_mul_of_prime_of_not_dvd Nat.prime_two hkodd]
+      simp
+    rw [hk,hphi]
+    exact Nat.mul_le_mul_left 2 (squarefree_odd_le_totient_sq k hkpos hsqk hkodd)
+  · have h := squarefree_odd_le_totient_sq n hn hsq h2
+    omega
+
+theorem twice_sq_lt_four_pow (k : ℕ) (hk : 0 < k) : 2*k^2 < 4^k := by
+  induction k with
+  | zero => omega
+  | succ k ih =>
+    by_cases h : k = 0
+    · subst k
+      decide
+    · have hh := ih (Nat.pos_of_ne_zero h)
+      have he : (k+1)^2 ≤ (2*k)^2 := Nat.pow_le_pow_left (by omega) 2
+      rw [mul_pow] at he
+      norm_num at he
+      rw [pow_succ (4 : ℕ) k]
+      omega
+
+/-- The Mathlib real cyclotomic lower bound makes the Binet quotient
+strictly larger than n at every squarefree index n>1. -/
+theorem normalized_moebius_lower_squarefree (f : Pell.Solution₁ D)
+    (hx : 1 < f.x) (ho : Odd f.x) (n : ℕ) (hn : 1 < n)
+    (hsq : ∀ p : ℕ, p.Prime → ¬ p*p ∣ n) :
+    (n : ℝ) < (normalizedMoebiusNumerator f n : ℝ)/(normalizedMoebiusDenominator f n : ℝ) := by
+  have hn0 : 0 < n := by omega
+  rw [normalized_moebius_ratio_eq_cyclo f hx ho n hn0,
+    realCycloFactor, if_neg (by omega : n ≠ 1)]
+  let a := pellAlpha f
+  have ha : 5 < a := (odd_pell_roots f hx ho).1
+  have ha0 : 0 < a := by linarith
+  have ha2 : 1 < a^2 := by nlinarith [sq_nonneg (a-1)]
+  have hbase : 4*a ≤ a^2-1 := by nlinarith [sq_nonneg (a-5)]
+  have hpow : (4*a)^n.totient ≤ (a^2-1)^n.totient :=
+    pow_le_pow_left₀ (by positivity) hbase _
+  have hcyclo := Polynomial.sub_one_pow_totient_lt_cyclotomic_eval
+    (n := n) (q := a^2) (by omega) ha2
+  have hlower : (4 : ℝ)^n.totient < (Polynomial.cyclotomic n ℝ).eval (a^2)/a^n.totient := by
+    apply (lt_div_iff₀ (pow_pos ha0 _)).mpr
+    rw [← mul_pow]
+    exact hpow.trans_lt hcyclo
+  have hN := squarefree_le_twice_totient_sq n hn0 hsq
+  have ht := twice_sq_lt_four_pow n.totient (Nat.totient_pos.mpr hn0)
+  have hlt : n < 4^n.totient := hN.trans_lt ht
+  exact (show (n : ℝ) < (4 : ℝ)^n.totient by exact_mod_cast hlt).trans hlower
+
+/-- All squarefree seeds, including the composite ones, have an
+unramified primitive divisor. The contradiction compares the verified
+integer divisibility upper bound with the real cyclotomic lower bound. -/
+theorem unramified_primitive_at_squarefree_index (f : Pell.Solution₁ D)
+    (hx : 1 < f.x) (ho : Odd f.x) (n : ℕ) (hn : 1 < n)
+    (hsq : ∀ p : ℕ, p.Prime → ¬ p*p ∣ n) :
+    ∃ q, IndexBounds.UnramifiedPrimitive f n q := by
+  by_cases hp : n.Prime
+  · exact unramified_primitive_at_prime_index f hx ho n hp
+  · by_contra hno
+    have hd := normalized_moebius_upper_of_no_primitive f hx ho n (by omega) hp hsq hno
+    obtain ⟨_,hD⟩ := normalized_moebius_products_ne_zero f hx n
+    have hDpos : 0 < normalizedMoebiusDenominator f n := Nat.pos_of_ne_zero hD
+    have hle := Nat.le_of_dvd (Nat.mul_pos (by omega : 0 < n) hDpos) hd
+    have hleR : (normalizedMoebiusNumerator f n : ℝ) ≤
+        (n : ℝ)*(normalizedMoebiusDenominator f n : ℝ) := by exact_mod_cast hle
+    have hden : 0 < (normalizedMoebiusDenominator f n : ℝ) := by exact_mod_cast hDpos
+    exact (not_lt_of_ge ((div_le_iff₀ hden).mpr hleR))
+      (normalized_moebius_lower_squarefree f hx ho n hn hsq)
+
+/-- Specialized unconditional Carmichael theorem for positive Pell units
+with odd first coordinate. No primitive-existence assumption remains. -/
+theorem unramified_primitive_every_index (f : Pell.Solution₁ D)
+    (hx : 1 < f.x) (hy : 0 < f.y) (ho : Odd f.x) (n : ℕ) (hn : 1 < n) :
+    ∃ q, IndexBounds.UnramifiedPrimitive f n q :=
+  unramified_primitive_of_squarefree_seeds
+    (fun g hgx _ hgo d hd hsq => unramified_primitive_at_squarefree_index g hgx hgo d hd hsq)
+    f hx hy ho n hn
+
+/-- Full divisor matching, now without an external primitive-divisor
+hypothesis. The only support hypothesis is smoothness, not coverage. -/
+theorem unconditional_divisor_capacity_matching (f : Pell.Solution₁ D)
+    (hx : 1 < f.x) (hy : 0 < f.y) (ho : Odd f.x) (n : ℕ)
+    (Q : Finset ℕ) (hs : IndexBounds.OddExternalSmooth D (f^n).y Q) :
+    ∃ g : ↥(IndexBounds.nontrivialDivisors n) → ↥Q, Function.Injective g ∧
+      ∀ d, d.1 ∣ normOneOrder D (g d).1 / 2 := by
+  apply divisor_capacity_matching_of_primitive f n Q hs
+  intro d hd
+  have hmem := Finset.mem_erase.mp hd
+  have hpos := Nat.pos_of_mem_divisors hmem.2
+  exact unramified_primitive_every_index f hx hy ho d (by omega)
+
+theorem unconditional_divisor_count_bound (f : Pell.Solution₁ D)
+    (hx : 1 < f.x) (hy : 0 < f.y) (ho : Odd f.x) (n : ℕ) (hn : n ≠ 0)
+    (Q : Finset ℕ) (hs : IndexBounds.OddExternalSmooth D (f^n).y Q) :
+    n.divisors.card-1 ≤ Q.card := by
+  apply IndexBounds.divisor_count_of_primitive f n hn Q hs
+  intro d hd
+  have hmem := Finset.mem_erase.mp hd
+  have hpos := Nat.pos_of_mem_divisors hmem.2
+  exact unramified_primitive_every_index f hx hy ho d (by omega)
+
+/-- The Lehmer-type index bound for every smooth positive Pell power
+with n>1, using the verified specialized primitive-divisor theorem. -/
+theorem lehmer_index_bound (f : Pell.Solution₁ D)
+    (hx : 1 < f.x) (hy : 0 < f.y) (ho : Odd f.x) (n : ℕ) (hn : 1 < n)
+    (P : ℕ) (Q : Finset ℕ) (hs : IndexBounds.OddExternalSmooth D (f^n).y Q)
+    (hQ : ∀ q ∈ Q, q ≤ P) :
+    n ≤ (P+1)/2 := by
+  obtain ⟨q,hq⟩ := unramified_primitive_every_index f hx hy ho n hn
+  have hqmem := hs q hq.2.1 hq.2.2.1 hq.2.2.2.1 hq.2.2.2.2.1
+  have hqle := hQ q hqmem
+  have hqge := hq.2.1.two_le
+  have hcap : 0 < normOneOrder D q / 2 ∧ normOneOrder D q ≤ q+1 := by
+    unfold normOneOrder
+    rcases jacobiSym.trichotomy D q with h | h | h <;> rw [h] <;> omega
+  have hle := Nat.le_of_dvd hcap.1 (primitive_rank_dvd_half_order f hq)
+  omega
+
+#print axioms squarefree_le_twice_totient_sq
+#print axioms twice_sq_lt_four_pow
+#print axioms normalized_moebius_lower_squarefree
+#print axioms unramified_primitive_at_squarefree_index
+#print axioms unramified_primitive_every_index
+#print axioms unconditional_divisor_capacity_matching
+#print axioms unconditional_divisor_count_bound
+#print axioms lehmer_index_bound
 
 
 end PrimeComplete.Track2
