@@ -1,0 +1,47 @@
+name: Independent Pell Solution and three kernels
+on:
+  push:
+    branches: [track2/independent-full]
+    paths: ['research/independent/**', 'research/ranks/*.lean', 'research/cubic/*.lean', 'PrimeComplete/Track2/*.lean', '.github/workflows/independent-full.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  compare:
+    runs-on: ubuntu-22.04
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Check against the pre-solution freeze and reproduce the standalone project
+        run: |
+          git diff --exit-code 9b4c17d8c60bec974f88c4d271815997e9dab9a8 HEAD -- research/independent/{frozen.sha256,Challenge.lean,comparator.json,lean-toolchain,lake-manifest.json,lakefile.toml} challenge publication
+          bash research/independent/stage.sh standalone
+          bash research/independent/stage.sh repeat
+          diff -ru standalone repeat
+          mv lakefile.lean lakefile.lean.original
+          cp standalone/{lean-toolchain,lakefile.toml,lake-manifest.json} .
+      - uses: leanprover/lean-action@v1
+        with:
+          build: false
+          test: false
+          lint: false
+      - name: Build, audit and run Comparator with Lean, NanoDa and con-ron
+        working-directory: standalone
+        run: |
+          mv ../.lake .lake
+          if ! command -v bwrap; then
+            sudo apt-get update
+            sudo apt-get install -y bubblewrap
+          fi
+          CACHE_READY=1 bash verify.sh
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: independent-verification
+          path: |
+            standalone/*.log
+            standalone/*.lean
+            standalone/comparator.json
+            standalone/PrimeComplete/Track2/*.lean
