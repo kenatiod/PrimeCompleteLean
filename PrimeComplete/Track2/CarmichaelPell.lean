@@ -2,6 +2,7 @@ import PrimeComplete.Track2.PrimitiveDivisors
 import Mathlib.NumberTheory.Padics.PadicVal.Basic
 import Mathlib.NumberTheory.ArithmeticFunction.Misc
 import Mathlib.NumberTheory.ArithmeticFunction.Moebius
+import Mathlib.RingTheory.Polynomial.Cyclotomic.Eval
 
 /-!
 # Prime-power matching and valuation lifting for Pell-Lucas sequences
@@ -775,6 +776,168 @@ theorem normalized_moebius_upper_of_no_primitive (f : Pell.Solution₁ D)
 #print axioms normalized_moebius_products_ne_zero
 #print axioms normalized_moebius_factorization_difference
 #print axioms normalized_moebius_upper_of_no_primitive
+
+
+
+/-! ## Binet identity and the real cyclotomic factor -/
+
+noncomputable def pellAlpha (f : Pell.Solution₁ D) : ℝ :=
+  (f.x : ℝ) + Real.sqrt ((f.x : ℝ)^2-1)
+
+noncomputable def pellBeta (f : Pell.Solution₁ D) : ℝ :=
+  (f.x : ℝ) - Real.sqrt ((f.x : ℝ)^2-1)
+
+theorem odd_pell_roots (f : Pell.Solution₁ D) (hx : 1 < f.x) (ho : Odd f.x) :
+    5 < pellAlpha f ∧ pellAlpha f * pellBeta f = 1 ∧
+      pellAlpha f + pellBeta f = 2*(f.x : ℝ) := by
+  have hx3i : 3 ≤ f.x := by
+    obtain ⟨k,hk⟩ := ho
+    omega
+  have hx3 : (3 : ℝ) ≤ (f.x : ℝ) := by exact_mod_cast hx3i
+  have hxb : 9 ≤ (f.x : ℝ)^2 := by
+    nlinarith [mul_nonneg (show 0 ≤ (f.x : ℝ)-3 by linarith)
+      (show 0 ≤ (f.x : ℝ)+3 by linarith)]
+  have hnon : 0 ≤ (f.x : ℝ)^2-1 := by linarith
+  have hs := Real.sq_sqrt hnon
+  have hsg : 2 < Real.sqrt ((f.x : ℝ)^2-1) := by
+    by_contra! h
+    have hs0 := Real.sqrt_nonneg ((f.x : ℝ)^2-1)
+    nlinarith [mul_nonneg (show 0 ≤ 2-Real.sqrt ((f.x : ℝ)^2-1) by linarith)
+      (show 0 ≤ 2+Real.sqrt ((f.x : ℝ)^2-1) by linarith)]
+  unfold pellAlpha pellBeta
+  exact ⟨by linarith, by nlinarith [hs], by ring⟩
+
+/-- Binet identity obtained directly from the verified normalized Lucas
+recurrence, without division or a choice of a square root in the proof. -/
+theorem normalized_binet_mul (f : Pell.Solution₁ D) (a b : ℝ)
+    (hab : a*b = 1) (hs : a+b = 2*(f.x : ℝ)) (n : ℕ) :
+    (normalizedU f n : ℝ)*(a-b) = a^n-b^n := by
+  have hrec (k : ℕ) : a^(k+2)-b^(k+2) =
+      2*(f.x : ℝ)*(a^(k+1)-b^(k+1))-(a^k-b^k) := by
+    rw [← hs, pow_succ a (k+1), pow_succ b (k+1), pow_succ a k, pow_succ b k]
+    linear_combination (b^k-a^k)*hab
+  have hu (k : ℕ) : (normalizedU f (k+2) : ℝ) =
+      2*(f.x : ℝ)*(normalizedU f (k+1) : ℝ)-(normalizedU f k : ℝ) := by
+    exact_mod_cast normalizedU_recurrence f k
+  have hboth (k : ℕ) :
+      (normalizedU f k : ℝ)*(a-b)=a^k-b^k ∧
+        (normalizedU f (k+1) : ℝ)*(a-b)=a^(k+1)-b^(k+1) := by
+    induction k with
+    | zero => simp
+    | succ k ih =>
+      refine ⟨ih.2, ?_⟩
+      change (normalizedU f (k+2) : ℝ)*(a-b)=a^(k+2)-b^(k+2)
+      rw [hu]
+      calc
+        (2*(f.x : ℝ)*(normalizedU f (k+1) : ℝ)-(normalizedU f k : ℝ))*(a-b) =
+            2*(f.x : ℝ)*((normalizedU f (k+1) : ℝ)*(a-b)) -
+              (normalizedU f k : ℝ)*(a-b) := by ring
+        _ = a^(k+2)-b^(k+2) := by rw [ih.1, ih.2, ← hrec]
+  exact (hboth n).1
+
+theorem normalized_binet_alpha (f : Pell.Solution₁ D)
+    (hx : 1 < f.x) (ho : Odd f.x) (n : ℕ) :
+    (normalizedU f n : ℝ)*((pellAlpha f^2-1)/pellAlpha f) =
+      (pellAlpha f^(2*n)-1)/pellAlpha f^n := by
+  obtain ⟨ha,hab,hs⟩ := odd_pell_roots f hx ho
+  have ha0 : 0 < pellAlpha f := by linarith
+  have hb : pellBeta f = (pellAlpha f)⁻¹ := by
+    apply mul_left_cancel₀ (ne_of_gt ha0)
+    rw [hab, mul_inv_cancel₀ (ne_of_gt ha0)]
+  have hh := normalized_binet_mul f (pellAlpha f) (pellBeta f) hab hs n
+  rw [hb] at hh
+  have h1 : pellAlpha f-(pellAlpha f)⁻¹ = (pellAlpha f^2-1)/pellAlpha f := by
+    field_simp [ne_of_gt ha0] <;> ring
+  have h2 : pellAlpha f^n-((pellAlpha f)⁻¹)^n =
+      (pellAlpha f^(2*n)-1)/pellAlpha f^n := by
+    rw [inv_pow, Nat.mul_comm 2 n, pow_mul, pow_two]
+    field_simp [pow_ne_zero n (ne_of_gt ha0)] <;> ring
+  rwa [h1,h2] at hh
+
+/-- The d=1 factor is normalized to one, as U_1=1. For d>1 this is
+the usual real cyclotomic factor divided by alpha^phi(d). -/
+noncomputable def realCycloFactor (a : ℝ) (d : ℕ) : ℝ :=
+  if d = 1 then 1 else (Polynomial.cyclotomic d ℝ).eval (a^2)/a^d.totient
+
+theorem realCycloFactor_pos (a : ℝ) (ha : 1 < a) (d : ℕ) (hd : 0 < d) :
+    0 < realCycloFactor a d := by
+  unfold realCycloFactor
+  split_ifs with h
+  · norm_num
+  · have hd2 : 2 ≤ d := by omega
+    have ha2 : 1 < a^2 := by nlinarith [sq_nonneg (a-1)]
+    have hb := Polynomial.sub_one_pow_totient_lt_cyclotomic_eval hd2 ha2
+    exact div_pos ((pow_pos (show 0 < a^2-1 by linarith) _).trans hb)
+      (pow_pos (by linarith) _)
+
+theorem normalized_cyclo_divisor_product (f : Pell.Solution₁ D)
+    (hx : 1 < f.x) (ho : Odd f.x) (n : ℕ) (hn : 0 < n) :
+    (∏ d ∈ n.divisors, realCycloFactor (pellAlpha f) d) = (normalizedU f n : ℝ) := by
+  let a := pellAlpha f
+  have ha : 5 < a := (odd_pell_roots f hx ho).1
+  have ha0 : 0 < a := by linarith
+  let c (d : ℕ) : ℝ := (Polynomial.cyclotomic d ℝ).eval (a^2)/a^d.totient
+  have hc1 : c 1 = (a^2-1)/a := by simp [c, Polynomial.cyclotomic_one]
+  have hc1pos : 0 < c 1 := by
+    rw [hc1]
+    exact div_pos (by nlinarith [sq_nonneg (a-1)]) ha0
+  have hpoly : (∏ d ∈ n.divisors, (Polynomial.cyclotomic d ℝ).eval (a^2)) =
+      a^(2*n)-1 := by
+    rw [← Polynomial.eval_prod, Polynomial.prod_cyclotomic_eq_X_pow_sub_one hn ℝ]
+    simp [pow_mul]
+  have hprod : (∏ d ∈ n.divisors, c d) = (a^(2*n)-1)/a^n := by
+    simp only [c, Finset.prod_div_distrib, Finset.prod_pow_eq_pow_sum, Nat.sum_totient, hpoly]
+  have hadj : (∏ d ∈ n.divisors, if d = 1 then c 1 else 1) = c 1 := by
+    simp [Nat.mem_divisors, hn.ne']
+  have hfactor : (∏ d ∈ n.divisors, realCycloFactor a d)*c 1 =
+      ∏ d ∈ n.divisors, c d := by
+    rw [← hadj, ← Finset.prod_mul_distrib]
+    apply Finset.prod_congr rfl
+    intro d hd
+    by_cases he : d = 1 <;> simp [realCycloFactor, c, he]
+  change (∏ d ∈ n.divisors, realCycloFactor a d) = _
+  apply mul_right_cancel₀ (ne_of_gt hc1pos)
+  calc
+    (∏ d ∈ n.divisors, realCycloFactor a d)*c 1 = ∏ d ∈ n.divisors, c d := hfactor
+    _ = (a^(2*n)-1)/a^n := hprod
+    _ = (normalizedU f n : ℝ)*c 1 := by
+      rw [hc1]
+      exact (normalized_binet_alpha f hx ho n).symm
+
+/-- The ratio of positive integer products equals the real cyclotomic
+factor. Möbius inversion is applied over the reals, never assuming
+integrality of this quotient. -/
+theorem normalized_moebius_ratio_eq_cyclo (f : Pell.Solution₁ D)
+    (hx : 1 < f.x) (ho : Odd f.x) (n : ℕ) (hn : 0 < n) :
+    (normalizedMoebiusNumerator f n : ℝ)/(normalizedMoebiusDenominator f n : ℝ) =
+      realCycloFactor (pellAlpha f) n := by
+  have ha : 1 < pellAlpha f := by have := (odd_pell_roots f hx ho).1; linarith
+  have hU (d : ℕ) (hd : 0 < d) : (normalizedU f d : ℝ) ≠ 0 := by
+    have hg := (normalizedU_growth f hx d).1
+    have hpos : 0 < normalizedU f d := by omega
+    exact ne_of_gt (by exact_mod_cast hpos)
+  have hh := (ArithmeticFunction.prod_eq_iff_prod_pow_moebius_eq_of_nonzero
+      (f := realCycloFactor (pellAlpha f)) (g := fun d => (normalizedU f d : ℝ))
+      (fun d hd => ne_of_gt (realCycloFactor_pos _ ha d hd)) hU).mp
+      (fun d hd => normalized_cyclo_divisor_product f hx ho d hd) n hn
+  rw [← hh]
+  unfold normalizedMoebiusNumerator normalizedMoebiusDenominator
+  push_cast
+  rw [← Finset.prod_div_distrib]
+  apply Finset.prod_congr rfl
+  intro x hxmem
+  have hg := (normalizedU_growth f hx x.2).1
+  have hU0 : 0 ≤ normalizedU f x.2 := by omega
+  have hcast : ((normalizedU f x.2).natAbs : ℝ) = (normalizedU f x.2 : ℝ) := by
+    exact_mod_cast Int.natAbs_of_nonneg hU0
+  rcases ArithmeticFunction.moebius_eq_or x.1 with h | h | h <;>
+    simp [h,hcast,zpow_neg_one,one_div]
+
+#print axioms odd_pell_roots
+#print axioms normalized_binet_mul
+#print axioms normalized_binet_alpha
+#print axioms normalized_cyclo_divisor_product
+#print axioms normalized_moebius_ratio_eq_cyclo
 
 
 end PrimeComplete.Track2
