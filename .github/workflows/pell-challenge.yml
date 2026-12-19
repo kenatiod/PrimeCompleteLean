@@ -1,0 +1,25 @@
+name: Pell statements only
+on:
+  push:
+    branches: [track2/pell-challenge]
+    paths: ['challenge/**', '.github/workflows/pell-challenge.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  elaborate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - name: Stage the isolated statement project
+        run: |
+          mv lakefile.lean lakefile.lean.original
+          cp challenge/{lean-toolchain,lakefile.toml,lake-manifest.json,Challenge.lean} .
+      - uses: leanprover/lean-action@v1
+        with:
+          build: false
+          lint: false
+          test: false
+      - name: Elaborate only, with intentional proof holes
+        run: lake build Challenge
