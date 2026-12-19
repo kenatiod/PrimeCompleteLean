@@ -1,7 +1,7 @@
 name: Track 2 character matrix (focused check)
 on:
   push:
-    branches: [track2/combined-character-matrix, track2/lehmer-normalization]
+    branches: [track2/combined-character-matrix, track2/lehmer-normalization, track2/order13-certificates]
     paths:
       - 'PrimeComplete/Track2/CombinedCharacterMatrix.lean'
       - 'PrimeComplete/Track2/PellIndexBounds.lean'
