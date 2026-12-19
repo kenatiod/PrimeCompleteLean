@@ -319,4 +319,86 @@ theorem squarefree_pell_even_index_iff_square_successor (d m n : ℕ)
 #print axioms squarefree_pell_even_index_iff_square_successor
 
 
+
+/-! ## Coverage-aware finite index lists in the squarefree parameter
+
+Unlike the normalized smoothness-only theorem, the character matrix
+uses the squarefree parameter and full complement coverage. The
+odd-fundamental hypothesis may be discharged by the mod-four test.
+-/
+
+section CoverageFilters
+
+open Finset
+open scoped Matrix
+
+variable {ι : Type*} [Fintype ι] [DecidableEq ι]
+
+/-- A trivial filtered character kernel and complete complement
+coverage force a power of two in the index. Smoothness independently
+restricts that same index to the finite union of local divisor lists
+and requires divisor matching. No fundamental-unit evaluation is
+needed to construct any of these necessary tests. -/
+theorem coverage_filtered_index_necessary
+    (p : ι → ℕ) (Q : Finset ℕ) (s : ℕ)
+    (hp : ∀ i, (p i).Prime) (hinj : Function.Injective p)
+    (hQ : ∀ q ∈ Q, q.Prime) (hdisj : ∀ q ∈ Q, ∀ i, q ≠ p i)
+    (hker : ∀ w : ι → F2,
+      (combinedMatrix p (highTwoAdicComplement p Q s)) *ᵥ w = 0 → w = 0)
+    {f : Pell.Solution₁ (primeProd univ p)} (hf : Pell.IsFundamental f)
+    (ho : Odd f.x) (n : ℕ) (hn : 0 < n)
+    (hc : ∀ q ∈ Q, (q : ℤ) ∣ (f^n).y)
+    (hs : IndexBounds.OddExternalSmooth (primeProd univ p) (f^n).y Q) :
+    2^s ∣ n ∧
+      n ∈ insert 1 (Q.biUnion fun q => (normOneOrder (primeProd univ p) q / 2).divisors) ∧
+      n.divisors.card-1 ≤ Q.card ∧
+      (∃ g : ↥(IndexBounds.nontrivialDivisors n) → ↥Q, Function.Injective g ∧
+        ∀ d, d.1 ∣ normOneOrder (primeProd univ p) (g d).1 / 2) := by
+  obtain ⟨q, hq, _, _, _, hforced⟩ :=
+    exists_forced_prime_of_odd_fundamental p Q s hp hinj hQ hdisj hker hf ho
+  refine ⟨hforced n (hc q hq), ?_,
+    unconditional_divisor_count_bound f hf.1 hf.2.1 ho n hn.ne' Q hs,
+    unconditional_divisor_capacity_matching f hf.1 hf.2.1 ho n Q hs⟩
+  by_cases he : n = 1
+  · simp [he]
+  · obtain ⟨t,ht⟩ := unramified_primitive_every_index f hf.1 hf.2.1 ho n (by omega)
+    have htQ := hs t ht.2.1 ht.2.2.1 ht.2.2.2.1 ht.2.2.2.2.1
+    have htge := ht.2.1.two_le
+    have htne : t ≠ 2 := ht.2.2.1
+    have ht3 : 3 ≤ t := by omega
+    have hcap : 0 < normOneOrder (primeProd univ p) t / 2 := by
+      unfold normOneOrder
+      rcases jacobiSym.trichotomy (primeProd univ p) t with h | h | h <;>
+        rw [h] <;> omega
+    have hd := primitive_rank_dvd_half_order f ht
+    exact Finset.mem_insert.mpr (Or.inr
+      (Finset.mem_biUnion.mpr ⟨t,htQ,Nat.mem_divisors.mpr ⟨hd,hcap.ne'⟩⟩))
+
+/-- All-index exclusion by an empty coverage-aware finite candidate
+list. The hypothesis must certify every element of that finite list,
+not just a count of candidates produced by an external program. -/
+theorem no_prime_complete_branch_of_empty_covered_indices
+    (p : ι → ℕ) (Q : Finset ℕ) (s : ℕ)
+    (hp : ∀ i, (p i).Prime) (hinj : Function.Injective p)
+    (hQ : ∀ q ∈ Q, q.Prime) (hdisj : ∀ q ∈ Q, ∀ i, q ≠ p i)
+    (hker : ∀ w : ι → F2,
+      (combinedMatrix p (highTwoAdicComplement p Q s)) *ᵥ w = 0 → w = 0)
+    {f : Pell.Solution₁ (primeProd univ p)} (hf : Pell.IsFundamental f)
+    (ho : Odd f.x)
+    (hempty : ∀ n ∈ insert 1 (Q.biUnion fun q => (normOneOrder (primeProd univ p) q / 2).divisors),
+      0 < n → 2^s ∣ n → n.divisors.card-1 ≤ Q.card →
+      ¬ (∃ g : ↥(IndexBounds.nontrivialDivisors n) → ↥Q, Function.Injective g ∧
+        ∀ d, d.1 ∣ normOneOrder (primeProd univ p) (g d).1 / 2)) :
+    ¬ ∃ n : ℕ, 0 < n ∧ (∀ q ∈ Q, (q : ℤ) ∣ (f^n).y) ∧
+      IndexBounds.OddExternalSmooth (primeProd univ p) (f^n).y Q := by
+  rintro ⟨n,hn,hc,hs⟩
+  obtain ⟨hd,hm,hcount,hmatch⟩ :=
+    coverage_filtered_index_necessary p Q s hp hinj hQ hdisj hker hf ho n hn hc hs
+  exact hempty n hm hn hd hcount hmatch
+
+#print axioms coverage_filtered_index_necessary
+#print axioms no_prime_complete_branch_of_empty_covered_indices
+
+end CoverageFilters
+
 end PrimeComplete.Track2
