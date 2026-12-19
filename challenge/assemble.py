@@ -46,7 +46,11 @@ for name, family, args, conclusion in [
     ids = re.findall(r'\((\d+),',elements)
     assert ids
     theorem = 'theorem ' + name + s.split('theorem '+name,1)[1].split('by sorry',1)[0]
-    binders = theorem.split('∈ '+family+')',1)[1].split(' : '+conclusion+' :=',1)[0].strip()
+    tail = theorem.split('∈ '+family+')',1)[1].strip()
+    end = re.search(r'\s+:\s+' + re.escape(conclusion) + r'\s+:=$', tail)
+    if not end:
+        raise ValueError(theorem)
+    binders = tail[:end.start()]
     predicate = f'cases_{name}'
     print(f'private theorem {predicate} : Each (fun D Q => ∀ {binders}, {conclusion}) {family} := by')
     print('  unfold '+family)
@@ -55,12 +59,12 @@ for name, family, args, conclusion in [
             tag = 'signature_' if 'theorem no_branch_signature_'+d+' :' in certs else ''
             term = f'Order13.no_branch_{tag}{d} hf ⟨n, hn, hc, hs⟩'
         elif name == 'even_base':
-            term = f'parityAtOne f (OddOrder13.no_odd_{d} hf)'
+            term = f'parityAtOne f (fun hn hx => OddOrder13.no_odd_{d} hf hn hx)'
         elif name == 'exclude_index_one':
             term = f'Coverage.Order13.no_index_one_{d} hf hx hc hs'
         else:
             term = f'OddOrder13.no_odd_{d} hf hn hx hc'
         print(f'  refine addCase ?_ ?_\n  · exact fun {args} => {term}')
     print('  exact noCases\n')
-    print(theorem + f'\n  {predicate} D Q h {args}\n')
+    print(theorem.rstrip() + f'\n  {predicate} D Q h {args}\n')
 print('end PrimeComplete.PalomarPell')

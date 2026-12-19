@@ -40,3 +40,4 @@ d = Path(sys.argv[1])
 names = json.loads((d/'comparator.json').read_text())['theorem_names']
 (d/'Check.lean').write_text('import Solution\n'+''.join('#print axioms '+name+'\n' for name in names))
 AUDIT
+python3 challenge/verify_lists.py "$dest"
