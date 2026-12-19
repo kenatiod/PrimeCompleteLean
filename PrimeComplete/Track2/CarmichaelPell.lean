@@ -687,13 +687,94 @@ theorem normalized_moebius_valuation_nonprimitive (f : Pell.Solution₁ D)
     squarefreeRankWeight, if_neg (Ne.symm hr), zero_add]
   by_cases he : n = normalizedRank f q*q
   · have hqn : q ∣ n := ⟨normalizedRank f q, by rw [he]; ring⟩
-    simp [he, hqn]
-  · simp [he]
+    simp [he]
+  · by_cases hh : q ∣ n <;> simp [he, hh]
 
 #print axioms squarefree_rank_weight_sum
 #print axioms normalized_moebius_valuation_squarefree
 #print axioms unramified_primitive_of_normalized_rank_composite
 #print axioms normalized_moebius_valuation_nonprimitive
+
+
+
+/-! ## Integer numerator and denominator of the Möbius product -/
+
+noncomputable def normalizedMoebiusNumerator (f : Pell.Solution₁ D) (n : ℕ) : ℕ :=
+  ∏ x ∈ n.divisorsAntidiagonal,
+    if ArithmeticFunction.moebius x.1 = 1 then (normalizedU f x.2).natAbs else 1
+
+noncomputable def normalizedMoebiusDenominator (f : Pell.Solution₁ D) (n : ℕ) : ℕ :=
+  ∏ x ∈ n.divisorsAntidiagonal,
+    if ArithmeticFunction.moebius x.1 = -1 then (normalizedU f x.2).natAbs else 1
+
+private theorem normalizedU_natAbs_ne_zero_of_antidiagonal (f : Pell.Solution₁ D)
+    (hx : 1 < f.x) {n : ℕ} {x : ℕ × ℕ} (ha : x ∈ n.divisorsAntidiagonal) :
+    (normalizedU f x.2).natAbs ≠ 0 := by
+  apply Int.natAbs_ne_zero.mpr
+  have hp := Nat.pos_of_mem_divisors (Nat.snd_mem_divisors_of_mem_antidiagonal ha)
+  have hg := (normalizedU_growth f hx x.2).1
+  omega
+
+private theorem normalized_moebius_factors_ne_zero (f : Pell.Solution₁ D)
+    (hx : 1 < f.x) (n : ℕ) (c : ℤ) :
+    ∀ x ∈ n.divisorsAntidiagonal,
+      (if ArithmeticFunction.moebius x.1 = c then (normalizedU f x.2).natAbs else 1) ≠ 0 := by
+  intro x hxmem
+  split_ifs
+  · exact normalizedU_natAbs_ne_zero_of_antidiagonal f hx hxmem
+  · decide
+
+theorem normalized_moebius_products_ne_zero (f : Pell.Solution₁ D)
+    (hx : 1 < f.x) (n : ℕ) :
+    normalizedMoebiusNumerator f n ≠ 0 ∧ normalizedMoebiusDenominator f n ≠ 0 := by
+  constructor
+  · exact Finset.prod_ne_zero_iff.mpr (normalized_moebius_factors_ne_zero f hx n 1)
+  · exact Finset.prod_ne_zero_iff.mpr (normalized_moebius_factors_ne_zero f hx n (-1))
+
+/-- Difference of the two integer factorization exponents equals the
+Möbius valuation. This avoids assuming that a cyclotomic quotient is
+already integral. -/
+theorem normalized_moebius_factorization_difference (f : Pell.Solution₁ D)
+    (hx : 1 < f.x) (q : ℕ) (hq : q.Prime) (n : ℕ) :
+    ((normalizedMoebiusNumerator f n).factorization q : ℤ) -
+      ((normalizedMoebiusDenominator f n).factorization q : ℤ) =
+        normalizedMoebiusValuation f q n := by
+  unfold normalizedMoebiusNumerator normalizedMoebiusDenominator normalizedMoebiusValuation
+  rw [Nat.factorization_prod_apply (normalized_moebius_factors_ne_zero f hx n 1),
+      Nat.factorization_prod_apply (normalized_moebius_factors_ne_zero f hx n (-1))]
+  push_cast
+  rw [← Finset.sum_sub_distrib]
+  apply Finset.sum_congr rfl
+  intro x hxmem
+  rcases ArithmeticFunction.moebius_eq_or x.1 with h | h | h <;>
+    simp [h, Nat.factorization_def _ hq, padicValInt]
+
+/-- Upper half of the squarefree Carmichael squeeze. Without a primitive
+prime at n, the numerator divides n times the denominator. No integrality
+of the Möbius quotient needs to be established in advance. -/
+theorem normalized_moebius_upper_of_no_primitive (f : Pell.Solution₁ D)
+    (hx : 1 < f.x) (ho : Odd f.x) (n : ℕ) (hn : 0 < n) (hnp : ¬ n.Prime)
+    (hsq : ∀ p : ℕ, p.Prime → ¬ p*p ∣ n)
+    (hno : ¬ ∃ p, IndexBounds.UnramifiedPrimitive f n p) :
+    normalizedMoebiusNumerator f n ∣ n * normalizedMoebiusDenominator f n := by
+  obtain ⟨hN,hD⟩ := normalized_moebius_products_ne_zero f hx n
+  apply (Nat.factorization_prime_le_iff_dvd hN (mul_ne_zero hn.ne' hD)).mp
+  intro q hq
+  letI : Fact q.Prime := ⟨hq⟩
+  rw [Nat.factorization_mul hn.ne' hD, Finsupp.add_apply]
+  have hv := normalized_moebius_factorization_difference f hx q hq n
+  have hlocal := (normalized_moebius_valuation_nonprimitive f hx ho q n hn hnp hsq hno).2
+  have hcap : (if q ∣ n then 1 else 0 : ℤ) ≤ (n.factorization q : ℤ) := by
+    by_cases h : q ∣ n
+    · have hh := hq.factorization_pos_of_dvd hn.ne' h
+      simp only [if_pos h]
+      exact_mod_cast hh
+    · simp [h]
+  omega
+
+#print axioms normalized_moebius_products_ne_zero
+#print axioms normalized_moebius_factorization_difference
+#print axioms normalized_moebius_upper_of_no_primitive
 
 
 end PrimeComplete.Track2
