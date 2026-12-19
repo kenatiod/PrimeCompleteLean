@@ -1,4 +1,4 @@
-name: Frozen Pell Challenge
+name: Full Pell Solution and Comparator
 on:
   push:
     branches: [track2/pell-full]
@@ -6,24 +6,45 @@ on:
 permissions:
   contents: read
 jobs:
-  verify:
+  compare:
     runs-on: ubuntu-22.04
-    timeout-minutes: 50
+    timeout-minutes: 45
     steps:
       - uses: actions/checkout@v4
-      - name: Stage frozen statements
+      - name: Stage the frozen project
         run: |
-          (cd challenge && sha256sum -c frozen.sha256)
+          bash challenge/stage.sh standalone
           mv lakefile.lean lakefile.lean.original
-          cp challenge/{lean-toolchain,lakefile.toml,lake-manifest.json,Challenge.lean} .
+          cp standalone/{lean-toolchain,lakefile.toml,lake-manifest.json} .
       - uses: leanprover/lean-action@v1
         with:
           build: false
-          lint: false
           test: false
-      - run: lake build Challenge
-      - name: Prove and audit the finite enumeration
+          lint: false
+      - name: Build independent statements and proofs
+        working-directory: standalone
         run: |
-          python3 challenge/make_count.py > Count.lean
-          echo '#print axioms PrimeComplete.PalomarPell.enumeration' >> Count.lean
-          lake env lean -s 65536 Count.lean
+          set -eo pipefail
+          mv ../.lake .lake
+          lake build 2>&1 | tee build.log
+          lake env lean Check.lean | tee audit.log
+          python3 ../challenge/audit.py
+          sha256sum -c frozen.sha256
+      - name: Run bundled Comparator and external kernels
+        working-directory: standalone
+        run: |
+          set -eo pipefail
+          if ! command -v bwrap; then
+            sudo apt-get update
+            sudo apt-get install -y bubblewrap
+          fi
+          bash scripts/verify-comparator.sh 2>&1 | tee comparator.log
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: pell-full
+          path: |
+            standalone/*.log
+            standalone/*.lean
+            standalone/comparator.json
+            standalone/PrimeComplete/Track2/*.lean
