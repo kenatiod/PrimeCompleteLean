@@ -1,8 +1,11 @@
 name: Track 2 character matrix (focused check)
 on:
   push:
-    branches: [track2/combined-character-matrix, track2/lehmer-normalization, track2/order13-certificates, track2/odd-index-characters, track2/order13-odd-witnesses]
+    branches: [track2/combined-character-matrix, track2/lehmer-normalization, track2/order13-certificates, track2/odd-index-characters, track2/order13-odd-witnesses, track2/order13-assignment-coverage]
     paths:
+      - 'PrimeComplete/Track2/AssignmentCoverage.lean'
+      - 'scripts/generate_assignment_coverage.py'
+      - 'docs/OddOrder13.sha256'
       - 'scripts/audit_odd_index_order13.py'
       - 'scripts/odd_index_census.py'
       - 'scripts/generate_odd_order13.py'
@@ -36,6 +39,7 @@ jobs:
           python3 scripts/audit_odd_index_order13.py > /tmp/order13.csv
           diff -u docs/odd_index_order13.csv /tmp/order13.csv
           python3 scripts/generate_odd_order13.py > OddOrder13.lean
+          sha256sum -c docs/OddOrder13.sha256
       - uses: leanprover/lean-action@v1
         with:
           build: false
@@ -53,7 +57,8 @@ jobs:
           lake env lean -o .lake/build/lib/lean/PrimeComplete/Track2/LehmerNormalization.olean PrimeComplete/Track2/LehmerNormalization.lean 2>&1 | tee -a track2-matrix.log
           lake env lean PrimeComplete/Track2/Order13Certificates.lean 2>&1 | tee -a track2-matrix.log
           lake env lean -o .lake/build/lib/lean/PrimeComplete/Track2/OddIndexCharacters.olean PrimeComplete/Track2/OddIndexCharacters.lean 2>&1 | tee -a track2-matrix.log
-          lake env lean OddOrder13.lean 2>&1 | tee -a track2-matrix.log
+          lake env lean -o .lake/build/lib/lean/PrimeComplete/Track2/AssignmentCoverage.olean PrimeComplete/Track2/AssignmentCoverage.lean 2>&1 | tee -a track2-matrix.log
+          lake env lean -o .lake/build/lib/lean/OddOrder13.olean OddOrder13.lean 2>&1 | tee -a track2-matrix.log
           test "$(grep -c "OddOrder13.no_odd_" track2-matrix.log)" -eq 107
           test "$(grep -c "OddOrder13.no_support_" track2-matrix.log)" -eq 31
           if grep -q 'sorryAx' track2-matrix.log; then exit 1; fi
