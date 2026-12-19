@@ -10,7 +10,7 @@ import Mathlib.Data.ZMod.Basic
 /-!
 # Pell indices, smooth neighbors and prime coverage
 
-Statement draft for independent review. All proof holes are intentional.
+Frozen statements for independent comparison. All proof holes are intentional.
 The first two results credit Carmichael's primitive-divisor theory and
 D. H. Lehmer, On a problem of Størmer (1964), Theorem 1, respectively.
 The normalized parameter 2δ can differ from the squarefree parameter d.
@@ -76,6 +76,15 @@ theorem half_order (a b u v : ℤ) (h : a*u^2 + 1 = b*v^2)
         (((q : ℤ) - jacobiSym (a*b) q).toNat / 2) =
       ⟨(jacobiSym b q : ZMod q), 0⟩ := by sorry
 
+/-- Every power of two dividing half the norm-one order divides a covered
+index when the successor character is negative. -/
+theorem two_adic_index (a b u v : ℤ) (ha : 0 ≤ a) (hb : 0 ≤ b)
+    (h : a*u^2 + 1 = b*v^2) (q : ℕ) (hp : q.Prime) (h2 : q ≠ 2)
+    (hd : jacobiSym (a*b) q ≠ 0) (hs : jacobiSym b q = -1)
+    (f : Pell.Solution₁ (a*b)) (hx : 0 < f.x) (hy : f.y = 2*u*v)
+    (s n : ℕ) (hpow : 2^(s+1) ∣ ((q : ℤ) - jacobiSym (a*b) q).toNat)
+    (hc : (q : ℤ) ∣ (f^n).y) : 2^s ∣ n := by sorry
+
 /-- Both parity implications apply to the original base unit. -/
 theorem parity {D : ℤ} (f : Pell.Solution₁ D) (n : ℕ) :
     (Odd n → Odd (f^n).x → Odd f.x) ∧
@@ -135,7 +144,7 @@ theorem row_obstruction (S T : Finset ℕ) (c : ℤ)
 
 /-! ## Order 13
 
-The five literal lists below are part of the statement and must be checked
+The six literal lists below are part of the statement and must be checked
 as definitions by Comparator. Q omits 2 even if D is odd. The last list
 records candidates only. Membership implies no existence claim.
 -/
@@ -349,66 +358,92 @@ def baselineOdd : List (ℕ × Finset ℕ) :=
    (27659114866110, {11}),
    (30425026352721, {5})]
 
-/-- 107 parameters. -/
-def additionalOdd : List (ℕ × Finset ℕ) :=
-  [(4360010655, {23, 37, 41}),
-   (4573403835, {29, 31, 37}),
-   (5277907635, {19, 37, 41}),
-   (5562772215, {23, 29, 41}),
-   (6164152995, {23, 29, 37}),
-   (7040548515, {17, 31, 41}),
+/-- 54 parameters. -/
+def evenBase : List (ℕ × Finset ℕ) :=
+  [(5277907635, {19, 37, 41}),
    (7801688895, {17, 31, 37}),
    (9116385915, {11, 37, 41}),
-   (9206871135, {13, 31, 41}),
-   (9489434955, {17, 23, 41}),
    (10515319815, {17, 23, 37}),
    (11229433215, {19, 23, 31}),
    (11487210735, {17, 19, 41}),
    (11631250995, {11, 29, 41}),
    (12409261095, {13, 23, 41}),
-   (12729071355, {17, 19, 37}),
    (13016610915, {13, 29, 31}),
    (13416097695, {17, 23, 29}),
    (13750802835, {13, 23, 37}),
    (15021737115, {13, 19, 41}),
-   (16240539315, {17, 19, 29}),
    (16645708695, {13, 19, 37}),
    (18277680135, {7, 29, 41}),
-   (19396293735, {11, 23, 31}),
    (19841545815, {11, 17, 41}),
-   (20253645555, {7, 29, 37}),
    (21237628335, {13, 19, 29}),
    (21986577795, {11, 17, 37}),
    (22204806855, {13, 17, 31}),
-   (23479723995, {11, 19, 31}),
    (23937864951, {5, 31, 41}),
    (25946636835, {11, 13, 41}),
-   (29928217935, {13, 17, 23}),
    (30479890155, {7, 23, 31}),
    (31179571995, {7, 17, 41}),
    (32264078847, {5, 23, 41}),
-   (33426748355, {3, 37, 41}),
    (33843188379, {5, 29, 31}),
-   (34550336535, {7, 17, 37}),
    (36228895395, {13, 17, 19}),
-   (36683176215, {11, 13, 29}),
    (36896709135, {7, 19, 31}),
+   (42647920315, {3, 29, 41}),
+   (49730347095, {7, 19, 23}),
+   (67461255771, {5, 11, 41}),
+   (71119743695, {3, 23, 31}),
+   (75496343307, {5, 13, 31}),
+   (102856748995, {3, 17, 29}),
+   (103981634835, {7, 11, 19}),
+   (117471144219, {5, 7, 37}),
+   (123178244343, {5, 13, 19}),
+   (161320394235, {23, 41}),
+   (162700675683, {5, 11, 17}),
+   (178760436855, {23, 37}),
+   (216394213035, {19, 37}),
+   (228073660815, {23, 29}),
+   (242623814615, {3, 11, 19}),
+   (247357937827, {3, 5, 41}),
+   (274099336511, {3, 5, 37}),
+   (373771822515, {11, 37}),
+   (377481716535, {13, 31}),
+   (381265994395, {3, 7, 19}),
+   (389066833155, {17, 23}),
+   (508779704895, {13, 23}),
+   (587355721095, {7, 37}),
+   (749384885535, {7, 29}),
+   (1236789689135, {3, 41}),
+   (1322827232727, {5, 23}),
+   (2765911486611, {5, 11}),
+   (8006585882295, {19})]
+
+/-- 53 parameters. -/
+def additionalOdd : List (ℕ × Finset ℕ) :=
+  [(4360010655, {23, 37, 41}),
+   (4573403835, {29, 31, 37}),
+   (5562772215, {23, 29, 41}),
+   (6164152995, {23, 29, 37}),
+   (7040548515, {17, 31, 41}),
+   (9206871135, {13, 31, 41}),
+   (9489434955, {17, 23, 41}),
+   (12729071355, {17, 19, 37}),
+   (16240539315, {17, 19, 29}),
+   (19396293735, {11, 23, 31}),
+   (20253645555, {7, 29, 37}),
+   (23479723995, {11, 19, 31}),
+   (29928217935, {13, 17, 23}),
+   (33426748355, {3, 37, 41}),
+   (34550336535, {7, 17, 37}),
+   (36683176215, {11, 13, 29}),
    (39056516499, {5, 19, 41}),
    (40773286455, {7, 13, 41}),
-   (42647920315, {3, 29, 41}),
    (44081463855, {7, 17, 29}),
    (45181209315, {7, 13, 37}),
    (45614732163, {5, 23, 29}),
    (47258506295, {3, 29, 37}),
-   (49730347095, {7, 19, 23}),
    (55217833671, {5, 19, 29}),
    (57644991195, {7, 13, 29}),
    (62577182955, {11, 13, 17}),
    (63730679415, {7, 11, 31}),
-   (67461255771, {5, 11, 41}),
-   (71119743695, {3, 23, 31}),
    (74754364503, {5, 11, 37}),
-   (75496343307, {5, 13, 31}),
    (77813366631, {5, 17, 23}),
    (80617451915, {3, 17, 37}),
    (85897872255, {7, 11, 23}),
@@ -416,46 +451,23 @@ def additionalOdd : List (ℕ × Finset ℕ) :=
    (95376258159, {5, 11, 29}),
    (98335573215, {7, 13, 17}),
    (101755940979, {5, 13, 23}),
-   (102856748995, {3, 17, 29}),
-   (103981634835, {7, 11, 19}),
    (116037476555, {3, 19, 23}),
-   (117471144219, {5, 7, 37}),
-   (123178244343, {5, 13, 19}),
    (132628711215, {31, 37}),
-   (161320394235, {23, 41}),
-   (162700675683, {5, 11, 17}),
    (169215941895, {29, 31}),
-   (178760436855, {23, 37}),
    (195282582495, {19, 41}),
    (200428368595, {3, 11, 23}),
    (212762422047, {5, 11, 13}),
-   (216394213035, {19, 37}),
-   (228073660815, {23, 29}),
    (229449670835, {3, 13, 17}),
-   (242623814615, {3, 11, 19}),
-   (247357937827, {3, 5, 41}),
    (255672490359, {5, 7, 17}),
-   (274099336511, {3, 5, 37}),
    (276089168355, {19, 29}),
    (314958864935, {3, 7, 23}),
    (337306278855, {11, 41}),
-   (373771822515, {11, 37}),
-   (377481716535, {13, 31}),
-   (381265994395, {3, 7, 19}),
-   (389066833155, {17, 23}),
-   (508779704895, {13, 23}),
    (530052723915, {7, 41}),
-   (587355721095, {7, 37}),
    (615891221715, {13, 19}),
    (658550353955, {3, 7, 11}),
-   (749384885535, {7, 29}),
    (780128880839, {3, 5, 13}),
    (981452462991, {5, 31}),
-   (1236789689135, {3, 41}),
-   (1322827232727, {5, 23}),
-   (2765911486611, {5, 11}),
    (2982845720855, {3, 17}),
-   (8006585882295, {19}),
    (10141675450907, {3, 5}),
    (21732161680515, {7})]
 
@@ -759,8 +771,9 @@ def remaining : List (ℕ × Finset ℕ) :=
 /-- Cardinalities, disjointness by D, and the precise squarefree divisor rule.
 The constant 304250263527210 is the product of the first thirteen primes. -/
 theorem enumeration :
-    let rows := allIndices ++ baselineOdd ++ additionalOdd ++ indexOne ++ remaining
-    allIndices.length = 61 ∧ baselineOdd.length = 139 ∧ additionalOdd.length = 107 ∧
+    let rows := allIndices ++ baselineOdd ++ evenBase ++ additionalOdd ++ indexOne ++ remaining
+    allIndices.length = 61 ∧ baselineOdd.length = 139 ∧ evenBase.length = 54 ∧
+    additionalOdd.length = 53 ∧
     indexOne.length = 18 ∧ remaining.length = 273 ∧ rows.length = 598 ∧
     (rows.map Prod.fst).Nodup ∧
     (∀ D : ℕ, ∀ Q : Finset ℕ, (D, Q) ∈ rows ↔
@@ -781,6 +794,11 @@ theorem exclude_baseline (D : ℕ) (Q : Finset ℕ) (h : (D, Q) ∈ baselineOdd)
     (f : Pell.Solution₁ (D : ℤ)) (hf : Pell.IsFundamental f)
     (n : ℕ) (hn : Odd n) (hx : Odd (f^n).x)
     (hc : ∀ q ∈ Q, (q : ℤ) ∣ (f^n).y) : False := by sorry
+
+/-- These fundamental units have even first coordinate without coverage. -/
+theorem even_base (D : ℕ) (Q : Finset ℕ) (h : (D, Q) ∈ evenBase)
+    (f : Pell.Solution₁ (D : ℤ)) (hf : Pell.IsFundamental f) :
+    Even f.x := by sorry
 
 /-- The additional odd-index family uses no smoothness assumption. -/
 theorem exclude_additional (D : ℕ) (Q : Finset ℕ) (h : (D, Q) ∈ additionalOdd)

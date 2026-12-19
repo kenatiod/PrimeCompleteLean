@@ -9,6 +9,7 @@
     "PrimeComplete.PalomarPell.index_bound",
     "PrimeComplete.PalomarPell.rank_of_apparition",
     "PrimeComplete.PalomarPell.half_order",
+    "PrimeComplete.PalomarPell.two_adic_index",
     "PrimeComplete.PalomarPell.parity",
     "PrimeComplete.PalomarPell.even_index_iff_square",
     "PrimeComplete.PalomarPell.smooth_triple_iff",
@@ -18,12 +19,14 @@
     "PrimeComplete.PalomarPell.enumeration",
     "PrimeComplete.PalomarPell.exclude_all",
     "PrimeComplete.PalomarPell.exclude_baseline",
+    "PrimeComplete.PalomarPell.even_base",
     "PrimeComplete.PalomarPell.exclude_additional",
     "PrimeComplete.PalomarPell.exclude_index_one"
   ],
   "definition_names": [
     "PrimeComplete.PalomarPell.allIndices",
     "PrimeComplete.PalomarPell.baselineOdd",
+    "PrimeComplete.PalomarPell.evenBase",
     "PrimeComplete.PalomarPell.additionalOdd",
     "PrimeComplete.PalomarPell.indexOne",
     "PrimeComplete.PalomarPell.remaining"

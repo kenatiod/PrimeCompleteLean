@@ -1,0 +1,48 @@
+name: Frozen Pell Challenge
+on:
+  push:
+    branches: [track2/pell-full]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-22.04
+    timeout-minutes: 50
+    steps:
+      - uses: actions/checkout@v4
+      - name: Stage frozen statements
+        run: |
+          (cd challenge && sha256sum -c frozen.sha256)
+          mv lakefile.lean lakefile.lean.original
+          cp challenge/{lean-toolchain,lakefile.toml,lake-manifest.json,Challenge.lean} .
+      - uses: leanprover/lean-action@v1
+        with:
+          build: false
+          lint: false
+          test: false
+      - run: lake build Challenge
+      - name: Check enumeration interfaces
+        run: |
+          cat > Review.lean <<'LEAN'
+          import Mathlib
+          #check Finset.card_powersetCard
+          #check Finset.mem_powersetCard
+          #check Finset.card_union_le
+          #check Finset.eq_of_subset_of_card_le
+          #check Finset.card_image_of_injOn
+          #check List.toFinset_card_of_nodup
+          #check List.nodup_iff_injective_get
+          #check List.nodup_iff_count_le_one
+          #check List.Nodup.map
+          #check Nat.prod_primeFactors_of_squarefree
+          #check Nat.mem_primeFactors
+          #check Squarefree.squarefree_of_dvd
+          #check Nat.Prime.dvd_mul
+          #check Nat.Prime.dvd_iff_eq
+          #check Nat.dvd_antisymm
+          #check Nat.squarefree_mul
+          #check Finset.card_product
+          #check Nat.pos_of_dvd_of_pos
+          LEAN
+          lake env lean Review.lean
