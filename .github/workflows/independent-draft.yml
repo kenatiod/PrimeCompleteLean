@@ -1,0 +1,29 @@
+name: Independent Pell Challenge draft
+on:
+  push:
+    branches: [track2/independent-challenge-draft]
+    paths: ['research/independent-draft/**', '.github/workflows/independent-draft.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  statements:
+    runs-on: ubuntu-22.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - name: Stage draft and pinned Mathlib configuration
+        run: |
+          mv lakefile.lean lakefile.lean.original
+          cp research/independent-draft/{lean-toolchain,lakefile.toml,lake-manifest.json} .
+      - uses: leanprover/lean-action@v1
+        with:
+          build: false
+          test: false
+          lint: false
+      - name: Elaborate statements only
+        working-directory: research/independent-draft
+        run: |
+          mv ../../.lake .lake
+          python3 check.py
+          lake env lean Challenge.lean
