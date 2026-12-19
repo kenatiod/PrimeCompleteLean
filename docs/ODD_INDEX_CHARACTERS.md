@@ -128,3 +128,44 @@ Full prime coverage is an additional condition.
 These are external finite counts. Lean proves the necessary conditions
 and the example. A surviving branch need not have a solution. No
 infinite-tail exclusion follows from this table.
+
+## Additional order-13 witnesses
+
+[Run 50432578487](https://github.com/kenatiod/PrimeCompleteLean/actions/runs/50432578487)
+verified the generated module at [239d3d1](https://github.com/kenatiod/PrimeCompleteLean/commit/239d3d1377e72313d411637efd53e8dff41b70eb).
+The focused build contains 331 axiom reports. All 138 new declarations
+use only propext, Classical.choice and Quot.sound. The workflow preserves
+the generated Lean source and build log together.
+
+| Condition | Branches | Lean statements |
+|---|---:|---:|
+| Trivial internal kernel | 54 | 54 odd-index exclusions with no coverage premise |
+| Trivial kernel after adding external rows | 53 | 53 odd-index exclusions requiring coverage |
+| Fourth-power row contradictions | 18 | 31 fixed-support exclusions |
+
+The [assignment audit](../scripts/audit_odd_index_order13.py) categorizes
+the 107 parity exclusions. For each of the 18 further branches selected by
+the census, it enumerates nontrivial squarefree successor parts directly,
+then checks assignments of primes with even exponents. The 164 assignments
+before the side tests reduce to 31 after checking quadratic residues and
+the odd side modulo 4 where applicable. For each retained assignment
+the audit searches subsets of opposite-side primes for a row-sum witness.
+The [CSV](odd_index_order13.csv) gives the sign convention by side.
+Predecessor rows use −a and successor rows use b.
+
+Lean checks a branch theorem for each of the 107 parameters and a
+contradiction for each of the 31 listed supports. Exhaustiveness of
+the assignment list for the 18 parameters is checked by Python. Thus
+the 18 statements about entire branches still rely on external
+enumeration. The 107 odd-index results do not exclude even indices.
+
+From the repository root after compiling the prerequisites through
+LehmerNormalization as in the [focused workflow](../.github/workflows/track2-character-matrix.yml):
+
+```sh
+python3 scripts/audit_odd_index_order13.py > /tmp/order13.csv
+diff -u docs/odd_index_order13.csv /tmp/order13.csv
+python3 scripts/generate_odd_order13.py > OddOrder13.lean
+lake env lean -o .lake/build/lib/lean/PrimeComplete/Track2/OddIndexCharacters.olean PrimeComplete/Track2/OddIndexCharacters.lean
+lake env lean OddOrder13.lean
+```
