@@ -2,7 +2,9 @@
 
 Companion to Section 7 of revision 4 of the combined character matrix
 addendum (18 December 2026). This development is isolated from the
-production catalogue theorems.
+production catalogue theorems. The 18 December 2026 milestone closes the
+primitive-divisor existence input for positive Pell units with odd first
+coordinate; see the specialized Carmichael–Lehmer result below.
 
 ## Formal interface
 
@@ -45,7 +47,10 @@ from Fin s into Q, not just an informal counting argument.
 | Proposition 14, actual capacities | `divisor_capacity_matching_of_primitive`, `no_smooth_of_no_divisor_matching_of_primitive` (PrimitiveDivisors.lean) | Unramified primitive existence only (and no assignment for exclusion) |
 | Lemma 11, ramification repair | `normalized_ramified_prime_not_square_dvd`, `unramified_of_ordinary_normalized_primitive` (PrimitiveDivisors.lean) | Ordinary primitive witness for the latter; no extra ramification hypothesis |
 | Lemma 11, special indices | `unramified_primitive_two`, `unramified_primitive_three`, `unramified_primitive_six`, `unramified_primitive_at_prime_index` (PrimitiveDivisors.lean) | None beyond stated conditions on the Pell solution |
-| Lemma 11 and Proposition 14, conditional transfer | `unramified_primitive_of_ordinary_carmichael`, `divisor_capacity_matching_of_ordinary_carmichael` (PrimitiveDivisors.lean) | Ordinary Carmichael existence for the normalized Lucas sequence; NOT currently proved in Lean |
+| Lemma 11 and Proposition 14, conditional transfer (historical interface) | `unramified_primitive_of_ordinary_carmichael`, `divisor_capacity_matching_of_ordinary_carmichael` (PrimitiveDivisors.lean) | Ordinary Carmichael existence input; no longer required by the specialized result below |
+| All indices > 1 | `unramified_primitive_every_index` (CarmichaelPell.lean) | Positive Pell unit with odd first coordinate; no primitive-existence input |
+| Full divisor matching | `unconditional_divisor_capacity_matching`, `unconditional_divisor_count_bound` (CarmichaelPell.lean) | Positive odd-x Pell unit, smoothness (not coverage); positive index for the count bound |
+| Lehmer-type upper index bound | `lehmer_index_bound` (CarmichaelPell.lean) | Same positive odd-x Pell unit, n > 1, smoothness, and q ≤ P for q in Q |
 
 The primitive witnesses must be odd, outside D, divide the actual Pell y
 at the given index and divide no earlier positive Pell y. An unramified
@@ -63,8 +68,8 @@ parameterized by that implication, rather than postulating it as a Lean
 axiom. The implication is now proved for actual Pell solutions and supplied
 to the assembled branch theorem below. The general divisor matching uses
 d | M_q instead. Its local rank input is now proved for actual Pell
-solutions; the unramified primitive-witness input is reduced to ordinary
-Carmichael existence below.
+solutions; the unramified primitive-witness input is discharged by the
+specialized Carmichael–Lehmer theorem below.
 
 ## Review correction
 
@@ -397,9 +402,9 @@ Divisors](https://www.fq.math.ca/Scanned/39-5/yabuta.pdf), Fibonacci
 Quarterly 39 (2001)) concerns an ordinary primitive divisor of a real
 Lucas sequence. Its exceptional Fibonacci parameters at index 12 do
 not apply to L=2X, M=1 with X>1 odd. The ordinary theorem itself is
-not proved here. The definition `OrdinaryCarmichaelForPell f` is a
+not proved in its generality here. The definition `OrdinaryCarmichaelForPell f` is a historical conditional interface: a
 proposition supplied as an explicit hypothesis, not an axiom.
-It currently asks for ordinary primitive existence at all d>3 except
+It asks for ordinary primitive existence at all d>3 except
 6 (including prime indices, which the separate prime-index theorem
 now proves independently).
 
@@ -410,16 +415,90 @@ full rank theorem and the already verified finite injection. In
 particular, for any smooth index n, each divisor d>1 of n must be matched
 injectively with a q in Q satisfying d | (q-(D/q))/2.
 
+## Specialized Carmichael–Lehmer milestone (18 December 2026)
+
+New module: [CarmichaelPell.lean](../PrimeComplete/Track2/CarmichaelPell.lean).
+
+For a Mathlib Pell solution f with f.x > 1, f.y > 0 and f.x odd,
+every index n > 1 admits an odd prime q outside D dividing the
+y-coordinate of f^n and no earlier positive-index y-coordinate.
+This is the specialized unconditional theorem
+`unramified_primitive_every_index`. The general classical Carmichael
+theorem for arbitrary Lucas sequences is not being claimed.
+
+The proof:
+
+1. Prime-power existence follows by applying the prime-index theorem
+   to a power of the base. The valuation-lifting formula for the
+   normalized Pell-Lucas U sequence and the rank transfer under
+   taking powers reduce all remaining indices to squarefree seeds.
+2. For a squarefree composite index n write the formal Möbius quotient
+   C_n = N_n / D_n, with numerator and denominator the products of
+   U_d for which μ(n/d) is respectively +1 and -1. If n has no
+   unramified primitive divisor, every prime's valuation difference
+   is at most its valuation in n. This includes ramified primes, whose
+   first occurrence is at their prime index. Thus N_n divides n D_n,
+   and C_n ≤ n; no assertion of integrality of C_n is needed.
+3. For α = X + sqrt(X²-1), with X = f.x > 1 odd, Binet's formula and
+   the two Möbius sums give
+   C_n = Φ_n(α²)/α^φ(n).
+   The Mathlib cyclotomic evaluation bound gives
+   C_n > (α - 1/α)^φ(n) > 4^φ(n),
+   since α > 5. For squarefree n, n ≤ 2φ(n)² < 4^φ(n).
+   This contradicts the upper bound. The verified prime-index result
+   supplies the prime seeds; the lifting argument gives all n > 1.
+
+The consequences, under `OddExternalSmooth D (f^n).y Q`, are:
+
+* `unconditional_divisor_capacity_matching`: an injection from the
+  nontrivial divisors d of n into Q, with d dividing
+  (q - (D/q))/2 at the assigned q.
+* `unconditional_divisor_count_bound`: τ(n) - 1 ≤ Q.card for n > 0.
+* `lehmer_index_bound`: n ≤ floor((P+1)/2) for n > 1, if every
+  q in Q is at most P.
+
+These are **smoothness-only** bounds: Q need not be covered by the
+candidate. They apply whether or not the positive odd-x base is
+fundamental. The lower-index character-matrix obstruction still needs
+coverage; the primitive-divisor proof changes none of those hypotheses.
+
+For the Theory of Dips, an odd fundamental first coordinate x₁ gives
+m_n = (T_n(x₁)-1)/2. At the primorial P_r = p_r#, the exact no-dip
+condition is T_n(x₁)² < 4P_r+1. The Lehmer bound limits the possible
+extension indices n > 1; it does not bound x₁ or assert this inequality.
+Every even-index pair also has its immediate doubling preimage:
+if n=2k, m_n=x_k²-1 and m_n+1=x_k², requiring the triple
+x_k-1, x_k, x_k+1 to be smooth. The even-fundamental-x branches and
+fundamental-unit smoothness at index 1 remain separate problems.
+The known record at r=27 (p_r=103) is an index-two extension of
+m₁=69491291499, producing m₂=19316158377073923834000.
+Its logarithmic primorial gap is approximately -9.652; the known
+record remains on the dip side of the threshold through r=29. These high-order records are lower bounds on the true
+maxima, not certified global maxima.
+
+### Independent review and scope
+
+Claude reviewed the source diff from `659c766` through `86e7bcc`
+and confirmed the valuation bound, Möbius/cyclotomic squeeze, the
+all-index theorem and the two smoothness-only inequalities by
+mathematical and source inspection. Claude also independently checked
+the r=27 example. This was not a separate Lean build or an independent
+inspection of the run. Ken Clements directs the research; GPT-6
+developed the formal proof with Claude's independent constructive review.
+
+The exact verified proof source is
+[`86e7bcc`](https://github.com/kenatiod/PrimeCompleteLean/commit/86e7bccb0e5d853c3bd0d520ee0696727c5ba3dc).
+This proves neither A141399 finiteness nor termination at 633555, nor
+a permanent no-dip theorem. In particular, no index-one bound follows
+from existence of primitive primes at indices greater than one.
+
 ### Remaining work
 
-* Prove ordinary primitive existence for this normalized Pell-Lucas
-  sequence in Lean; the remaining nontrivial cases are composite
-  indices other than six. A specialized route to investigate is
-  the Möbius product of U_d over d|n: prove the valuation formula at
-  each prime via the rank and lifting-of-exponent, use Möbius inversion
-  to bound the product by rad(n) if no prime first appears at n, and
-  use Pell growth to show it exceeds n. This is a proposed proof
-  decomposition, not a verified Lean theorem.
+* Apply the now-unconditional divisor matching to branch-specific
+  exclusion certificates, maintaining the distinction between required
+  coverage and smoothness.
+* Investigate extension-conditioned parent ceilings, the even-x
+  fundamental-unit branches, and index-one fundamental-unit smoothness.
 * If desired, prove the reverse Hall-shortage implication for the
   doubling case. The layer eligibility sets are nested, so greedy
   matching from the highest layer succeeds exactly when all suffix
@@ -430,19 +509,32 @@ injectively with a q in Q satisfying d | (q-(D/q))/2.
 
 The new module contains no user-defined axioms. No proof of eventual closure
 is claimed: index one has no nontrivial divisors and requires no doubling
-layers. For Q empty the elementary bound excludes even positive indices
-but cannot resolve smoothness of the fundamental solution.
+layers. For Q empty the specialized primitive-divisor theorem excludes all indices
+n > 1 for the positive odd-x family, but cannot resolve smoothness of the
+fundamental solution.
 
 ## Reproduce the focused check
 
-From the project checkout on the review branch:
+Install Git and the Lean version manager elan, which provides \`lake\`.
+From a terminal, clone the repository and check out the verified proof
+source (or the corresponding merged source):
+
+```sh
+git clone https://github.com/kenatiod/PrimeCompleteLean.git
+cd PrimeCompleteLean
+git checkout 86e7bccb0e5d853c3bd0d520ee0696727c5ba3dc
+lake exe cache get
+```
+
+Run the focused check from the project root:
 
 ```sh
 mkdir -p .lake/build/lib/lean/PrimeComplete/Track2
 lake env lean -o .lake/build/lib/lean/PrimeComplete/Track2/CombinedCharacterMatrix.olean PrimeComplete/Track2/CombinedCharacterMatrix.lean
 lake env lean -o .lake/build/lib/lean/PrimeComplete/Track2/PellIndexBounds.olean PrimeComplete/Track2/PellIndexBounds.lean
 lake env lean PrimeComplete/Track2/BranchExclusion.lean
-lake env lean PrimeComplete/Track2/PrimitiveDivisors.lean
+lake env lean -o .lake/build/lib/lean/PrimeComplete/Track2/PrimitiveDivisors.olean PrimeComplete/Track2/PrimitiveDivisors.lean
+lake env lean PrimeComplete/Track2/CarmichaelPell.lean
 ```
 
 The source prints the transitive axiom dependencies of the main theorems.
@@ -471,3 +563,6 @@ Corrected [focused run 50352574519](https://github.com/kenatiod/PrimeCompleteLea
 
 
 [Focused run 50385092608](https://github.com/kenatiod/PrimeCompleteLean/actions/runs/50385092608) passed at source commit `38786985dba50f5fbb769dcd8c290bd1025ada81`. All 62 audited declarations (23 new), including the actual rank constraint, actual-rank matching, normalized Lucas transfer, ramified congruence and valuation, exceptional indices, all prime indices and the conditional ordinary-to-unramified Carmichael transfer, report only subsets of `propext`, `Classical.choice`, `Quot.sound`; none report `sorryAx` or a native allowance. Intermediate runs 50383529542 and 50384511682 failed on coordinate reduction and dependent recurrence rewrites; the final corrections do not weaken any mathematical hypotheses or conclusions. Ordinary Carmichael existence remains an explicit proposition input, not a machine-proved theorem; no production-catalogue replay or A141399 tail closure is claimed.
+
+
+[Focused run 50416920649](https://github.com/kenatiod/PrimeCompleteLean/actions/runs/50416920649) passed at source commit `86e7bccb0e5d853c3bd0d520ee0696727c5ba3dc`. All 102 audited declarations report only subsets of `propext`, `Classical.choice`, and `Quot.sound`; no `sorryAx`. In particular the squarefree seeds, all-index existence, unconditional matching and counting, and Lehmer-type bound are checked. This is the specialized Carmichael–Lehmer milestone, not production certificate-tree replay or A141399 tail closure.
