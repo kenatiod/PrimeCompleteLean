@@ -999,7 +999,7 @@ theorem squarefree_le_twice_totient_sq (n : ℕ) (hn : 0 < n)
     have hphi : n.totient = k.totient := by
       rw [hk, Nat.totient_mul_of_prime_of_not_dvd Nat.prime_two hkodd]
       simp
-    rw [hk,hphi]
+    rw [hphi,hk]
     exact Nat.mul_le_mul_left 2 (squarefree_odd_le_totient_sq k hkpos hsqk hkodd)
   · have h := squarefree_odd_le_totient_sq n hn hsq h2
     omega
@@ -1108,6 +1108,8 @@ theorem lehmer_index_bound (f : Pell.Solution₁ D)
   have hqmem := hs q hq.2.1 hq.2.2.1 hq.2.2.2.1 hq.2.2.2.2.1
   have hqle := hQ q hqmem
   have hqge := hq.2.1.two_le
+  have hqne : q ≠ 2 := hq.2.2.1
+  have hq3 : 3 ≤ q := by omega
   have hcap : 0 < normOneOrder D q / 2 ∧ normOneOrder D q ≤ q+1 := by
     unfold normOneOrder
     rcases jacobiSym.trichotomy D q with h | h | h <;> rw [h] <;> omega
