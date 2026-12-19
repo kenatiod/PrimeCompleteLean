@@ -1,0 +1,42 @@
+name: Cubic exclusions at order 13
+on:
+  push:
+    branches: [track2/cubic-698]
+    paths: ['research/cubic698/**', '.github/workflows/cubic698.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-22.04
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Check both freezes and generate all certificates twice
+        run: |
+          git diff --exit-code 43d3796876c8eb11e9a32dfde4fc67a241c571d9 HEAD -- challenge publication research/independent research/cubic research/ranks PrimeComplete
+          bash research/cubic698/stage.sh standalone
+          bash research/cubic698/stage.sh second
+          diff -ru standalone second
+          mv lakefile.lean lakefile.lean.original
+          cp standalone/{lean-toolchain,lakefile.toml,lake-manifest.json} .
+      - uses: leanprover/lean-action@v1
+        with:
+          build: false
+          test: false
+          lint: false
+      - name: Check arithmetic, inventory, exclusions and axiom reports
+        working-directory: standalone
+        run: |
+          mv ../.lake .lake
+          bash verify.sh
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: cubic698
+          path: |
+            standalone/PrimeComplete/Track2/Catalogue.lean
+            standalone/audit.log
+            standalone/Audit.lean
