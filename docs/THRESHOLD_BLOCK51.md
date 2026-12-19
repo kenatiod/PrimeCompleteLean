@@ -30,6 +30,14 @@ artifact and source coverage, assembles the remaining 64 + 8 + 1 modules,
 kernel-replays them, and strictly audits all declarations including the
 registered production headline.
 
+Each of the 4,096 chunk proofs is kernel-checked on both the producer and
+independent replay runners. The 512 group modules are compiled and kernel-
+replayed on the independent replay runners only; they contain no computational
+decision procedure, just `interval_cases` and `exact` applications. The final
+runner compiles and kernel-replays the 73 higher assembly modules. Every
+production declaration is kernel-checked at least once and covered by the
+final transitive axiom audit. The shared data module is replayed separately.
+
 The width-two, two-worker configuration passed the full shard-127 rehearsal
 (run 49692921120), including 32 independent chunk replays and a standard-only
 37-declaration partial assembly for [8128,8192). Measured computation:
@@ -39,11 +47,31 @@ transfers and assembly. Memory guards fail production jobs closed.
 
 ## Status
 
-The production workflow is `threshold-distributed51.yml`. Registration of
-the headline is a requirement for the strict audit, not a claim of successful
-verification. Do not count the block as certified until the complete
-production workflow, receipt checks and headline audit have passed and the
-source has been independently reviewed.
+The production workflow `threshold-distributed51.yml` passed in full on
+December 16, 2026 (UTC), at reviewed head
+`537c3060c2c2c31366b21156d75a07310d8fe313`. All 128 producer jobs,
+128 independent replay jobs, and the final assembly job succeeded in
+[run 49701918145](https://github.com/kenatiod/PrimeCompleteLean/actions/runs/49701918145).
+The final log reports:
+
+```text
+PASS complete block51: 33554432 leaves, 4096 chunks, 584 intermediate modules, 4685 standard-only declarations
+```
+
+The [final audit artifact 16972379299](https://github.com/kenatiod/PrimeCompleteLean/actions/runs/49701918145/artifacts/16972379299)
+contains the axiom log and report, the plan, the 128 bound receipts, and the
+compiled assembly. Claude independently reviewed the complete archive,
+recomputed its source-plan and assembly/audit hashes, checked the receipt
+coverage and independently parsed the raw axiom log. The shared compiled data
+module is not included in this archive; its hash is consistently pinned
+across all producer, replay and assembly jobs. The source data and full CRT
+traversal were independently checked.
+
+PR #49 was approved and merged at
+`41a4140311552978af87bc3a36e116813099f31e`, with a source tree identical to
+both the reviewed head and the tested temporary PR merge commit `333a423`.
+The final report has 4,685 declarations, no errors and no native-computation
+axioms.
 
 This proves only the unconditional lower bound for order 51; application to
 orders 51–58 uses the separately proved exact analytic inequality and the
