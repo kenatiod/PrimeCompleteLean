@@ -54,7 +54,34 @@ by a single explicit effective x1z envelope above greatest prime 41.
 See the [eventual-Wall proof](docs/EVENTUAL_WALL.md), the earlier
 [Wall-conditional closure](docs/A141399.md) and the [R13 closure](docs/R13_CLOSURE.md).
 
-## Latest verified milestone — December 17, 2026 (R13)
+## Track 2 structural milestone — December 18, 2026
+
+**Specialized unconditional Carmichael–Lehmer theorem.** For every positive
+Pell unit f with f.x > 1, f.y > 0 and f.x odd, every index n > 1 has an
+odd unramified primitive divisor of the y-coordinate. This removes the
+primitive-existence hypothesis in the divisor matching and gives, for
+any smooth Pell power with external odd-prime support Q,
+
+- an injective assignment of every divisor d > 1 of n to a prime q in Q
+  with d dividing (q - (D/q))/2;
+- τ(n) - 1 ≤ |Q|;
+- n ≤ floor((P+1)/2) for n > 1 if all q in Q are at most P.
+
+The upper bounds require smoothness, not complete prime coverage.
+They do not bound fundamental units at index 1, and do not give
+unconditional finiteness or closure of A141399. The earlier
+character-matrix branch exclusion uses the separate required-prime
+coverage hypothesis.
+
+See the [Pell index bounds and milestone record](docs/TRACK2_PELL_INDEX_BOUNDS.md)
+for the proof structure, precise hypotheses, and local verification instructions,
+and [CarmichaelPell.lean](PrimeComplete/Track2/CarmichaelPell.lean) for the
+formal statements. The [focused check at 86e7bcc](https://github.com/kenatiod/PrimeCompleteLean/actions/runs/50416920649)
+passed with 102 audited declarations and no `sorryAx`. Claude independently
+reviewed the mathematics and source diff; this is not a full production
+certificate replay.
+
+## Latest production-closure milestone — December 17, 2026 (R13)
 
 **Kernel-verified conditional closure under a single explicit effective x1z
 hypothesis.** For every positive integer m with P equal to the greatest
