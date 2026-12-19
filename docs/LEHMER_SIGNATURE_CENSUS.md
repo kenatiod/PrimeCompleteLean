@@ -87,7 +87,7 @@ exactly when compared on the common fields.
 At order 13 take d = 8,254,436,190, Q = {29,31,41},
 with capacities (14,15,20). The original x₁ is odd because d is even.
 The internal kernel has dimension one; its unique nonzero vector
-has signature (+,+,-) in Q order. Full coverage therefore requires
+has the projected signature (+,·,-) in Q order; q=31 is unused because its capacity 15 is odd. The actual three Jacobi signs, as independently checked from the fundamental unit, are (+,-,-). Full coverage therefore requires
 4 | n. The previous combined test still admitted n = 4, assigning
 divisors 2 and 4 to primes 29 and 41.
 
