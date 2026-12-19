@@ -5,17 +5,19 @@ project:
     Which powers of a Pell unit yield consecutive integers whose product has
     exactly the first r primes as its prime divisors? We formalize a
     specialization of Carmichael’s primitive divisor theorem for positive Pell
-    units with odd first coordinate and a version of Lehmer’s characterization of
-    smooth neighbors. When the second coordinate of the nth power is smooth, we
-    match each divisor d > 1 of n to a distinct allowed prime. We bound the rank
-    of apparition and use a quadratic character to constrain the power of two
-    dividing n. For a fundamental unit of a squarefree parameter, a pair occurs
-    at an even index exactly when its successor is a square. We also derive
-    simultaneous fourth-power constraints on prime exponents. Among the
-    squarefree divisors of the product of the first thirteen primes, exactly 598
-    omit at most three odd primes. Under the conditions for a prime-complete pair
-    of order 13, the tests exclude index one for 325 of these parameters and
-    leave 273 unresolved. A separate proof already excludes all such pairs at
+    units with odd first coordinate and a version of Lehmer’s characterization
+    of smooth neighbors. For such a unit with parameter D, let Q contain every
+    odd prime that divides the second coordinate of its nth power but does not
+    divide D. We match each divisor d > 1 of n to a distinct prime in Q. We
+    bound the rank of apparition and use a quadratic character to constrain the
+    power of two dividing n. For a fundamental unit of a squarefree parameter,
+    a pair occurs at an even index exactly when its successor is a square. We
+    also derive simultaneous fourth-power constraints on prime exponents. Among
+    the squarefree divisors of the product of the first thirteen primes,
+    exactly 598 omit at most three odd primes. Under the conditions for a
+    prime-complete pair of order 13, the tests exclude every positive index for
+    61 parameters and index one for 325 in all. These tests leave 273
+    parameters unresolved. A separate proof already excludes all such pairs at
     order 13.
   authors: ["Ken Clements"]
   license: "Apache-2.0"
@@ -40,9 +42,9 @@ sources:
     note: "Smooth neighbors in the even-parameter normalization. We prove both directions and use the half-order bound even for P below 5."
   - title: "A Simple Proof of Carmichael’s Theorem on Primitive Divisors"
     authors: ["Minoru Yabuta"]
-    id: "https://www.fq.math.ca/Scanned/39-5/yabuta.pdf"
+    id: "https://doi.org/10.1080/00150517.2001.12428701"
     type: paper
-    location: "The Fibonacci Quarterly 39 (2001), 439–443."
+    location: "The Fibonacci Quarterly 39(5) (2001), 439–443."
     relationship: background
     note: "Background on the classical Lucas-sequence result and exceptional indices."
   - title: "OEIS A141399"
@@ -101,7 +103,12 @@ review:
   notes: >-
     Claude reviewed the draft statements and the complete pre-port Solution,
     checked the partition and source correspondence, and recomputed the matrix
-    classifications. Claude did not execute the kernels. This is internal review.
+    classifications. Claude also reviewed the publication edition at commit
+    0e429a2. After removing comments, module headers and visibility markers,
+    Claude matched all 18 Lean files to the verified pre-port sources. Claude
+    compared the documentation with that commit and checked the cited DOIs.
+    Claude relied on the logs and did not build the project or run Comparator
+    or the kernels. This is internal review.
     No independent peer review, registry acceptance or final maintainer approval
     of the publication snapshot is claimed.
 alignment:

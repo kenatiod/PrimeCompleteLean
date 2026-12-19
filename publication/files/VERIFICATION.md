@@ -35,4 +35,4 @@ The project retains the verified Lean v4.35.0-rc2 and Mathlib pair. This toolcha
 
 The [publication module run](https://github.com/kenatiod/PrimeCompleteLean/actions/runs/50508644054/job/155847743307) built the Lean sources and checked all twenty theorem reports against the axiom policy. Comparator reported acceptance by con-ron (29,487 declarations), nanoda and the Lean default kernel.
 
-The [packaging run](https://github.com/kenatiod/PrimeCompleteLean/actions/runs/50509467030/job/155850298350) checked the metadata and reproduced the standalone files. This evidence section was added after that run. The Lean files, comparison configuration and toolchain are unchanged.
+The [final packaging run for the reviewed edition](https://github.com/kenatiod/PrimeCompleteLean/actions/runs/50510210295/job/155852613241) checked the metadata and reproduced all 37 standalone files at commit `0e429a2`. The subsequent editorial revision changes only the abstract, README, attribution, metadata and this note. The Lean files, comparison configuration and toolchain are unchanged.

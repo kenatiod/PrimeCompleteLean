@@ -49,7 +49,11 @@ Write a split as $a u^2+1=b v^2$, with $D=ab$. The associated unit has coordinat
 
 ## A worked exclusion
 
-Take $D=8{,}254{,}436{,}190$ and $Q=\{29,31,41\}$. The three half-orders are 14, 15 and 20. The split determines the signs needed at the even half-orders. The positive sign at 29 makes its rank divide 7. The rank at 31 divides 15. The negative sign at 41 forces its rank to be a multiple of four, so coverage forces $4∣n$.
+Take $D=8{,}254{,}436{,}190$ and $Q=\{29,31,41\}$. Since $D≡2\pmod 4$, the Pell equation forces $x_1$ to be odd. An even $x_1$ would require $Dy_1^2≡3\pmod 4$, which is impossible. This supplies the parity hypothesis for the primitive-divisor theorem.
+
+The internal character matrix has a one-dimensional kernel over $\mathbb F_2$. The fundamental split requires a nonzero vector, so only one choice remains. Its entries select $b=5·7·11·13·37=185{,}185$. This fixes the character signs at 29 and 41.
+
+The half-orders at 29, 31 and 41 are 14, 15 and 20, respectively. The positive sign at 29 makes its rank divide 7. The rank at 31 divides 15. The negative sign at 41 forces its rank to be a multiple of four, so coverage forces $4∣n$.
 
 Since $2∣n$, a prime of rank two must be available by the primitive-divisor result. None of the three can serve. External smoothness leaves no other candidate. The [certificate](PrimeComplete/Track2/Order13Certificates.lean) is named `no_branch_signature_8254436190`.
 
