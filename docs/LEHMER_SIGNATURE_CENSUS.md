@@ -117,6 +117,8 @@ These general theorems justify the implication used in the census.
 
 ### Concrete order-13 certificates
 
+The 61 exclusions concern order 13 with at most three odd complement primes and known odd fundamental x₁. The original census leaves index 1 open on 398 of 598 branches, including 152 deferred for parity.
+
 [Order13Certificates.lean](../PrimeComplete/Track2/Order13Certificates.lean)
 at [5cb77f6](https://github.com/kenatiod/PrimeCompleteLean/commit/5cb77f6ed5e238a025a8e8a1a0cb4ab1c077d7d2)
 passed [focused run 50428614052](https://github.com/kenatiod/PrimeCompleteLean/actions/runs/50428614052).
@@ -148,7 +150,16 @@ tail bound.
 
 ## Reproduce
 
-From repository root:
+From the repository root, use Python 3.10 or later. The generator reads the
+witness CSV for the branch parameters and exclusion types, recomputes
+the arithmetic witnesses, and fills the shared Lean proof template.
+Run without `--check` to rewrite the file.
+
+```sh
+python3 scripts/generate_order13_certificates.py --check
+```
+
+To recompute the census, run
 
 ```sh
 python3 scripts/lehmer_signature_census.py --orders 13 20 30 40 66 100 \
