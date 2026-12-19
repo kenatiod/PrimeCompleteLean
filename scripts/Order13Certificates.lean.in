@@ -1,0 +1,179 @@
+import PrimeComplete.Track2.LehmerNormalization
+
+/-! # Order 13 narrow complement certificates
+Generated arithmetic data; every left inverse, prime fact and Hall
+shortage is checked by ordinary Lean decision procedures. -/
+
+namespace PrimeComplete.Track2.Order13
+
+open Finset
+open scoped Matrix BigOperators
+
+set_option maxRecDepth 10000
+set_option maxHeartbeats 12000000
+
+/-! Evaluate the prime cases by Euler's criterion. Keep the original
+symbol for composite moduli, so the rewrite is unconditional. -/
+private def evalJ (a : ℤ) (q : ℕ) : ℤ :=
+  if q.Prime then
+    if (a : ZMod q) = 0 then 0
+    else if (a : ZMod q) ^ (q / 2) = 1 then 1 else -1
+  else jacobiSym a q
+
+private theorem evalJ_spec (a : ℤ) (q : ℕ) : jacobiSym a q = evalJ a q := by
+  unfold evalJ
+  split
+  next hp =>
+    letI : Fact q.Prime := ⟨hp⟩
+    rw [← jacobiSym.legendreSym.to_jacobiSym]
+    by_cases h : (a : ZMod q) = 0
+    · rw [if_pos h, (legendreSym.eq_zero_iff q a).mpr h]
+    rw [if_neg h]
+    split
+    next hs =>
+      exact (legendreSym.eq_one_iff q h).mpr ((ZMod.euler_criterion q h).mpr hs)
+    next hs =>
+      exact (legendreSym.eq_neg_one_iff q).mpr (fun sq => hs ((ZMod.euler_criterion q h).mp sq))
+  next => rfl
+
+private theorem short_of_powers (D : ℤ) (Q : Finset ℕ) (k s : ℕ)
+    (h : (Q.filter fun q => 2^(k+2) ∣ normOneOrder D q).card < s-k) :
+    (Q.filter fun q => k+1 ≤ doublingCapacity D q).card < s-k := by
+  refine lt_of_le_of_lt (Finset.card_le_card ?_) h
+  intro q hq
+  obtain ⟨hmem,hc⟩ := Finset.mem_filter.mp hq
+  refine Finset.mem_filter.mpr ⟨hmem, ?_⟩
+  by_cases hz : normOneOrder D q = 0
+  · rw [hz]; exact dvd_zero _
+  apply (Nat.prime_two.pow_dvd_iff_le_factorization hz).mpr
+  unfold doublingCapacity at hc
+  omega
+
+private theorem matrix_ok {m : ℕ} {κ : Type} [Fintype κ]
+    (B : Matrix (Fin m) κ F2) (A : Matrix κ (Fin m) F2)
+    (h : ∀ i j, (∑ k, B i k * A k j) = (if i = j then (1 : F2) else 0)) :
+    ∀ i j, (B * A) i j = (1 : Matrix (Fin m) (Fin m) F2) i j := by
+  intro i j
+  rw [Matrix.mul_apply, Matrix.one_apply]
+  exact h i j
+
+private theorem kernel_of_left_inverse {κ ι : Type*}
+    [Fintype κ] [Fintype ι] [DecidableEq ι]
+    (A : Matrix κ ι F2) (B : Matrix ι κ F2)
+    (h : ∀ i j, (B * A) i j = (1 : Matrix ι ι F2) i j)
+    (w : ι → F2) (hw : A *ᵥ w = 0) : w = 0 := by
+  have he : B * A = 1 := by
+    ext i j
+    exact h i j
+  have hmul := congrArg (fun v => B *ᵥ v) hw
+  rw [Matrix.mulVec_mulVec, he, Matrix.one_mulVec, Matrix.mulVec_zero] at hmul
+  exact hmul
+
+private theorem certify_old {m : ℕ} (p : Fin m → ℕ) (Q : Finset ℕ)
+    (s k : ℕ)
+    (H : Finset ℕ) (B : Matrix (Fin m) (↥H ⊕ Fin m) F2)
+    (hH : highTwoAdicComplement p Q s = H)
+    (hp : ∀ i, (p i).Prime)
+    (hinj : ∀ i j, p i = p j → i = j)
+    (hQ : ∀ q : ↥Q, q.1.Prime)
+    (hdisj : ∀ q : ↥Q, ∀ i, q.1 ≠ p i)
+    (hleft : ∀ i j, (B * combinedMatrix p H) i j =
+      (1 : Matrix (Fin m) (Fin m) F2) i j)
+    (hpar : primeProd univ p % 4 ≠ 3)
+    (hshort : (Q.filter fun q => k+1 ≤ doublingCapacity (primeProd univ p) q).card < s-k)
+    {f : Pell.Solution₁ (primeProd univ p)} (hf : Pell.IsFundamental f) :
+    ¬ ∃ n : ℕ, 0 < n ∧ (∀ q ∈ Q, (q : ℤ) ∣ (f^n).y) ∧
+      IndexBounds.OddExternalSmooth (primeProd univ p) (f^n).y Q := by
+  subst H
+  exact no_prime_complete_branch_of_capacity_shortage_mod_four p Q s k hp
+    (fun {i j} h => hinj i j h) (fun q hq => hQ ⟨q,hq⟩)
+    (fun q hq i => hdisj ⟨q,hq⟩ i)
+    (kernel_of_left_inverse _ B hleft) hf hpar hshort
+
+@OLD@
+
+
+/-! The six additional exclusions have a one-dimensional internal
+kernel. Adjoining a single coordinate row gives an explicit left
+inverse. Each unique signature prevents a primitive divisor at a
+specific required power of two. -/
+
+private def augmentedInternal {m : ℕ} (p : Fin m → ℕ) (k : Fin m) :
+    Matrix (Fin m ⊕ Unit) (Fin m) F2 :=
+  fun r j => match r with
+    | Sum.inl i => internalEntry p i j
+    | Sum.inr _ => if j = k then 1 else 0
+
+private theorem augmented_mulVec {m : ℕ} (p : Fin m → ℕ) (k : Fin m)
+    (w : Fin m → F2) (hw : ∀ i, (∑ j, internalEntry p i j * w j) = 0) :
+    augmentedInternal p k *ᵥ w = fun r => match r with
+      | Sum.inl _ => 0
+      | Sum.inr _ => w k := by
+  funext r
+  cases r with
+  | inl i =>
+    exact hw i
+  | inr u =>
+    change (∑ j, (if j = k then (1 : F2) else 0) * w j) = w k
+    simp [ite_mul]
+
+private theorem unique_nonzero_internal_kernel {m : ℕ}
+    (p : Fin m → ℕ) (k : Fin m)
+    (B : Matrix (Fin m) (Fin m ⊕ Unit) F2)
+    (hleft : ∀ i j, (B * augmentedInternal p k) i j =
+      (1 : Matrix (Fin m) (Fin m) F2) i j)
+    (v : Fin m → F2) (hv : ∀ i, (∑ j, internalEntry p i j * v j) = 0)
+    (hvk : v k = 1) (w : Fin m → F2) (hw : w ≠ 0)
+    (hi : ∀ i, (∑ j, internalEntry p i j * w j) = 0) : w = v := by
+  have hwk : w k ≠ 0 := by
+    intro he
+    apply hw
+    apply kernel_of_left_inverse (augmentedInternal p k) B hleft
+    rw [augmented_mulVec p k w hi]
+    funext r
+    cases r <;> simp [he]
+  have hw1 : w k = 1 :=
+    (by decide : ∀ x : F2, x ≠ 0 → x = 1) _ hwk
+  have he : augmentedInternal p k *ᵥ w = augmentedInternal p k *ᵥ v := by
+    rw [augmented_mulVec p k w hi, augmented_mulVec p k v hv, hw1, hvk]
+  have hmat : B * augmentedInternal p k = 1 := by
+    ext i j
+    exact hleft i j
+  have hmul := congrArg (fun x => B *ᵥ x) he
+  simpa only [Matrix.mulVec_mulVec, hmat, Matrix.one_mulVec] using hmul
+
+private theorem certify_new {m : ℕ} (p : Fin m → ℕ) (Q : Finset ℕ)
+    (k : Fin m) (B : Matrix (Fin m) (Fin m ⊕ Unit) F2)
+    (v : Fin m → F2) (q₀ s a : ℕ)
+    (hp : ∀ i, (p i).Prime)
+    (hinj : ∀ i j, p i = p j → i = j)
+    (hQ : ∀ q : ↥Q, q.1.Prime)
+    (hQ2 : ∀ q : ↥Q, q.1 ≠ 2)
+    (hdisj : ∀ q : ↥Q, ∀ i, q.1 ≠ p i)
+    (hleft : ∀ i j, (B * augmentedInternal p k) i j =
+      (1 : Matrix (Fin m) (Fin m) F2) i j)
+    (hv : ∀ i, (∑ j, internalEntry p i j * v j) = 0)
+    (hvk : v k = 1) (hpar : primeProd univ p % 4 ≠ 3)
+    (hq₀ : q₀ ∈ Q) (hperiod : 2^(s+1) ∣ normOneOrder (primeProd univ p) q₀)
+    (hsign : (∑ j, charBit q₀ (p j : ℤ) * v j) ≠ 0)
+    (ha : 1 < a) (had : a ∣ 2^s)
+    (hbad : ∀ q : ↥Q, ¬ signatureEligible p v a q.1)
+    {f : Pell.Solution₁ (primeProd univ p)} (hf : Pell.IsFundamental f) :
+    ¬ ∃ n : ℕ, 0 < n ∧ (∀ q ∈ Q, (q : ℤ) ∣ (f^n).y) ∧
+      IndexBounds.OddExternalSmooth (primeProd univ p) (f^n).y Q := by
+  rintro ⟨n,hn,hc,hs⟩
+  obtain ⟨w,hw,hi,hcover,g,hg,hm⟩ :=
+    signature_conditioned_index_necessary p Q hp (fun {i j} h => hinj i j h)
+      (fun q hq => hQ ⟨q,hq⟩) (fun q hq => hQ2 ⟨q,hq⟩)
+      (fun q hq i => hdisj ⟨q,hq⟩ i) hf
+      (odd_x_of_mod_four_ne_three f hpar) n hn hc hs
+  have hwv := unique_nonzero_internal_kernel p k B hleft v hv hvk w hw hi
+  subst w
+  have hdvd : a ∣ n := had.trans (hcover q₀ hq₀ s hperiod hsign)
+  have ham : a ∈ IndexBounds.nontrivialDivisors n :=
+    Finset.mem_erase.mpr ⟨by omega, Nat.mem_divisors.mpr ⟨hdvd,hn.ne'⟩⟩
+  exact hbad (g ⟨a,ham⟩) (hm ⟨a,ham⟩)
+
+@NEW@
+
+end PrimeComplete.Track2.Order13
