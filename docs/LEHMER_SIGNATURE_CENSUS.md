@@ -117,6 +117,17 @@ The proof checks the mathematical implication; the complete census still
 uses external finite computations. Individual exclusion certificates
 are a separate verification task.
 
+All 61 order-13 concrete certificates have been drafted on the separate
+[track2/order13-certificates](https://github.com/kenatiod/PrimeCompleteLean/tree/track2/order13-certificates)
+branch (commit `cdd31a3390b4e70f746da9d8ccff93d4adc5a315`). The initial run
+[50425893941](https://github.com/kenatiod/PrimeCompleteLean/actions/runs/50425893941)
+of the 55 prior exclusions failed on Lean decidability of the concrete
+matrix product and reduction of the factorization-based Hall predicates.
+This is not a verified certificate module. It remains isolated from the
+verified theoretical development until these reduction/proof obligations
+are resolved. No claim of machine-checking all 61 numerical exclusions
+is made yet.
+
 ## Reproduce
 
 From repository root:
