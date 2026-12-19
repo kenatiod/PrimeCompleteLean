@@ -155,4 +155,168 @@ theorem lehmer_smooth_neighbors_iff (S : Finset ℕ) (P m : ℕ)
 #print axioms lehmer_smooth_neighbors_backward
 #print axioms lehmer_smooth_neighbors_iff
 
+/-- The finite candidate index set is constructed without evaluating a
+fundamental unit. Q should be the odd external allowed-prime set. -/
+def normalizedCapacityIndices (δ : ℕ) (Q : Finset ℕ) : Finset ℕ :=
+  insert 1 (Q.biUnion fun q => (normOneOrder (2*(δ : ℤ)) q / 2).divisors)
+
+/-- In the normalized even parameter, smoothness alone gives the
+finite union of local divisor lists, the divisor count, and matching. -/
+theorem normalized_smooth_index_filters (δ : ℕ)
+    (f : Pell.Solution₁ (2*(δ : ℤ))) (hx : 1 < f.x) (hy : 0 < f.y)
+    (n : ℕ) (hn : 0 < n) (Q : Finset ℕ)
+    (hs : IndexBounds.OddExternalSmooth (2*(δ : ℤ)) (f^n).y Q) :
+    n ∈ normalizedCapacityIndices δ Q ∧
+      n.divisors.card-1 ≤ Q.card ∧
+      (∃ g : ↥(IndexBounds.nontrivialDivisors n) → ↥Q, Function.Injective g ∧
+        ∀ d, d.1 ∣ normOneOrder (2*(δ : ℤ)) (g d).1 / 2) := by
+  have ho := even_parameter_odd_x δ f
+  refine ⟨?_, unconditional_divisor_count_bound f hx hy ho n hn.ne' Q hs,
+    unconditional_divisor_capacity_matching f hx hy ho n Q hs⟩
+  by_cases he : n = 1
+  · simp [he, normalizedCapacityIndices]
+  · obtain ⟨q,hq⟩ := unramified_primitive_every_index f hx hy ho n (by omega)
+    have hqQ := hs q hq.2.1 hq.2.2.1 hq.2.2.2.1 hq.2.2.2.2.1
+    have hqge := hq.2.1.two_le
+    have hqne : q ≠ 2 := hq.2.2.1
+    have hq3 : 3 ≤ q := by omega
+    have hcap : 0 < normOneOrder (2*(δ : ℤ)) q / 2 := by
+      unfold normOneOrder
+      rcases jacobiSym.trichotomy (2*(δ : ℤ)) q with h | h | h <;>
+        rw [h] <;> omega
+    have hd := primitive_rank_dvd_half_order f hq
+    exact Finset.mem_insert.mpr (Or.inr
+      (Finset.mem_biUnion.mpr ⟨q,hqQ,Nat.mem_divisors.mpr ⟨hd,hcap.ne'⟩⟩))
+
+/-- The exact, elementary smooth-triple equivalence for square-successor
+pairs. This statement makes no reference to any Pell normalization. -/
+theorem smooth_square_successor_iff_triple (S : Finset ℕ) (t : ℕ)
+    (ht : 1 < t) :
+    (t^2-1 ∈ Nat.factoredNumbers S ∧ t^2 ∈ Nat.factoredNumbers S) ↔
+      (t-1 ∈ Nat.factoredNumbers S ∧ t ∈ Nat.factoredNumbers S ∧
+        t+1 ∈ Nat.factoredNumbers S) := by
+  have hh : t^2 = (t-1)*(t+1)+1 := by
+    have he : t = (t-1)+1 := by omega
+    have hplus : t+1 = (t-1)+2 := by omega
+    conv_lhs => rw [he]
+    rw [hplus]
+    ring
+  have hfact : t^2-1 = (t-1)*(t+1) := by omega
+  constructor
+  · rintro ⟨hm,hm1⟩
+    refine ⟨Nat.mem_factoredNumbers_of_dvd hm ⟨t+1,hfact⟩,
+      Nat.mem_factoredNumbers_of_dvd hm1 ⟨t,by ring⟩,
+      Nat.mem_factoredNumbers_of_dvd hm ⟨t-1,by rw [hfact]; ring⟩⟩
+  · rintro ⟨ha,hb,hc⟩
+    rw [hfact]
+    exact ⟨Nat.mul_mem_factoredNumbers ha hc,by
+      simpa [pow_two] using Nat.mul_mem_factoredNumbers hb hb⟩
+
+/-- The doubling identity in the original Pell parameter. -/
+theorem pell_x_at_double_index {D : ℤ} (f : Pell.Solution₁ D) (k : ℕ) :
+    (f^(2*k)).x = 2*(f^k).x^2-1 := by
+  rw [Nat.mul_comm 2 k,pow_mul,pow_two,Pell.Solution₁.x_mul]
+  have h := (f^k).prop
+  nlinarith only [h]
+
+/-- Squarefree parts of nonzero squares times squarefree numbers are
+unique (parity of prime valuations). -/
+private theorem squarefree_part_eq_aux {a b u v : ℕ}
+    (ha : Squarefree a) (hb : Squarefree b) (hu : u ≠ 0) (hv : v ≠ 0)
+    (h : u^2*a = v^2*b) : a = b := by
+  apply Nat.eq_of_factorization_eq ha.ne_zero hb.ne_zero
+  intro p
+  have hvp := congrArg (fun n : ℕ => n.factorization p) h
+  rw [Nat.factorization_mul (pow_ne_zero _ hu) ha.ne_zero,
+    Nat.factorization_mul (pow_ne_zero _ hv) hb.ne_zero] at hvp
+  simp only [Nat.factorization_pow, Finsupp.add_apply, Finsupp.smul_apply,
+    nsmul_eq_mul] at hvp
+  have ha1 := ha.natFactorization_le_one p
+  have hb1 := hb.natFactorization_le_one p
+  omega
+
+/-- A smooth-neighbor Pell representation in its original squarefree
+parameter has even index iff its successor is a square. No smoothness
+assumption is necessary. The squarefree hypothesis matters: the parity
+of the index need not be preserved under Lehmer's even-parameter
+renormalization. -/
+theorem squarefree_pell_even_index_iff_square_successor (d m n : ℕ)
+    (hsf : Squarefree d) (f : Pell.Solution₁ (d : ℤ))
+    (hf : Pell.IsFundamental f) (hn : 0 < n) (hx : (f^n).x = 2*(m : ℤ)+1) :
+    Even n ↔ IsSquare (m+1) := by
+  have hp := positive_pell_power f hf.1 hf.2.1 n hn
+  constructor
+  · rintro ⟨k,hk⟩
+    have hnk : n = 2*k := by omega
+    have hkpos : 0 < k := by omega
+    have hkP := positive_pell_power f hf.1 hf.2.1 k hkpos
+    have hdoub := pell_x_at_double_index f k
+    rw [← hnk] at hdoub
+    have hcast : ((f^k).x.natAbs : ℤ) = (f^k).x :=
+      Int.natAbs_of_nonneg (by omega : 0 ≤ (f^k).x)
+    refine ⟨(f^k).x.natAbs, ?_⟩
+    have hi : (m : ℤ)+1 = ((f^k).x.natAbs : ℤ)*((f^k).x.natAbs : ℤ) := by
+      rw [hcast]
+      nlinarith only [hdoub,hx]
+    exact_mod_cast hi
+  · rintro ⟨t,ht⟩
+    have hmpos : 0 < m := by omega
+    have htpos : 0 < t := Nat.pos_of_ne_zero (fun h => by simp [h] at ht)
+    have htI : (m : ℤ)+1 = (t : ℤ)*(t : ℤ) := by exact_mod_cast ht
+    have h4 : ¬ (4 : ℤ) ∣ (d : ℤ) := by
+      intro hd
+      have hd' : (4 : ℕ) ∣ d := by exact_mod_cast hd
+      exact (Nat.squarefree_iff_prime_squarefree.mp hsf 2 Nat.prime_two) (by simpa using hd')
+    have hodd : Odd (f^n).x := ⟨(m : ℤ), hx⟩
+    obtain ⟨z,hz⟩ := even_y_of_odd_x_of_not_four_dvd (f^n) h4 hodd
+    have hzp : 0 < z := by omega
+    have hzc : (z.natAbs : ℤ) = z := Int.natAbs_of_nonneg hzp.le
+    have hzn : z.natAbs ≠ 0 := Int.natAbs_ne_zero.mpr hzp.ne'
+    have hmul : m*(m+1) = d*z.natAbs^2 := by
+      have he := (f^n).prop
+      rw [hx,hz] at he
+      have hi : (m : ℤ)*((m : ℤ)+1) = (d : ℤ)*(z.natAbs : ℤ)^2 := by
+        rw [hzc]
+        nlinarith only [he]
+      exact_mod_cast hi
+    obtain ⟨a,b,ha,hb,hmu,hasf⟩ := Nat.sq_mul_squarefree_of_pos hmpos
+    have hprod : (b*t)^2*a = z.natAbs^2*d := by
+      calc
+        (b*t)^2*a = (b^2*a)*(t*t) := by ring
+        _ = m*(m+1) := by rw [hmu, ← ht]
+        _ = z.natAbs^2*d := by rw [hmul, mul_comm d]
+    have had := squarefree_part_eq_aux hasf hsf (mul_ne_zero hb.ne' htpos.ne') hzn hprod
+    have hmuD : b^2*d = m := by rwa [had] at hmu
+    have hmuI : (b : ℤ)^2*(d : ℤ) = (m : ℤ) := by exact_mod_cast hmuD
+    let u : Pell.Solution₁ (d : ℤ) :=
+      Pell.Solution₁.mk (t : ℤ) (b : ℤ) (by nlinarith only [hmuI,htI])
+    have hux : u.x = (t : ℤ) := rfl
+    have huy : u.y = (b : ℤ) := rfl
+    have huxp : 0 < u.x := by rw [hux]; omega
+    have huyp : 0 < u.y := by rw [huy]; omega
+    obtain ⟨k,hk⟩ := hf.eq_pow_of_nonneg huxp huyp.le
+    have hkpos : 0 < k := by
+      by_contra! h
+      have h0 : k = 0 := by omega
+      rw [hk,h0] at huyp
+      simpa using huyp
+    have hxk : (f^k).x = (t : ℤ) := by rwa [hk] at hux
+    have hxx : (f^n).x = (f^(2*k)).x := by
+      rw [hx,pell_x_at_double_index,hxk]
+      nlinarith only [htI]
+    have hp2 := positive_pell_power f hf.1 hf.2.1 (2*k) (by omega)
+    have hysq : (d : ℤ)*(f^n).y^2 = (d : ℤ)*(f^(2*k)).y^2 := by
+      rw [(f^n).prop_y,(f^(2*k)).prop_y,hxx]
+    have hyy : (f^n).y = (f^(2*k)).y :=
+      (sq_eq_sq₀ hp.2.le hp2.2.le).mp (Int.eq_of_mul_eq_mul_left hf.d_pos.ne' hysq)
+    have hi : (n : ℤ) = ((2*k : ℕ) : ℤ) :=
+      hf.y_strictMono.injective (by simpa only [zpow_natCast] using hyy)
+    exact ⟨k, by omega⟩
+
+#print axioms normalized_smooth_index_filters
+#print axioms smooth_square_successor_iff_triple
+#print axioms pell_x_at_double_index
+#print axioms squarefree_pell_even_index_iff_square_successor
+
+
 end PrimeComplete.Track2
