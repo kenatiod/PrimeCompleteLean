@@ -10,7 +10,47 @@ open Finset
 open scoped Matrix BigOperators
 
 set_option maxRecDepth 10000
-set_option maxHeartbeats 5000000
+set_option maxHeartbeats 12000000
+
+/-! Evaluate the prime cases by Euler's criterion. Keep the original
+symbol for composite moduli, so the rewrite is unconditional. -/
+private def evalJ (a : ℤ) (q : ℕ) : ℤ :=
+  if q.Prime then
+    if (a : ZMod q) = 0 then 0
+    else if (a : ZMod q) ^ (q / 2) = 1 then 1 else -1
+  else jacobiSym a q
+
+private theorem evalJ_spec (a : ℤ) (q : ℕ) : jacobiSym a q = evalJ a q := by
+  unfold evalJ
+  split
+  next hp =>
+    letI : Fact q.Prime := ⟨hp⟩
+    rw [← legendreSym.to_jacobiSym]
+    by_cases h : (a : ZMod q) = 0
+    · rw [if_pos h, (legendreSym.eq_zero_iff q a).mpr h]
+    rw [if_neg h, ← ZMod.euler_criterion q h]
+    split
+    next hs => exact (legendreSym.eq_one_iff q h).mpr hs
+    next hs => exact (legendreSym.eq_neg_one_iff q).mpr hs
+  next => rfl
+
+private theorem short_of_powers (D : ℤ) (Q : Finset ℕ) (k s : ℕ)
+    (h : (Q.filter fun q => 2^(k+2) ∣ normOneOrder D q).card < s-k) :
+    (Q.filter fun q => k+1 ≤ doublingCapacity D q).card < s-k := by
+  refine lt_of_le_of_lt (Finset.card_le_card ?_) h
+  intro q hq
+  obtain ⟨hmem,hc⟩ := Finset.mem_filter.mp hq
+  refine Finset.mem_filter.mpr ⟨hmem, ?_⟩
+  by_cases hz : normOneOrder D q = 0
+  · rw [hz]; exact dvd_zero _
+  apply (Nat.prime_two.pow_dvd_iff_le_factorization hz).mpr
+  unfold doublingCapacity at hc
+  omega
+
+private theorem matrix_ok {m : ℕ} (A : Matrix (Fin m) (Fin m) F2)
+    (h : ∀ i j, decide (A i j = (1 : Matrix (Fin m) (Fin m) F2) i j) = true) :
+    ∀ i j, A i j = (1 : Matrix (Fin m) (Fin m) F2) i j :=
+  fun i j => of_decide_eq_true (h i j)
 
 private theorem kernel_of_left_inverse {κ ι : Type*}
     [Fintype κ] [Fintype ι] [DecidableEq ι]
@@ -26,19 +66,21 @@ private theorem kernel_of_left_inverse {κ ι : Type*}
 
 private theorem certify_old {m : ℕ} (p : Fin m → ℕ) (Q : Finset ℕ)
     (s k : ℕ)
-    (B : Matrix (Fin m) (↥(highTwoAdicComplement p Q s) ⊕ Fin m) F2)
+    (H : Finset ℕ) (B : Matrix (Fin m) (↥H ⊕ Fin m) F2)
+    (hH : highTwoAdicComplement p Q s = H)
     (hp : ∀ i, (p i).Prime)
     (hinj : ∀ i j, p i = p j → i = j)
     (hQ : ∀ q : ↥Q, q.1.Prime)
     (hdisj : ∀ q : ↥Q, ∀ i, q.1 ≠ p i)
-    (hleft : ∀ i j, (B * combinedMatrix p (highTwoAdicComplement p Q s)) i j =
+    (hleft : ∀ i j, (B * combinedMatrix p H) i j =
       (1 : Matrix (Fin m) (Fin m) F2) i j)
     (hpar : primeProd univ p % 4 ≠ 3)
     (hshort : (Q.filter fun q => k+1 ≤ doublingCapacity (primeProd univ p) q).card < s-k)
     {f : Pell.Solution₁ (primeProd univ p)} (hf : Pell.IsFundamental f) :
     ¬ ∃ n : ℕ, 0 < n ∧ (∀ q ∈ Q, (q : ℤ) ∣ (f^n).y) ∧
-      IndexBounds.OddExternalSmooth (primeProd univ p) (f^n).y Q :=
-  no_prime_complete_branch_of_capacity_shortage_mod_four p Q s k hp
+      IndexBounds.OddExternalSmooth (primeProd univ p) (f^n).y Q := by
+  subst H
+  exact no_prime_complete_branch_of_capacity_shortage_mod_four p Q s k hp
     (fun {i j} h => hinj i j h) (fun q hq => hQ ⟨q,hq⟩)
     (fun q hq i => hdisj ⟨q,hq⟩ i)
     (kernel_of_left_inverse _ B hleft) hf hpar hshort
@@ -49,15 +91,21 @@ theorem no_branch_5766465705 :
         IndexBounds.OddExternalSmooth 5766465705 (f^n).y {23, 31, 37} := by
   let p : Fin 9 → ℕ := ![3,5,7,11,13,17,19,29,41]
   let Q : Finset ℕ := {23, 31, 37}
-  let B : Matrix (Fin 9) (↥(highTwoAdicComplement p Q 4) ⊕ Fin 9) F2 :=
+  let H : Finset ℕ := {31}
+  let B : Matrix (Fin 9) (↥H ⊕ Fin 9) F2 :=
     fun i r => match r with
     | Sum.inr j => (![![1,1,1,0,1,1,1,1,0],![1,0,1,0,0,1,0,1,0],![0,0,1,1,1,0,1,0,0],![1,0,0,1,0,1,1,0,0],![1,1,0,0,0,1,0,0,0],![0,1,0,1,0,0,0,1,0],![1,1,0,0,1,0,1,1,0],![1,1,1,0,1,1,0,0,0],![0,0,0,0,1,1,1,0,0]] : Fin 9 → Fin 9 → F2) i j
     | Sum.inl q => if q.1 = 31 then (![0,1,0,0,0,0,1,1,0] : Fin 9 → F2) i else 0
   have hprod : primeProd univ p = 5766465705 := by decide
   rw [← hprod]
   intro f hf
-  exact certify_old p Q 4 0 B (by decide) (by decide) (by decide)
-    (by decide) (by decide) (by decide) (by decide) hf
+  exact certify_old p Q 4 0 H B
+    (by simp only [highTwoAdicComplement, normOneOrder, evalJ_spec]; decide +kernel)
+    (by decide) (by decide) (by decide) (by decide)
+    (by apply matrix_ok; simp only [combinedMatrix, externalEntry, internalEntry,
+          internalDiag, charBit, evalJ_spec]; decide +kernel)
+    (by decide)
+    (by apply short_of_powers; simp only [normOneOrder, evalJ_spec]; decide +kernel) hf
 
 #print axioms no_branch_5766465705
 
@@ -67,15 +115,21 @@ theorem no_branch_12057155565 :
         IndexBounds.OddExternalSmooth 12057155565 (f^n).y {11, 31, 37} := by
   let p : Fin 9 → ℕ := ![3,5,7,13,17,19,23,29,41]
   let Q : Finset ℕ := {11, 31, 37}
-  let B : Matrix (Fin 9) (↥(highTwoAdicComplement p Q 4) ⊕ Fin 9) F2 :=
+  let H : Finset ℕ := {31}
+  let B : Matrix (Fin 9) (↥H ⊕ Fin 9) F2 :=
     fun i r => match r with
     | Sum.inr j => (![![0,0,1,1,1,1,1,0,0],![1,0,0,1,1,0,0,1,0],![1,1,0,1,0,0,1,0,0],![0,1,1,0,1,0,1,0,0],![0,1,1,0,0,1,0,0,0],![0,0,0,1,0,1,1,0,0],![0,0,1,1,1,0,1,1,0],![0,0,0,0,1,0,1,1,0],![0,1,0,0,1,1,0,1,0]] : Fin 9 → Fin 9 → F2) i j
     | Sum.inl q => if q.1 = 31 then (![0,0,1,1,1,1,1,0,0] : Fin 9 → F2) i else 0
   have hprod : primeProd univ p = 12057155565 := by decide
   rw [← hprod]
   intro f hf
-  exact certify_old p Q 4 0 B (by decide) (by decide) (by decide)
-    (by decide) (by decide) (by decide) (by decide) hf
+  exact certify_old p Q 4 0 H B
+    (by simp only [highTwoAdicComplement, normOneOrder, evalJ_spec]; decide +kernel)
+    (by decide) (by decide) (by decide) (by decide)
+    (by apply matrix_ok; simp only [combinedMatrix, externalEntry, internalEntry,
+          internalDiag, charBit, evalJ_spec]; decide +kernel)
+    (by decide)
+    (by apply short_of_powers; simp only [normOneOrder, evalJ_spec]; decide +kernel) hf
 
 #print axioms no_branch_12057155565
 
@@ -85,15 +139,21 @@ theorem no_branch_12598876290 :
         IndexBounds.OddExternalSmooth 12598876290 (f^n).y {19, 31, 41} := by
   let p : Fin 10 → ℕ := ![2,3,5,7,11,13,17,23,29,37]
   let Q : Finset ℕ := {19, 31, 41}
-  let B : Matrix (Fin 10) (↥(highTwoAdicComplement p Q 4) ⊕ Fin 10) F2 :=
+  let H : Finset ℕ := {31}
+  let B : Matrix (Fin 10) (↥H ⊕ Fin 10) F2 :=
     fun i r => match r with
     | Sum.inr j => (![![0,0,0,0,1,0,1,0,1,1],![0,1,1,1,1,1,0,0,0,0],![0,1,1,1,1,0,1,0,0,1],![0,0,0,1,1,0,0,1,1,0],![0,1,0,1,1,1,0,1,1,0],![0,1,1,0,0,0,0,1,1,1],![0,1,1,0,1,1,1,0,0,0],![0,1,1,0,1,0,1,1,1,0],![0,0,0,1,0,1,0,0,1,0],![0,1,0,1,0,0,0,1,0,1]] : Fin 10 → Fin 10 → F2) i j
     | Sum.inl q => if q.1 = 31 then (![0,0,0,0,1,1,1,0,0,0] : Fin 10 → F2) i else 0
   have hprod : primeProd univ p = 12598876290 := by decide
   rw [← hprod]
   intro f hf
-  exact certify_old p Q 4 0 B (by decide) (by decide) (by decide)
-    (by decide) (by decide) (by decide) (by decide) hf
+  exact certify_old p Q 4 0 H B
+    (by simp only [highTwoAdicComplement, normOneOrder, evalJ_spec]; decide +kernel)
+    (by decide) (by decide) (by decide) (by decide)
+    (by apply matrix_ok; simp only [combinedMatrix, externalEntry, internalEntry,
+          internalDiag, charBit, evalJ_spec]; decide +kernel)
+    (by decide)
+    (by apply short_of_powers; simp only [normOneOrder, evalJ_spec]; decide +kernel) hf
 
 #print axioms no_branch_12598876290
 
@@ -103,15 +163,21 @@ theorem no_branch_14714429730 :
         IndexBounds.OddExternalSmooth 14714429730 (f^n).y {23, 29, 31} := by
   let p : Fin 10 → ℕ := ![2,3,5,7,11,13,17,19,37,41]
   let Q : Finset ℕ := {23, 29, 31}
-  let B : Matrix (Fin 10) (↥(highTwoAdicComplement p Q 4) ⊕ Fin 10) F2 :=
+  let H : Finset ℕ := {31}
+  let B : Matrix (Fin 10) (↥H ⊕ Fin 10) F2 :=
     fun i r => match r with
     | Sum.inr j => (![![0,1,1,1,0,1,1,0,0,0],![0,0,0,0,1,0,1,0,1,0],![0,1,0,0,0,0,0,1,0,0],![0,1,1,1,0,0,1,1,1,0],![0,0,1,0,0,1,0,1,1,0],![0,1,1,0,0,0,1,0,0,0],![0,0,1,0,0,1,1,0,0,1],![0,0,0,1,1,0,0,0,1,0],![0,1,1,0,1,0,1,1,0,1],![0,1,1,1,0,1,0,0,1,1]] : Fin 10 → Fin 10 → F2) i j
     | Sum.inl q => if q.1 = 31 then (![1,0,1,0,0,0,1,1,0,1] : Fin 10 → F2) i else 0
   have hprod : primeProd univ p = 14714429730 := by decide
   rw [← hprod]
   intro f hf
-  exact certify_old p Q 4 0 B (by decide) (by decide) (by decide)
-    (by decide) (by decide) (by decide) (by decide) hf
+  exact certify_old p Q 4 0 H B
+    (by simp only [highTwoAdicComplement, normOneOrder, evalJ_spec]; decide +kernel)
+    (by decide) (by decide) (by decide) (by decide)
+    (by apply matrix_ok; simp only [combinedMatrix, externalEntry, internalEntry,
+          internalDiag, charBit, evalJ_spec]; decide +kernel)
+    (by decide)
+    (by apply short_of_powers; simp only [normOneOrder, evalJ_spec]; decide +kernel) hf
 
 #print axioms no_branch_14714429730
 
@@ -121,15 +187,21 @@ theorem no_branch_15192762585 :
         IndexBounds.OddExternalSmooth 15192762585 (f^n).y {17, 19, 31} := by
   let p : Fin 9 → ℕ := ![3,5,7,11,13,23,29,37,41]
   let Q : Finset ℕ := {17, 19, 31}
-  let B : Matrix (Fin 9) (↥(highTwoAdicComplement p Q 3) ⊕ Fin 9) F2 :=
+  let H : Finset ℕ := {17}
+  let B : Matrix (Fin 9) (↥H ⊕ Fin 9) F2 :=
     fun i r => match r with
     | Sum.inr j => (![![1,1,1,0,1,1,1,1,0],![1,1,1,0,0,1,1,0,0],![0,1,0,1,0,0,0,0,0],![1,1,1,1,1,0,0,0,0],![0,1,0,1,0,0,1,1,0],![0,1,1,1,0,1,0,1,0],![1,1,0,0,0,0,0,1,0],![0,0,1,1,1,1,1,1,0],![0,0,1,0,1,0,1,0,0]] : Fin 9 → Fin 9 → F2) i j
     | Sum.inl q => if q.1 = 17 then (![0,1,1,0,0,0,1,0,0] : Fin 9 → F2) i else 0
   have hprod : primeProd univ p = 15192762585 := by decide
   rw [← hprod]
   intro f hf
-  exact certify_old p Q 3 0 B (by decide) (by decide) (by decide)
-    (by decide) (by decide) (by decide) (by decide) hf
+  exact certify_old p Q 3 0 H B
+    (by simp only [highTwoAdicComplement, normOneOrder, evalJ_spec]; decide +kernel)
+    (by decide) (by decide) (by decide) (by decide)
+    (by apply matrix_ok; simp only [combinedMatrix, externalEntry, internalEntry,
+          internalDiag, charBit, evalJ_spec]; decide +kernel)
+    (by decide)
+    (by apply short_of_powers; simp only [normOneOrder, evalJ_spec]; decide +kernel) hf
 
 #print axioms no_branch_15192762585
 
@@ -139,15 +211,21 @@ theorem no_branch_15603377790 :
         IndexBounds.OddExternalSmooth 15603377790 (f^n).y {17, 31, 37} := by
   let p : Fin 10 → ℕ := ![2,3,5,7,11,13,19,23,29,41]
   let Q : Finset ℕ := {17, 31, 37}
-  let B : Matrix (Fin 10) (↥(highTwoAdicComplement p Q 4) ⊕ Fin 10) F2 :=
+  let H : Finset ℕ := {31}
+  let B : Matrix (Fin 10) (↥H ⊕ Fin 10) F2 :=
     fun i r => match r with
     | Sum.inr j => (![![0,0,0,1,1,0,1,1,1,0],![0,0,1,1,1,0,0,0,0,0],![0,0,0,0,0,1,1,0,0,1],![0,1,0,0,0,1,1,0,1,0],![0,0,0,0,0,1,1,1,0,0],![0,1,1,1,0,1,1,0,0,0],![0,1,1,1,0,0,1,1,1,0],![0,0,1,1,0,1,0,1,0,1],![0,1,1,1,1,1,0,0,0,1],![0,0,1,0,1,0,1,1,1,1]] : Fin 10 → Fin 10 → F2) i j
     | Sum.inl q => if q.1 = 31 then (![1,1,0,1,1,0,1,1,0,0] : Fin 10 → F2) i else 0
   have hprod : primeProd univ p = 15603377790 := by decide
   rw [← hprod]
   intro f hf
-  exact certify_old p Q 4 0 B (by decide) (by decide) (by decide)
-    (by decide) (by decide) (by decide) (by decide) hf
+  exact certify_old p Q 4 0 H B
+    (by simp only [highTwoAdicComplement, normOneOrder, evalJ_spec]; decide +kernel)
+    (by decide) (by decide) (by decide) (by decide)
+    (by apply matrix_ok; simp only [combinedMatrix, externalEntry, internalEntry,
+          internalDiag, charBit, evalJ_spec]; decide +kernel)
+    (by decide)
+    (by apply short_of_powers; simp only [normOneOrder, evalJ_spec]; decide +kernel) hf
 
 #print axioms no_branch_15603377790
 
@@ -157,15 +235,21 @@ theorem no_branch_17098474965 :
         IndexBounds.OddExternalSmooth 17098474965 (f^n).y {7, 31, 41} := by
   let p : Fin 9 → ℕ := ![3,5,11,13,17,19,23,29,37]
   let Q : Finset ℕ := {7, 31, 41}
-  let B : Matrix (Fin 9) (↥(highTwoAdicComplement p Q 4) ⊕ Fin 9) F2 :=
+  let H : Finset ℕ := {31}
+  let B : Matrix (Fin 9) (↥H ⊕ Fin 9) F2 :=
     fun i r => match r with
     | Sum.inr j => (![![1,1,1,0,1,1,1,1,0],![1,0,1,0,0,0,0,1,0],![1,0,1,0,1,1,0,0,0],![1,0,1,1,1,0,1,1,0],![0,0,0,1,0,0,1,0,0],![0,1,1,0,1,0,0,0,0],![1,1,0,1,0,0,1,0,0],![0,1,0,0,1,1,0,1,0],![0,1,1,1,0,1,0,1,0]] : Fin 9 → Fin 9 → F2) i j
     | Sum.inl q => if q.1 = 31 then (![1,1,0,0,0,0,1,0,1] : Fin 9 → F2) i else 0
   have hprod : primeProd univ p = 17098474965 := by decide
   rw [← hprod]
   intro f hf
-  exact certify_old p Q 4 0 B (by decide) (by decide) (by decide)
-    (by decide) (by decide) (by decide) (by decide) hf
+  exact certify_old p Q 4 0 H B
+    (by simp only [highTwoAdicComplement, normOneOrder, evalJ_spec]; decide +kernel)
+    (by decide) (by decide) (by decide) (by decide)
+    (by apply matrix_ok; simp only [combinedMatrix, externalEntry, internalEntry,
+          internalDiag, charBit, evalJ_spec]; decide +kernel)
+    (by decide)
+    (by apply short_of_powers; simp only [normOneOrder, evalJ_spec]; decide +kernel) hf
 
 #print axioms no_branch_17098474965
 
@@ -175,15 +259,21 @@ theorem no_branch_20404417110 :
         IndexBounds.OddExternalSmooth 20404417110 (f^n).y {13, 31, 37} := by
   let p : Fin 10 → ℕ := ![2,3,5,7,11,17,19,23,29,41]
   let Q : Finset ℕ := {13, 31, 37}
-  let B : Matrix (Fin 10) (↥(highTwoAdicComplement p Q 4) ⊕ Fin 10) F2 :=
+  let H : Finset ℕ := {31}
+  let B : Matrix (Fin 10) (↥H ⊕ Fin 10) F2 :=
     fun i r => match r with
     | Sum.inr j => (![![0,0,1,1,1,1,0,1,1,0],![0,0,1,1,1,0,0,0,0,0],![0,1,0,0,1,0,0,0,0,1],![0,1,0,0,0,0,0,1,1,0],![0,1,1,0,0,1,0,1,0,1],![0,0,0,1,0,1,1,0,1,1],![0,1,1,1,1,0,1,1,0,1],![0,0,1,1,1,0,1,0,1,0],![0,1,1,1,0,0,0,1,0,0],![0,0,0,0,1,1,0,1,1,1]] : Fin 10 → Fin 10 → F2) i j
     | Sum.inl q => if q.1 = 31 then (![0,1,1,1,1,1,0,0,0,1] : Fin 10 → F2) i else 0
   have hprod : primeProd univ p = 20404417110 := by decide
   rw [← hprod]
   intro f hf
-  exact certify_old p Q 4 0 B (by decide) (by decide) (by decide)
-    (by decide) (by decide) (by decide) (by decide) hf
+  exact certify_old p Q 4 0 H B
+    (by simp only [highTwoAdicComplement, normOneOrder, evalJ_spec]; decide +kernel)
+    (by decide) (by decide) (by decide) (by decide)
+    (by apply matrix_ok; simp only [combinedMatrix, externalEntry, internalEntry,
+          internalDiag, charBit, evalJ_spec]; decide +kernel)
+    (by decide)
+    (by apply short_of_powers; simp only [normOneOrder, evalJ_spec]; decide +kernel) hf
 
 #print axioms no_branch_20404417110
 
@@ -193,15 +283,21 @@ theorem no_branch_20477201745 :
         IndexBounds.OddExternalSmooth 20477201745 (f^n).y {17, 19, 23} := by
   let p : Fin 9 → ℕ := ![3,5,7,11,13,29,31,37,41]
   let Q : Finset ℕ := {17, 19, 23}
-  let B : Matrix (Fin 9) (↥(highTwoAdicComplement p Q 3) ⊕ Fin 9) F2 :=
+  let H : Finset ℕ := {17}
+  let B : Matrix (Fin 9) (↥H ⊕ Fin 9) F2 :=
     fun i r => match r with
     | Sum.inr j => (![![1,1,1,0,1,1,1,1,0],![1,1,0,0,1,0,0,1,0],![1,1,0,0,1,1,0,1,0],![0,1,1,0,1,0,0,0,0],![0,1,1,1,1,0,1,1,0],![1,1,1,0,0,1,1,1,0],![0,1,0,1,0,1,0,0,0],![0,0,0,1,1,0,0,1,0],![0,0,1,0,1,0,0,1,0]] : Fin 9 → Fin 9 → F2) i j
     | Sum.inl q => if q.1 = 17 then (![0,0,1,0,1,1,0,0,1] : Fin 9 → F2) i else 0
   have hprod : primeProd univ p = 20477201745 := by decide
   rw [← hprod]
   intro f hf
-  exact certify_old p Q 3 0 B (by decide) (by decide) (by decide)
-    (by decide) (by decide) (by decide) (by decide) hf
+  exact certify_old p Q 3 0 H B
+    (by simp only [highTwoAdicComplement, normOneOrder, evalJ_spec]; decide +kernel)
+    (by decide) (by decide) (by decide) (by decide)
+    (by apply matrix_ok; simp only [combinedMatrix, externalEntry, internalEntry,
+          internalDiag, charBit, evalJ_spec]; decide +kernel)
+    (by decide)
+    (by apply short_of_powers; simp only [normOneOrder, evalJ_spec]; decide +kernel) hf
 
 #print axioms no_branch_20477201745
 
@@ -211,15 +307,21 @@ theorem no_branch_22458866430 :
         IndexBounds.OddExternalSmooth 22458866430 (f^n).y {19, 23, 31} := by
   let p : Fin 10 → ℕ := ![2,3,5,7,11,13,17,29,37,41]
   let Q : Finset ℕ := {19, 23, 31}
-  let B : Matrix (Fin 10) (↥(highTwoAdicComplement p Q 2) ⊕ Fin 10) F2 :=
+  let H : Finset ℕ := {23}
+  let B : Matrix (Fin 10) (↥H ⊕ Fin 10) F2 :=
     fun i r => match r with
     | Sum.inr j => (![![0,0,0,0,1,1,0,0,1,0],![0,0,1,0,1,1,1,1,0,0],![0,1,0,1,1,0,0,1,1,1],![0,1,0,1,0,0,0,0,1,0],![0,0,1,1,0,1,0,0,0,0],![0,1,1,0,1,1,1,0,0,1],![0,0,1,0,0,0,1,1,0,1],![0,0,0,0,0,1,1,0,1,1],![0,0,0,1,1,1,1,0,0,0],![0,0,1,0,1,0,1,1,1,1]] : Fin 10 → Fin 10 → F2) i j
     | Sum.inl q => if q.1 = 23 then (![0,0,0,1,0,1,1,1,1,0] : Fin 10 → F2) i else 0
   have hprod : primeProd univ p = 22458866430 := by decide
   rw [← hprod]
   intro f hf
-  exact certify_old p Q 2 0 B (by decide) (by decide) (by decide)
-    (by decide) (by decide) (by decide) (by decide) hf
+  exact certify_old p Q 2 0 H B
+    (by simp only [highTwoAdicComplement, normOneOrder, evalJ_spec]; decide +kernel)
+    (by decide) (by decide) (by decide) (by decide)
+    (by apply matrix_ok; simp only [combinedMatrix, externalEntry, internalEntry,
+          internalDiag, charBit, evalJ_spec]; decide +kernel)
+    (by decide)
+    (by apply short_of_powers; simp only [normOneOrder, evalJ_spec]; decide +kernel) hf
 
 #print axioms no_branch_22458866430
 
@@ -229,15 +331,21 @@ theorem no_branch_24007753770 :
         IndexBounds.OddExternalSmooth 24007753770 (f^n).y {19, 23, 29} := by
   let p : Fin 10 → ℕ := ![2,3,5,7,11,13,17,31,37,41]
   let Q : Finset ℕ := {19, 23, 29}
-  let B : Matrix (Fin 10) (↥(highTwoAdicComplement p Q 2) ⊕ Fin 10) F2 :=
+  let H : Finset ℕ := {23}
+  let B : Matrix (Fin 10) (↥H ⊕ Fin 10) F2 :=
     fun i r => match r with
     | Sum.inr j => (![![0,1,0,0,0,0,0,1,0,1],![0,1,0,1,0,0,0,0,1,0],![0,1,1,1,1,1,0,0,0,0],![0,1,1,1,1,0,0,1,1,1],![0,0,0,1,1,0,0,1,1,0],![0,1,0,1,0,1,0,0,0,1],![0,1,0,0,0,0,1,1,1,0],![0,1,1,1,0,1,0,1,1,1],![0,1,0,1,1,1,1,1,1,1],![0,0,1,0,0,1,1,1,0,1]] : Fin 10 → Fin 10 → F2) i j
     | Sum.inl q => if q.1 = 23 then (![1,1,0,1,0,1,1,0,1,0] : Fin 10 → F2) i else 0
   have hprod : primeProd univ p = 24007753770 := by decide
   rw [← hprod]
   intro f hf
-  exact certify_old p Q 2 0 B (by decide) (by decide) (by decide)
-    (by decide) (by decide) (by decide) (by decide) hf
+  exact certify_old p Q 2 0 H B
+    (by simp only [highTwoAdicComplement, normOneOrder, evalJ_spec]; decide +kernel)
+    (by decide) (by decide) (by decide) (by decide)
+    (by apply matrix_ok; simp only [combinedMatrix, externalEntry, internalEntry,
+          internalDiag, charBit, evalJ_spec]; decide +kernel)
+    (by decide)
+    (by apply short_of_powers; simp only [normOneOrder, evalJ_spec]; decide +kernel) hf
 
 #print axioms no_branch_24007753770
 
@@ -247,15 +355,21 @@ theorem no_branch_24114311130 :
         IndexBounds.OddExternalSmooth 24114311130 (f^n).y {11, 31, 37} := by
   let p : Fin 10 → ℕ := ![2,3,5,7,13,17,19,23,29,41]
   let Q : Finset ℕ := {11, 31, 37}
-  let B : Matrix (Fin 10) (↥(highTwoAdicComplement p Q 4) ⊕ Fin 10) F2 :=
+  let H : Finset ℕ := {31}
+  let B : Matrix (Fin 10) (↥H ⊕ Fin 10) F2 :=
     fun i r => match r with
     | Sum.inr j => (![![0,0,0,0,0,1,0,1,1,0],![0,0,1,0,0,1,1,1,0,1],![0,0,1,1,1,0,1,1,1,0],![0,1,1,1,1,0,1,1,0,1],![0,0,0,0,1,0,1,1,0,0],![0,0,1,1,1,0,1,0,1,1],![0,0,1,1,0,0,1,1,0,1],![0,1,0,0,1,0,0,0,0,1],![0,1,0,1,1,1,1,0,1,1],![0,1,1,1,0,1,0,1,0,0]] : Fin 10 → Fin 10 → F2) i j
     | Sum.inl q => if q.1 = 31 then (![0,1,0,1,1,1,0,0,0,0] : Fin 10 → F2) i else 0
   have hprod : primeProd univ p = 24114311130 := by decide
   rw [← hprod]
   intro f hf
-  exact certify_old p Q 4 0 B (by decide) (by decide) (by decide)
-    (by decide) (by decide) (by decide) (by decide) hf
+  exact certify_old p Q 4 0 H B
+    (by simp only [highTwoAdicComplement, normOneOrder, evalJ_spec]; decide +kernel)
+    (by decide) (by decide) (by decide) (by decide)
+    (by apply matrix_ok; simp only [combinedMatrix, externalEntry, internalEntry,
+          internalDiag, charBit, evalJ_spec]; decide +kernel)
+    (by decide)
+    (by apply short_of_powers; simp only [normOneOrder, evalJ_spec]; decide +kernel) hf
 
 #print axioms no_branch_24114311130
 
@@ -265,15 +379,21 @@ theorem no_branch_25101086010 :
         IndexBounds.OddExternalSmooth 25101086010 (f^n).y {17, 23, 31} := by
   let p : Fin 10 → ℕ := ![2,3,5,7,11,13,19,29,37,41]
   let Q : Finset ℕ := {17, 23, 31}
-  let B : Matrix (Fin 10) (↥(highTwoAdicComplement p Q 4) ⊕ Fin 10) F2 :=
+  let H : Finset ℕ := {31}
+  let B : Matrix (Fin 10) (↥H ⊕ Fin 10) F2 :=
     fun i r => match r with
     | Sum.inr j => (![![0,0,0,1,1,1,1,0,0,0],![0,0,1,1,1,0,0,0,0,0],![0,0,0,1,0,1,0,0,1,1],![0,1,0,0,1,1,1,0,0,1],![0,1,0,0,0,1,1,1,0,1],![0,1,1,0,0,1,1,1,1,0],![0,1,1,1,0,1,0,1,0,0],![0,0,1,0,0,0,1,1,1,1],![0,0,1,1,1,0,1,1,0,0],![0,0,1,0,1,1,1,0,0,1]] : Fin 10 → Fin 10 → F2) i j
     | Sum.inl q => if q.1 = 31 then (![0,1,0,0,1,1,1,0,0,1] : Fin 10 → F2) i else 0
   have hprod : primeProd univ p = 25101086010 := by decide
   rw [← hprod]
   intro f hf
-  exact certify_old p Q 4 0 B (by decide) (by decide) (by decide)
-    (by decide) (by decide) (by decide) (by decide) hf
+  exact certify_old p Q 4 0 H B
+    (by simp only [highTwoAdicComplement, normOneOrder, evalJ_spec]; decide +kernel)
+    (by decide) (by decide) (by decide) (by decide)
+    (by apply matrix_ok; simp only [combinedMatrix, externalEntry, internalEntry,
+          internalDiag, charBit, evalJ_spec]; decide +kernel)
+    (by decide)
+    (by apply short_of_powers; simp only [normOneOrder, evalJ_spec]; decide +kernel) hf
 
 #print axioms no_branch_25101086010
 
@@ -283,15 +403,21 @@ theorem no_branch_33578000610 :
         IndexBounds.OddExternalSmooth 33578000610 (f^n).y {13, 17, 41} := by
   let p : Fin 10 → ℕ := ![2,3,5,7,11,19,23,29,31,37]
   let Q : Finset ℕ := {13, 17, 41}
-  let B : Matrix (Fin 10) (↥(highTwoAdicComplement p Q 3) ⊕ Fin 10) F2 :=
+  let H : Finset ℕ := {17}
+  let B : Matrix (Fin 10) (↥H ⊕ Fin 10) F2 :=
     fun i r => match r with
     | Sum.inr j => (![![0,0,1,1,1,0,1,0,0,1],![0,0,1,1,1,0,0,1,1,1],![0,0,0,0,0,0,0,1,1,1],![0,0,1,1,0,1,1,1,0,1],![0,1,0,1,1,1,1,1,0,0],![0,0,1,0,1,0,0,1,0,1],![0,1,0,1,0,1,1,1,1,1],![0,1,1,1,0,0,1,1,0,1],![0,0,1,1,0,1,1,0,0,0],![0,1,0,0,0,0,1,0,1,1]] : Fin 10 → Fin 10 → F2) i j
     | Sum.inl q => if q.1 = 17 then (![0,1,0,0,1,0,0,1,1,1] : Fin 10 → F2) i else 0
   have hprod : primeProd univ p = 33578000610 := by decide
   rw [← hprod]
   intro f hf
-  exact certify_old p Q 3 0 B (by decide) (by decide) (by decide)
-    (by decide) (by decide) (by decide) (by decide) hf
+  exact certify_old p Q 3 0 H B
+    (by simp only [highTwoAdicComplement, normOneOrder, evalJ_spec]; decide +kernel)
+    (by decide) (by decide) (by decide) (by decide)
+    (by apply matrix_ok; simp only [combinedMatrix, externalEntry, internalEntry,
+          internalDiag, charBit, evalJ_spec]; decide +kernel)
+    (by decide)
+    (by apply short_of_powers; simp only [normOneOrder, evalJ_spec]; decide +kernel) hf
 
 #print axioms no_branch_33578000610
 
@@ -301,15 +427,21 @@ theorem no_branch_40507291110 :
         IndexBounds.OddExternalSmooth 40507291110 (f^n).y {7, 29, 37} := by
   let p : Fin 10 → ℕ := ![2,3,5,11,13,17,19,23,31,41]
   let Q : Finset ℕ := {7, 29, 37}
-  let B : Matrix (Fin 10) (↥(highTwoAdicComplement p Q 2) ⊕ Fin 10) F2 :=
+  let H : Finset ℕ := {7}
+  let B : Matrix (Fin 10) (↥H ⊕ Fin 10) F2 :=
     fun i r => match r with
     | Sum.inr j => (![![0,1,0,1,0,0,1,0,1,0],![0,1,0,0,1,0,0,1,0,1],![0,1,1,1,1,0,0,1,1,0],![0,0,0,0,1,0,1,1,1,0],![0,1,1,1,1,1,0,0,1,0],![0,1,1,0,0,1,0,0,1,1],![0,1,0,0,1,1,0,1,1,1],![0,1,0,1,1,0,1,0,0,0],![0,1,1,1,0,0,1,0,0,1],![0,0,0,1,0,1,1,1,0,0]] : Fin 10 → Fin 10 → F2) i j
     | Sum.inl q => if q.1 = 7 then (![1,1,1,0,0,1,0,0,0,0] : Fin 10 → F2) i else 0
   have hprod : primeProd univ p = 40507291110 := by decide
   rw [← hprod]
   intro f hf
-  exact certify_old p Q 2 0 B (by decide) (by decide) (by decide)
-    (by decide) (by decide) (by decide) (by decide) hf
+  exact certify_old p Q 2 0 H B
+    (by simp only [highTwoAdicComplement, normOneOrder, evalJ_spec]; decide +kernel)
+    (by decide) (by decide) (by decide) (by decide)
+    (by apply matrix_ok; simp only [combinedMatrix, externalEntry, internalEntry,
+          internalDiag, charBit, evalJ_spec]; decide +kernel)
+    (by decide)
+    (by apply short_of_powers; simp only [normOneOrder, evalJ_spec]; decide +kernel) hf
 
 #print axioms no_branch_40507291110
 
@@ -319,15 +451,21 @@ theorem no_branch_40954403490 :
         IndexBounds.OddExternalSmooth 40954403490 (f^n).y {17, 19, 23} := by
   let p : Fin 10 → ℕ := ![2,3,5,7,11,13,29,31,37,41]
   let Q : Finset ℕ := {17, 19, 23}
-  let B : Matrix (Fin 10) (↥(highTwoAdicComplement p Q 3) ⊕ Fin 10) F2 :=
+  let H : Finset ℕ := {17}
+  let B : Matrix (Fin 10) (↥H ⊕ Fin 10) F2 :=
     fun i r => match r with
     | Sum.inr j => (![![0,1,0,0,0,1,1,0,0,1],![0,1,1,0,1,1,0,1,0,0],![0,1,1,1,1,1,1,0,1,1],![0,1,1,1,1,1,0,0,0,0],![0,0,1,0,0,0,1,1,0,0],![0,1,1,0,1,0,0,1,1,1],![0,1,0,0,0,1,1,0,1,0],![0,1,1,1,0,1,1,1,0,0],![0,1,1,0,0,0,0,0,0,1],![0,0,0,1,1,1,0,1,0,0]] : Fin 10 → Fin 10 → F2) i j
     | Sum.inl q => if q.1 = 17 then (![0,1,0,0,1,1,1,0,0,0] : Fin 10 → F2) i else 0
   have hprod : primeProd univ p = 40954403490 := by decide
   rw [← hprod]
   intro f hf
-  exact certify_old p Q 3 0 B (by decide) (by decide) (by decide)
-    (by decide) (by decide) (by decide) (by decide) hf
+  exact certify_old p Q 3 0 H B
+    (by simp only [highTwoAdicComplement, normOneOrder, evalJ_spec]; decide +kernel)
+    (by decide) (by decide) (by decide) (by decide)
+    (by apply matrix_ok; simp only [combinedMatrix, externalEntry, internalEntry,
+          internalDiag, charBit, evalJ_spec]; decide +kernel)
+    (by decide)
+    (by apply short_of_powers; simp only [normOneOrder, evalJ_spec]; decide +kernel) hf
 
 #print axioms no_branch_40954403490
 
@@ -337,15 +475,21 @@ theorem no_branch_41237498445 :
         IndexBounds.OddExternalSmooth 41237498445 (f^n).y {7, 17, 31} := by
   let p : Fin 9 → ℕ := ![3,5,11,13,19,23,29,37,41]
   let Q : Finset ℕ := {7, 17, 31}
-  let B : Matrix (Fin 9) (↥(highTwoAdicComplement p Q 2) ⊕ Fin 9) F2 :=
+  let H : Finset ℕ := {7}
+  let B : Matrix (Fin 9) (↥H ⊕ Fin 9) F2 :=
     fun i r => match r with
     | Sum.inr j => (![![1,1,0,1,1,1,1,1,0],![1,0,0,1,0,0,0,1,0],![0,1,0,1,1,0,0,1,0],![0,1,1,0,1,0,1,1,0],![0,0,1,1,1,0,0,0,0],![0,1,1,0,0,0,1,0,0],![0,0,1,1,0,1,1,1,0],![1,0,0,1,0,1,1,0,0],![0,0,0,1,1,1,0,1,0]] : Fin 9 → Fin 9 → F2) i j
     | Sum.inl q => if q.1 = 7 then (![0,0,0,1,1,0,1,1,1] : Fin 9 → F2) i else 0
   have hprod : primeProd univ p = 41237498445 := by decide
   rw [← hprod]
   intro f hf
-  exact certify_old p Q 2 0 B (by decide) (by decide) (by decide)
-    (by decide) (by decide) (by decide) (by decide) hf
+  exact certify_old p Q 2 0 H B
+    (by simp only [highTwoAdicComplement, normOneOrder, evalJ_spec]; decide +kernel)
+    (by decide) (by decide) (by decide) (by decide)
+    (by apply matrix_ok; simp only [combinedMatrix, externalEntry, internalEntry,
+          internalDiag, charBit, evalJ_spec]; decide +kernel)
+    (by decide)
+    (by apply short_of_powers; simp only [normOneOrder, evalJ_spec]; decide +kernel) hf
 
 #print axioms no_branch_41237498445
 
@@ -355,15 +499,21 @@ theorem no_branch_42815967285 :
         IndexBounds.OddExternalSmooth 42815967285 (f^n).y {11, 17, 19} := by
   let p : Fin 9 → ℕ := ![3,5,7,13,23,29,31,37,41]
   let Q : Finset ℕ := {11, 17, 19}
-  let B : Matrix (Fin 9) (↥(highTwoAdicComplement p Q 3) ⊕ Fin 9) F2 :=
+  let H : Finset ℕ := {17}
+  let B : Matrix (Fin 9) (↥H ⊕ Fin 9) F2 :=
     fun i r => match r with
     | Sum.inr j => (![![1,0,0,0,1,0,1,1,0],![1,0,1,1,0,0,1,1,0],![1,0,1,0,1,0,0,1,0],![1,0,0,0,0,1,0,1,0],![0,1,0,0,0,1,1,0,0],![0,1,0,1,1,0,0,0,0],![0,0,1,1,1,0,1,1,0],![0,0,0,1,0,0,1,0,0],![1,0,1,0,0,1,1,0,0]] : Fin 9 → Fin 9 → F2) i j
     | Sum.inl q => if q.1 = 17 then (![1,1,0,0,1,1,0,1,0] : Fin 9 → F2) i else 0
   have hprod : primeProd univ p = 42815967285 := by decide
   rw [← hprod]
   intro f hf
-  exact certify_old p Q 3 0 B (by decide) (by decide) (by decide)
-    (by decide) (by decide) (by decide) (by decide) hf
+  exact certify_old p Q 3 0 H B
+    (by simp only [highTwoAdicComplement, normOneOrder, evalJ_spec]; decide +kernel)
+    (by decide) (by decide) (by decide) (by decide)
+    (by apply matrix_ok; simp only [combinedMatrix, externalEntry, internalEntry,
+          internalDiag, charBit, evalJ_spec]; decide +kernel)
+    (by decide)
+    (by apply short_of_powers; simp only [normOneOrder, evalJ_spec]; decide +kernel) hf
 
 #print axioms no_branch_42815967285
 
@@ -373,15 +523,21 @@ theorem no_branch_44409613710 :
         IndexBounds.OddExternalSmooth 44409613710 (f^n).y {13, 17, 31} := by
   let p : Fin 10 → ℕ := ![2,3,5,7,11,19,23,29,37,41]
   let Q : Finset ℕ := {13, 17, 31}
-  let B : Matrix (Fin 10) (↥(highTwoAdicComplement p Q 3) ⊕ Fin 10) F2 :=
+  let H : Finset ℕ := {17, 31}
+  let B : Matrix (Fin 10) (↥H ⊕ Fin 10) F2 :=
     fun i r => match r with
     | Sum.inr j => (![![0,1,0,0,0,0,0,1,1,0],![0,1,0,1,1,1,1,1,0,0],![0,1,0,0,0,1,1,1,1,1],![0,1,1,0,1,1,0,0,0,1],![0,0,0,1,0,1,1,0,1,1],![0,1,0,1,0,0,1,0,1,0],![0,1,1,1,1,0,0,0,1,1],![0,1,0,0,0,0,0,1,0,1],![0,1,1,0,1,1,0,1,1,1],![0,0,1,1,0,1,1,0,0,0]] : Fin 10 → Fin 10 → F2) i j
     | Sum.inl q => if q.1 = 17 then (![0,1,0,0,1,0,0,1,1,1] : Fin 10 → F2) i else if q.1 = 31 then (![0,0,0,0,0,0,0,0,0,0] : Fin 10 → F2) i else 0
   have hprod : primeProd univ p = 44409613710 := by decide
   rw [← hprod]
   intro f hf
-  exact certify_old p Q 3 0 B (by decide) (by decide) (by decide)
-    (by decide) (by decide) (by decide) (by decide) hf
+  exact certify_old p Q 3 0 H B
+    (by simp only [highTwoAdicComplement, normOneOrder, evalJ_spec]; decide +kernel)
+    (by decide) (by decide) (by decide) (by decide)
+    (by apply matrix_ok; simp only [combinedMatrix, externalEntry, internalEntry,
+          internalDiag, charBit, evalJ_spec]; decide +kernel)
+    (by decide)
+    (by apply short_of_powers; simp only [normOneOrder, evalJ_spec]; decide +kernel) hf
 
 #print axioms no_branch_44409613710
 
@@ -391,15 +547,21 @@ theorem no_branch_51177504378 :
         IndexBounds.OddExternalSmooth 51177504378 (f^n).y {5, 29, 41} := by
   let p : Fin 10 → ℕ := ![2,3,7,11,13,17,19,23,31,37]
   let Q : Finset ℕ := {5, 29, 41}
-  let B : Matrix (Fin 10) (↥(highTwoAdicComplement p Q 2) ⊕ Fin 10) F2 :=
+  let H : Finset ℕ := {41}
+  let B : Matrix (Fin 10) (↥H ⊕ Fin 10) F2 :=
     fun i r => match r with
     | Sum.inr j => (![![0,0,1,1,1,0,0,0,1,1],![0,1,0,0,0,0,1,0,1,0],![0,1,1,1,0,0,0,1,1,0],![0,1,1,0,1,0,1,0,0,1],![0,1,1,1,1,1,1,1,0,0],![0,0,0,0,1,0,1,0,0,0],![0,0,1,0,1,1,0,0,0,1],![0,1,0,1,1,0,1,0,0,0],![0,0,1,1,1,0,1,1,1,1],![0,0,1,1,1,1,0,0,1,0]] : Fin 10 → Fin 10 → F2) i j
     | Sum.inl q => if q.1 = 41 then (![0,0,1,1,0,1,0,0,1,1] : Fin 10 → F2) i else 0
   have hprod : primeProd univ p = 51177504378 := by decide
   rw [← hprod]
   intro f hf
-  exact certify_old p Q 2 0 B (by decide) (by decide) (by decide)
-    (by decide) (by decide) (by decide) (by decide) hf
+  exact certify_old p Q 2 0 H B
+    (by simp only [highTwoAdicComplement, normOneOrder, evalJ_spec]; decide +kernel)
+    (by decide) (by decide) (by decide) (by decide)
+    (by apply matrix_ok; simp only [combinedMatrix, externalEntry, internalEntry,
+          internalDiag, charBit, evalJ_spec]; decide +kernel)
+    (by decide)
+    (by apply short_of_powers; simp only [normOneOrder, evalJ_spec]; decide +kernel) hf
 
 #print axioms no_branch_51177504378
 
@@ -409,15 +571,21 @@ theorem no_branch_52484088930 :
         IndexBounds.OddExternalSmooth 52484088930 (f^n).y {11, 17, 31} := by
   let p : Fin 10 → ℕ := ![2,3,5,7,13,19,23,29,37,41]
   let Q : Finset ℕ := {11, 17, 31}
-  let B : Matrix (Fin 10) (↥(highTwoAdicComplement p Q 4) ⊕ Fin 10) F2 :=
+  let H : Finset ℕ := {31}
+  let B : Matrix (Fin 10) (↥H ⊕ Fin 10) F2 :=
     fun i r => match r with
     | Sum.inr j => (![![0,1,1,1,1,0,0,1,1,0],![0,0,0,1,1,0,0,1,0,1],![0,1,0,0,1,0,0,1,1,1],![0,1,0,1,1,0,1,0,0,1],![0,0,0,0,0,1,0,1,0,0],![0,0,0,0,1,1,1,0,0,0],![0,0,1,1,1,0,0,0,0,0],![0,0,0,0,0,0,1,1,1,1],![0,0,1,0,0,1,1,1,1,0],![0,1,0,0,1,0,1,1,1,0]] : Fin 10 → Fin 10 → F2) i j
     | Sum.inl q => if q.1 = 31 then (![1,0,0,0,0,1,0,0,1,1] : Fin 10 → F2) i else 0
   have hprod : primeProd univ p = 52484088930 := by decide
   rw [← hprod]
   intro f hf
-  exact certify_old p Q 4 0 B (by decide) (by decide) (by decide)
-    (by decide) (by decide) (by decide) (by decide) hf
+  exact certify_old p Q 4 0 H B
+    (by simp only [highTwoAdicComplement, normOneOrder, evalJ_spec]; decide +kernel)
+    (by decide) (by decide) (by decide) (by decide)
+    (by apply matrix_ok; simp only [combinedMatrix, externalEntry, internalEntry,
+          internalDiag, charBit, evalJ_spec]; decide +kernel)
+    (by decide)
+    (by apply short_of_powers; simp only [normOneOrder, evalJ_spec]; decide +kernel) hf
 
 #print axioms no_branch_52484088930
 
@@ -427,15 +595,21 @@ theorem no_branch_53925959505 :
         IndexBounds.OddExternalSmooth 53925959505 (f^n).y {7, 13, 31} := by
   let p : Fin 9 → ℕ := ![3,5,11,17,19,23,29,37,41]
   let Q : Finset ℕ := {7, 13, 31}
-  let B : Matrix (Fin 9) (↥(highTwoAdicComplement p Q 2) ⊕ Fin 9) F2 :=
+  let H : Finset ℕ := {7}
+  let B : Matrix (Fin 9) (↥H ⊕ Fin 9) F2 :=
     fun i r => match r with
     | Sum.inr j => (![![1,1,0,1,1,1,1,1,0],![0,1,1,1,0,1,1,0,0],![1,1,1,0,0,1,0,0,0],![1,0,0,0,0,0,1,1,0],![1,0,0,0,0,1,0,1,0],![1,0,0,0,1,1,0,0,0],![0,1,1,0,1,1,0,1,0],![1,0,0,1,0,0,0,0,0],![1,0,1,0,1,1,1,1,0]] : Fin 9 → Fin 9 → F2) i j
     | Sum.inl q => if q.1 = 7 then (![0,1,0,0,1,0,0,0,1] : Fin 9 → F2) i else 0
   have hprod : primeProd univ p = 53925959505 := by decide
   rw [← hprod]
   intro f hf
-  exact certify_old p Q 2 0 B (by decide) (by decide) (by decide)
-    (by decide) (by decide) (by decide) (by decide) hf
+  exact certify_old p Q 2 0 H B
+    (by simp only [highTwoAdicComplement, normOneOrder, evalJ_spec]; decide +kernel)
+    (by decide) (by decide) (by decide) (by decide)
+    (by apply matrix_ok; simp only [combinedMatrix, externalEntry, internalEntry,
+          internalDiag, charBit, evalJ_spec]; decide +kernel)
+    (by decide)
+    (by apply short_of_powers; simp only [normOneOrder, evalJ_spec]; decide +kernel) hf
 
 #print axioms no_branch_53925959505
 
@@ -445,15 +619,21 @@ theorem no_branch_55795023570 :
         IndexBounds.OddExternalSmooth 55795023570 (f^n).y {7, 19, 41} := by
   let p : Fin 10 → ℕ := ![2,3,5,11,13,17,23,29,31,37]
   let Q : Finset ℕ := {7, 19, 41}
-  let B : Matrix (Fin 10) (↥(highTwoAdicComplement p Q 2) ⊕ Fin 10) F2 :=
+  let H : Finset ℕ := {7}
+  let B : Matrix (Fin 10) (↥H ⊕ Fin 10) F2 :=
     fun i r => match r with
     | Sum.inr j => (![![0,1,1,1,0,0,0,1,1,1],![0,0,0,1,1,1,1,1,1,1],![0,0,1,0,0,1,1,0,0,1],![0,1,0,0,0,0,0,1,1,0],![0,0,1,0,1,0,1,1,1,1],![0,0,0,1,1,0,1,1,0,1],![0,1,0,0,0,0,1,0,0,1],![0,0,0,1,0,0,0,0,1,1],![0,0,0,0,1,0,0,1,0,0],![0,0,1,1,1,1,0,0,1,1]] : Fin 10 → Fin 10 → F2) i j
     | Sum.inl q => if q.1 = 7 then (![0,0,0,1,1,1,1,1,1,1] : Fin 10 → F2) i else 0
   have hprod : primeProd univ p = 55795023570 := by decide
   rw [← hprod]
   intro f hf
-  exact certify_old p Q 2 0 B (by decide) (by decide) (by decide)
-    (by decide) (by decide) (by decide) (by decide) hf
+  exact certify_old p Q 2 0 H B
+    (by simp only [highTwoAdicComplement, normOneOrder, evalJ_spec]; decide +kernel)
+    (by decide) (by decide) (by decide) (by decide)
+    (by apply matrix_ok; simp only [combinedMatrix, externalEntry, internalEntry,
+          internalDiag, charBit, evalJ_spec]; decide +kernel)
+    (by decide)
+    (by apply short_of_powers; simp only [normOneOrder, evalJ_spec]; decide +kernel) hf
 
 #print axioms no_branch_55795023570
 
@@ -463,15 +643,21 @@ theorem no_branch_57082601037 :
         IndexBounds.OddExternalSmooth 57082601037 (f^n).y {5, 13, 41} := by
   let p : Fin 9 → ℕ := ![3,7,11,17,19,23,29,31,37]
   let Q : Finset ℕ := {5, 13, 41}
-  let B : Matrix (Fin 9) (↥(highTwoAdicComplement p Q 2) ⊕ Fin 9) F2 :=
+  let H : Finset ℕ := {41}
+  let B : Matrix (Fin 9) (↥H ⊕ Fin 9) F2 :=
     fun i r => match r with
     | Sum.inr j => (![![0,0,1,0,0,0,0,0,0],![0,0,0,1,0,0,0,1,0],![1,1,1,0,0,1,0,1,0],![0,1,1,1,1,1,0,1,0],![0,0,1,1,1,0,1,1,0],![1,0,1,0,1,0,1,0,0],![1,0,0,1,0,0,1,0,0],![0,0,1,1,0,1,1,1,0],![1,0,1,1,0,1,1,0,0]] : Fin 9 → Fin 9 → F2) i j
     | Sum.inl q => if q.1 = 41 then (![1,0,1,0,0,1,1,1,1] : Fin 9 → F2) i else 0
   have hprod : primeProd univ p = 57082601037 := by decide
   rw [← hprod]
   intro f hf
-  exact certify_old p Q 2 0 B (by decide) (by decide) (by decide)
-    (by decide) (by decide) (by decide) (by decide) hf
+  exact certify_old p Q 2 0 H B
+    (by simp only [highTwoAdicComplement, normOneOrder, evalJ_spec]; decide +kernel)
+    (by decide) (by decide) (by decide) (by decide)
+    (by apply matrix_ok; simp only [combinedMatrix, externalEntry, internalEntry,
+          internalDiag, charBit, evalJ_spec]; decide +kernel)
+    (by decide)
+    (by apply short_of_powers; simp only [normOneOrder, evalJ_spec]; decide +kernel) hf
 
 #print axioms no_branch_57082601037
 
@@ -481,15 +667,21 @@ theorem no_branch_60959780310 :
         IndexBounds.OddExternalSmooth 60959780310 (f^n).y {7, 23, 31} := by
   let p : Fin 10 → ℕ := ![2,3,5,11,13,17,19,29,37,41]
   let Q : Finset ℕ := {7, 23, 31}
-  let B : Matrix (Fin 10) (↥(highTwoAdicComplement p Q 2) ⊕ Fin 10) F2 :=
+  let H : Finset ℕ := {23}
+  let B : Matrix (Fin 10) (↥H ⊕ Fin 10) F2 :=
     fun i r => match r with
     | Sum.inr j => (![![0,0,0,0,1,1,1,1,0,1],![0,1,1,1,0,0,0,0,1,1],![0,1,0,1,0,1,1,0,1,1],![0,0,1,0,1,0,0,1,1,0],![0,1,0,0,0,0,1,0,0,0],![0,1,1,0,1,0,0,0,1,0],![0,0,1,1,0,1,0,0,0,0],![0,1,0,0,0,1,1,1,1,0],![0,0,1,0,0,0,1,1,1,1],![0,1,1,0,1,1,1,1,1,1]] : Fin 10 → Fin 10 → F2) i j
     | Sum.inl q => if q.1 = 23 then (![0,1,0,1,1,0,0,1,0,1] : Fin 10 → F2) i else 0
   have hprod : primeProd univ p = 60959780310 := by decide
   rw [← hprod]
   intro f hf
-  exact certify_old p Q 2 0 B (by decide) (by decide) (by decide)
-    (by decide) (by decide) (by decide) (by decide) hf
+  exact certify_old p Q 2 0 H B
+    (by simp only [highTwoAdicComplement, normOneOrder, evalJ_spec]; decide +kernel)
+    (by decide) (by decide) (by decide) (by decide)
+    (by apply matrix_ok; simp only [combinedMatrix, externalEntry, internalEntry,
+          internalDiag, charBit, evalJ_spec]; decide +kernel)
+    (by decide)
+    (by apply short_of_powers; simp only [normOneOrder, evalJ_spec]; decide +kernel) hf
 
 #print axioms no_branch_60959780310
 
@@ -499,15 +691,21 @@ theorem no_branch_62359143990 :
         IndexBounds.OddExternalSmooth 62359143990 (f^n).y {7, 17, 41} := by
   let p : Fin 10 → ℕ := ![2,3,5,11,13,19,23,29,31,37]
   let Q : Finset ℕ := {7, 17, 41}
-  let B : Matrix (Fin 10) (↥(highTwoAdicComplement p Q 2) ⊕ Fin 10) F2 :=
+  let H : Finset ℕ := {7}
+  let B : Matrix (Fin 10) (↥H ⊕ Fin 10) F2 :=
     fun i r => match r with
     | Sum.inr j => (![![0,1,1,0,1,0,1,0,1,0],![0,0,1,1,0,0,0,0,1,0],![0,0,1,1,1,0,0,1,1,0],![0,0,0,1,1,1,0,0,1,1],![0,0,0,1,1,0,1,1,0,1],![0,1,1,1,1,1,1,1,1,0],![0,0,0,0,1,1,0,1,0,1],![0,0,0,0,0,0,1,0,1,0],![0,1,1,0,1,1,0,1,1,1],![0,1,0,1,0,1,0,1,1,0]] : Fin 10 → Fin 10 → F2) i j
     | Sum.inl q => if q.1 = 7 then (![0,1,1,0,1,0,0,1,0,1] : Fin 10 → F2) i else 0
   have hprod : primeProd univ p = 62359143990 := by decide
   rw [← hprod]
   intro f hf
-  exact certify_old p Q 2 0 B (by decide) (by decide) (by decide)
-    (by decide) (by decide) (by decide) (by decide) hf
+  exact certify_old p Q 2 0 H B
+    (by simp only [highTwoAdicComplement, normOneOrder, evalJ_spec]; decide +kernel)
+    (by decide) (by decide) (by decide) (by decide)
+    (by apply matrix_ok; simp only [combinedMatrix, externalEntry, internalEntry,
+          internalDiag, charBit, evalJ_spec]; decide +kernel)
+    (by decide)
+    (by apply short_of_powers; simp only [normOneOrder, evalJ_spec]; decide +kernel) hf
 
 #print axioms no_branch_62359143990
 
@@ -517,15 +715,21 @@ theorem no_branch_67282234305 :
         IndexBounds.OddExternalSmooth 67282234305 (f^n).y {7, 17, 19} := by
   let p : Fin 9 → ℕ := ![3,5,11,13,23,29,31,37,41]
   let Q : Finset ℕ := {7, 17, 19}
-  let B : Matrix (Fin 9) (↥(highTwoAdicComplement p Q 3) ⊕ Fin 9) F2 :=
+  let H : Finset ℕ := {17}
+  let B : Matrix (Fin 9) (↥H ⊕ Fin 9) F2 :=
     fun i r => match r with
     | Sum.inr j => (![![1,1,1,0,1,0,0,0,0],![1,0,0,1,0,0,0,1,0],![0,1,1,1,1,0,1,0,0],![1,1,0,1,1,1,1,0,0],![1,0,0,1,0,1,0,1,0],![1,0,1,1,0,0,1,1,0],![1,0,0,0,1,0,1,1,0],![1,1,1,0,0,0,1,1,0],![0,1,0,0,1,1,0,1,0]] : Fin 9 → Fin 9 → F2) i j
     | Sum.inl q => if q.1 = 17 then (![0,0,0,1,1,1,1,0,0] : Fin 9 → F2) i else 0
   have hprod : primeProd univ p = 67282234305 := by decide
   rw [← hprod]
   intro f hf
-  exact certify_old p Q 3 0 B (by decide) (by decide) (by decide)
-    (by decide) (by decide) (by decide) (by decide) hf
+  exact certify_old p Q 3 0 H B
+    (by simp only [highTwoAdicComplement, normOneOrder, evalJ_spec]; decide +kernel)
+    (by decide) (by decide) (by decide) (by decide)
+    (by apply matrix_ok; simp only [combinedMatrix, externalEntry, internalEntry,
+          internalDiag, charBit, evalJ_spec]; decide +kernel)
+    (by decide)
+    (by apply short_of_powers; simp only [normOneOrder, evalJ_spec]; decide +kernel) hf
 
 #print axioms no_branch_67282234305
 
@@ -535,15 +739,21 @@ theorem no_branch_73793418270 :
         IndexBounds.OddExternalSmooth 73793418270 (f^n).y {7, 19, 31} := by
   let p : Fin 10 → ℕ := ![2,3,5,11,13,17,23,29,37,41]
   let Q : Finset ℕ := {7, 19, 31}
-  let B : Matrix (Fin 10) (↥(highTwoAdicComplement p Q 4) ⊕ Fin 10) F2 :=
+  let H : Finset ℕ := {31}
+  let B : Matrix (Fin 10) (↥H ⊕ Fin 10) F2 :=
     fun i r => match r with
     | Sum.inr j => (![![0,1,0,1,1,0,0,0,0,1],![0,1,0,0,1,0,1,1,1,1],![0,1,0,0,0,1,1,1,0,1],![0,0,0,0,0,0,1,1,1,1],![0,1,1,1,0,1,0,1,0,0],![0,1,1,1,0,0,0,0,1,0],![0,1,1,0,0,0,0,1,1,0],![0,1,1,1,1,0,1,1,1,0],![0,1,0,1,0,1,1,1,1,0],![0,0,1,1,0,1,1,0,0,1]] : Fin 10 → Fin 10 → F2) i j
     | Sum.inl q => if q.1 = 31 then (![1,1,1,0,1,1,0,0,0,1] : Fin 10 → F2) i else 0
   have hprod : primeProd univ p = 73793418270 := by decide
   rw [← hprod]
   intro f hf
-  exact certify_old p Q 4 0 B (by decide) (by decide) (by decide)
-    (by decide) (by decide) (by decide) (by decide) hf
+  exact certify_old p Q 4 0 H B
+    (by simp only [highTwoAdicComplement, normOneOrder, evalJ_spec]; decide +kernel)
+    (by decide) (by decide) (by decide) (by decide)
+    (by apply matrix_ok; simp only [combinedMatrix, externalEntry, internalEntry,
+          internalDiag, charBit, evalJ_spec]; decide +kernel)
+    (by decide)
+    (by apply short_of_powers; simp only [normOneOrder, evalJ_spec]; decide +kernel) hf
 
 #print axioms no_branch_73793418270
 
@@ -553,15 +763,21 @@ theorem no_branch_78113032998 :
         IndexBounds.OddExternalSmooth 78113032998 (f^n).y {5, 19, 41} := by
   let p : Fin 10 → ℕ := ![2,3,7,11,13,17,23,29,31,37]
   let Q : Finset ℕ := {5, 19, 41}
-  let B : Matrix (Fin 10) (↥(highTwoAdicComplement p Q 2) ⊕ Fin 10) F2 :=
+  let H : Finset ℕ := {41}
+  let B : Matrix (Fin 10) (↥H ⊕ Fin 10) F2 :=
     fun i r => match r with
     | Sum.inr j => (![![0,0,1,1,0,1,1,0,0,0],![0,0,1,0,0,1,0,1,0,1],![0,1,0,0,0,1,1,1,1,0],![0,0,0,0,0,0,1,1,0,1],![0,1,1,0,1,0,1,0,0,0],![0,0,0,0,0,0,0,1,1,1],![0,1,1,1,1,1,1,0,1,1],![0,0,0,0,1,0,1,0,0,1],![0,0,1,0,1,0,0,1,0,0],![0,0,1,1,1,0,0,1,1,1]] : Fin 10 → Fin 10 → F2) i j
     | Sum.inl q => if q.1 = 41 then (![0,0,1,1,1,0,1,0,0,1] : Fin 10 → F2) i else 0
   have hprod : primeProd univ p = 78113032998 := by decide
   rw [← hprod]
   intro f hf
-  exact certify_old p Q 2 0 B (by decide) (by decide) (by decide)
-    (by decide) (by decide) (by decide) (by decide) hf
+  exact certify_old p Q 2 0 H B
+    (by simp only [highTwoAdicComplement, normOneOrder, evalJ_spec]; decide +kernel)
+    (by decide) (by decide) (by decide) (by decide)
+    (by apply matrix_ok; simp only [combinedMatrix, externalEntry, internalEntry,
+          internalDiag, charBit, evalJ_spec]; decide +kernel)
+    (by decide)
+    (by apply short_of_powers; simp only [normOneOrder, evalJ_spec]; decide +kernel) hf
 
 #print axioms no_branch_78113032998
 
@@ -571,15 +787,21 @@ theorem no_branch_82474996890 :
         IndexBounds.OddExternalSmooth 82474996890 (f^n).y {7, 17, 31} := by
   let p : Fin 10 → ℕ := ![2,3,5,11,13,19,23,29,37,41]
   let Q : Finset ℕ := {7, 17, 31}
-  let B : Matrix (Fin 10) (↥(highTwoAdicComplement p Q 2) ⊕ Fin 10) F2 :=
+  let H : Finset ℕ := {7}
+  let B : Matrix (Fin 10) (↥H ⊕ Fin 10) F2 :=
     fun i r => match r with
     | Sum.inr j => (![![0,1,0,1,1,0,0,1,1,1],![0,1,0,0,1,0,1,0,0,1],![0,1,0,0,0,0,1,1,0,1],![0,0,0,0,0,0,1,1,1,1],![0,1,0,0,0,1,1,0,0,0],![0,1,1,1,0,1,0,0,0,1],![0,1,1,0,1,0,0,0,1,0],![0,1,0,0,0,0,0,0,1,1],![0,1,0,1,1,1,1,0,0,1],![0,0,1,1,1,0,1,1,0,1]] : Fin 10 → Fin 10 → F2) i j
     | Sum.inl q => if q.1 = 7 then (![1,1,1,0,0,0,0,0,1,1] : Fin 10 → F2) i else 0
   have hprod : primeProd univ p = 82474996890 := by decide
   rw [← hprod]
   intro f hf
-  exact certify_old p Q 2 0 B (by decide) (by decide) (by decide)
-    (by decide) (by decide) (by decide) (by decide) hf
+  exact certify_old p Q 2 0 H B
+    (by simp only [highTwoAdicComplement, normOneOrder, evalJ_spec]; decide +kernel)
+    (by decide) (by decide) (by decide) (by decide)
+    (by apply matrix_ok; simp only [combinedMatrix, externalEntry, internalEntry,
+          internalDiag, charBit, evalJ_spec]; decide +kernel)
+    (by decide)
+    (by apply short_of_powers; simp only [normOneOrder, evalJ_spec]; decide +kernel) hf
 
 #print axioms no_branch_82474996890
 
@@ -589,15 +811,21 @@ theorem no_branch_85631934570 :
         IndexBounds.OddExternalSmooth 85631934570 (f^n).y {11, 17, 19} := by
   let p : Fin 10 → ℕ := ![2,3,5,7,13,23,29,31,37,41]
   let Q : Finset ℕ := {11, 17, 19}
-  let B : Matrix (Fin 10) (↥(highTwoAdicComplement p Q 3) ⊕ Fin 10) F2 :=
+  let H : Finset ℕ := {17}
+  let B : Matrix (Fin 10) (↥H ⊕ Fin 10) F2 :=
     fun i r => match r with
     | Sum.inr j => (![![0,1,1,1,1,0,1,1,1,0],![0,1,1,0,1,1,0,1,1,1],![0,0,1,1,1,1,0,1,0,1],![0,1,1,1,1,1,0,0,1,1],![0,0,1,1,0,1,1,1,0,0],![0,0,1,1,1,0,0,0,0,0],![0,0,1,0,0,1,1,0,0,1],![0,1,1,0,1,1,1,1,0,0],![0,1,0,0,0,1,0,1,1,0],![0,0,0,1,1,0,0,0,1,0]] : Fin 10 → Fin 10 → F2) i j
     | Sum.inl q => if q.1 = 17 then (![0,0,0,1,0,0,1,1,1,1] : Fin 10 → F2) i else 0
   have hprod : primeProd univ p = 85631934570 := by decide
   rw [← hprod]
   intro f hf
-  exact certify_old p Q 3 1 B (by decide) (by decide) (by decide)
-    (by decide) (by decide) (by decide) (by decide) hf
+  exact certify_old p Q 3 1 H B
+    (by simp only [highTwoAdicComplement, normOneOrder, evalJ_spec]; decide +kernel)
+    (by decide) (by decide) (by decide) (by decide)
+    (by apply matrix_ok; simp only [combinedMatrix, externalEntry, internalEntry,
+          internalDiag, charBit, evalJ_spec]; decide +kernel)
+    (by decide)
+    (by apply short_of_powers; simp only [normOneOrder, evalJ_spec]; decide +kernel) hf
 
 #print axioms no_branch_85631934570
 
@@ -607,15 +835,21 @@ theorem no_branch_88419140810 :
         IndexBounds.OddExternalSmooth 88419140810 (f^n).y {3, 31, 37} := by
   let p : Fin 10 → ℕ := ![2,5,7,11,13,17,19,23,29,41]
   let Q : Finset ℕ := {3, 31, 37}
-  let B : Matrix (Fin 10) (↥(highTwoAdicComplement p Q 4) ⊕ Fin 10) F2 :=
+  let H : Finset ℕ := {31}
+  let B : Matrix (Fin 10) (↥H ⊕ Fin 10) F2 :=
     fun i r => match r with
     | Sum.inr j => (![![0,1,0,1,0,0,0,1,1,1],![0,0,1,1,1,1,0,0,0,1],![0,1,1,1,1,0,1,1,0,1],![0,1,1,1,0,0,0,0,0,0],![0,0,0,1,1,0,1,1,1,1],![0,1,1,0,1,0,0,1,0,1],![0,1,0,1,1,1,1,1,0,1],![0,0,1,0,0,1,0,0,0,1],![0,0,1,0,0,1,1,0,1,1],![0,0,1,1,0,0,0,1,1,0]] : Fin 10 → Fin 10 → F2) i j
     | Sum.inl q => if q.1 = 31 then (![1,1,1,1,0,1,0,0,1,0] : Fin 10 → F2) i else 0
   have hprod : primeProd univ p = 88419140810 := by decide
   rw [← hprod]
   intro f hf
-  exact certify_old p Q 4 0 B (by decide) (by decide) (by decide)
-    (by decide) (by decide) (by decide) (by decide) hf
+  exact certify_old p Q 4 0 H B
+    (by simp only [highTwoAdicComplement, normOneOrder, evalJ_spec]; decide +kernel)
+    (by decide) (by decide) (by decide) (by decide)
+    (by apply matrix_ok; simp only [combinedMatrix, externalEntry, internalEntry,
+          internalDiag, charBit, evalJ_spec]; decide +kernel)
+    (by decide)
+    (by apply short_of_powers; simp only [normOneOrder, evalJ_spec]; decide +kernel) hf
 
 #print axioms no_branch_88419140810
 
@@ -625,15 +859,21 @@ theorem no_branch_103310785578 :
         IndexBounds.OddExternalSmooth 103310785578 (f^n).y {5, 19, 31} := by
   let p : Fin 10 → ℕ := ![2,3,7,11,13,17,23,29,37,41]
   let Q : Finset ℕ := {5, 19, 31}
-  let B : Matrix (Fin 10) (↥(highTwoAdicComplement p Q 4) ⊕ Fin 10) F2 :=
+  let H : Finset ℕ := {31}
+  let B : Matrix (Fin 10) (↥H ⊕ Fin 10) F2 :=
     fun i r => match r with
     | Sum.inr j => (![![0,0,1,0,0,1,1,0,1,1],![0,0,0,1,1,1,1,1,1,0],![0,1,1,1,0,0,0,1,1,1],![0,0,1,1,1,0,0,1,1,1],![0,1,0,1,1,1,0,0,1,1],![0,0,1,1,1,0,1,1,1,0],![0,1,1,0,0,0,1,0,1,0],![0,0,1,1,0,0,0,0,1,0],![0,0,0,1,0,0,1,1,0,0],![0,0,1,0,1,0,0,1,0,0]] : Fin 10 → Fin 10 → F2) i j
     | Sum.inl q => if q.1 = 31 then (![1,1,0,1,1,0,0,1,1,0] : Fin 10 → F2) i else 0
   have hprod : primeProd univ p = 103310785578 := by decide
   rw [← hprod]
   intro f hf
-  exact certify_old p Q 4 0 B (by decide) (by decide) (by decide)
-    (by decide) (by decide) (by decide) (by decide) hf
+  exact certify_old p Q 4 0 H B
+    (by simp only [highTwoAdicComplement, normOneOrder, evalJ_spec]; decide +kernel)
+    (by decide) (by decide) (by decide) (by decide)
+    (by apply matrix_ok; simp only [combinedMatrix, externalEntry, internalEntry,
+          internalDiag, charBit, evalJ_spec]; decide +kernel)
+    (by decide)
+    (by apply short_of_powers; simp only [normOneOrder, evalJ_spec]; decide +kernel) hf
 
 #print axioms no_branch_103310785578
 
@@ -643,15 +883,21 @@ theorem no_branch_125154365910 :
         IndexBounds.OddExternalSmooth 125154365910 (f^n).y {11, 13, 17} := by
   let p : Fin 10 → ℕ := ![2,3,5,7,19,23,29,31,37,41]
   let Q : Finset ℕ := {11, 13, 17}
-  let B : Matrix (Fin 10) (↥(highTwoAdicComplement p Q 3) ⊕ Fin 10) F2 :=
+  let H : Finset ℕ := {17}
+  let B : Matrix (Fin 10) (↥H ⊕ Fin 10) F2 :=
     fun i r => match r with
     | Sum.inr j => (![![0,0,1,1,0,1,1,1,1,0],![0,1,0,0,1,1,1,0,1,0],![0,0,0,1,1,1,1,0,0,0],![0,0,0,1,1,0,0,1,1,1],![0,1,0,1,1,1,0,1,0,0],![0,1,1,0,0,1,0,1,0,1],![0,0,0,0,1,0,1,0,0,0],![0,0,0,1,1,0,1,1,0,1],![0,0,1,1,1,0,1,1,1,0],![0,0,0,0,0,1,1,0,1,1]] : Fin 10 → Fin 10 → F2) i j
     | Sum.inl q => if q.1 = 17 then (![0,1,1,0,1,1,0,1,1,0] : Fin 10 → F2) i else 0
   have hprod : primeProd univ p = 125154365910 := by decide
   rw [← hprod]
   intro f hf
-  exact certify_old p Q 3 0 B (by decide) (by decide) (by decide)
-    (by decide) (by decide) (by decide) (by decide) hf
+  exact certify_old p Q 3 0 H B
+    (by simp only [highTwoAdicComplement, normOneOrder, evalJ_spec]; decide +kernel)
+    (by decide) (by decide) (by decide) (by decide)
+    (by apply matrix_ok; simp only [combinedMatrix, externalEntry, internalEntry,
+          internalDiag, charBit, evalJ_spec]; decide +kernel)
+    (by decide)
+    (by apply short_of_powers; simp only [normOneOrder, evalJ_spec]; decide +kernel) hf
 
 #print axioms no_branch_125154365910
 
@@ -661,15 +907,21 @@ theorem no_branch_137669802501 :
         IndexBounds.OddExternalSmooth 137669802501 (f^n).y {5, 13, 17} := by
   let p : Fin 9 → ℕ := ![3,7,11,19,23,29,31,37,41]
   let Q : Finset ℕ := {5, 13, 17}
-  let B : Matrix (Fin 9) (↥(highTwoAdicComplement p Q 3) ⊕ Fin 9) F2 :=
+  let H : Finset ℕ := {17}
+  let B : Matrix (Fin 9) (↥H ⊕ Fin 9) F2 :=
     fun i r => match r with
     | Sum.inr j => (![![1,1,0,1,1,1,1,1,0],![0,0,1,1,0,0,1,1,0],![1,1,1,1,0,0,1,0,0],![1,0,0,1,1,1,0,1,0],![1,1,0,1,0,0,0,1,0],![0,1,1,1,1,0,1,1,0],![0,0,1,1,0,1,1,0,0],![1,0,0,0,0,1,0,1,0],![0,0,0,0,0,1,1,1,0]] : Fin 9 → Fin 9 → F2) i j
     | Sum.inl q => if q.1 = 17 then (![0,0,0,1,1,1,1,0,0] : Fin 9 → F2) i else 0
   have hprod : primeProd univ p = 137669802501 := by decide
   rw [← hprod]
   intro f hf
-  exact certify_old p Q 3 1 B (by decide) (by decide) (by decide)
-    (by decide) (by decide) (by decide) (by decide) hf
+  exact certify_old p Q 3 1 H B
+    (by simp only [highTwoAdicComplement, normOneOrder, evalJ_spec]; decide +kernel)
+    (by decide) (by decide) (by decide) (by decide)
+    (by apply matrix_ok; simp only [combinedMatrix, externalEntry, internalEntry,
+          internalDiag, charBit, evalJ_spec]; decide +kernel)
+    (by decide)
+    (by apply short_of_powers; simp only [normOneOrder, evalJ_spec]; decide +kernel) hf
 
 #print axioms no_branch_137669802501
 
@@ -679,15 +931,21 @@ theorem no_branch_140207494713 :
         IndexBounds.OddExternalSmooth 140207494713 (f^n).y {5, 7, 31} := by
   let p : Fin 9 → ℕ := ![3,11,13,17,19,23,29,37,41]
   let Q : Finset ℕ := {5, 7, 31}
-  let B : Matrix (Fin 9) (↥(highTwoAdicComplement p Q 4) ⊕ Fin 9) F2 :=
+  let H : Finset ℕ := {31}
+  let B : Matrix (Fin 9) (↥H ⊕ Fin 9) F2 :=
     fun i r => match r with
     | Sum.inr j => (![![1,1,1,1,0,1,0,1,0],![0,0,1,0,1,1,0,0,0],![1,0,1,0,0,0,0,1,0],![1,1,0,1,0,1,1,1,0],![1,1,0,1,1,0,0,0,0],![1,0,0,1,0,1,0,1,0],![1,0,0,0,1,0,0,0,0],![1,0,1,1,0,0,1,0,0],![0,1,1,0,0,1,1,0,0]] : Fin 9 → Fin 9 → F2) i j
     | Sum.inl q => if q.1 = 31 then (![0,1,0,0,0,1,1,0,1] : Fin 9 → F2) i else 0
   have hprod : primeProd univ p = 140207494713 := by decide
   rw [← hprod]
   intro f hf
-  exact certify_old p Q 4 0 B (by decide) (by decide) (by decide)
-    (by decide) (by decide) (by decide) (by decide) hf
+  exact certify_old p Q 4 0 H B
+    (by simp only [highTwoAdicComplement, normOneOrder, evalJ_spec]; decide +kernel)
+    (by decide) (by decide) (by decide) (by decide)
+    (by apply matrix_ok; simp only [combinedMatrix, externalEntry, internalEntry,
+          internalDiag, charBit, evalJ_spec]; decide +kernel)
+    (by decide)
+    (by apply short_of_powers; simp only [normOneOrder, evalJ_spec]; decide +kernel) hf
 
 #print axioms no_branch_140207494713
 
@@ -697,15 +955,21 @@ theorem no_branch_142239487390 :
         IndexBounds.OddExternalSmooth 142239487390 (f^n).y {3, 23, 31} := by
   let p : Fin 10 → ℕ := ![2,5,7,11,13,17,19,29,37,41]
   let Q : Finset ℕ := {3, 23, 31}
-  let B : Matrix (Fin 10) (↥(highTwoAdicComplement p Q 4) ⊕ Fin 10) F2 :=
+  let H : Finset ℕ := {31}
+  let B : Matrix (Fin 10) (↥H ⊕ Fin 10) F2 :=
     fun i r => match r with
     | Sum.inr j => (![![0,1,1,0,1,1,0,1,0,1],![0,0,0,1,1,1,1,0,1,1],![0,0,0,0,0,0,1,1,0,1],![0,1,1,1,0,0,0,0,0,0],![0,0,0,0,0,1,1,0,1,1],![0,0,0,1,0,0,1,0,0,1],![0,0,1,0,0,1,1,1,0,1],![0,1,0,0,0,0,0,0,1,1],![0,0,1,0,0,1,0,0,0,1],![0,0,0,0,1,1,0,1,0,0]] : Fin 10 → Fin 10 → F2) i j
     | Sum.inl q => if q.1 = 31 then (![0,1,0,1,0,1,1,1,0,1] : Fin 10 → F2) i else 0
   have hprod : primeProd univ p = 142239487390 := by decide
   rw [← hprod]
   intro f hf
-  exact certify_old p Q 4 0 B (by decide) (by decide) (by decide)
-    (by decide) (by decide) (by decide) (by decide) hf
+  exact certify_old p Q 4 0 H B
+    (by simp only [highTwoAdicComplement, normOneOrder, evalJ_spec]; decide +kernel)
+    (by decide) (by decide) (by decide) (by decide)
+    (by apply matrix_ok; simp only [combinedMatrix, externalEntry, internalEntry,
+          internalDiag, charBit, evalJ_spec]; decide +kernel)
+    (by decide)
+    (by apply short_of_powers; simp only [normOneOrder, evalJ_spec]; decide +kernel) hf
 
 #print axioms no_branch_142239487390
 
@@ -715,15 +979,21 @@ theorem no_branch_196671146430 :
         IndexBounds.OddExternalSmooth 196671146430 (f^n).y {7, 13, 17} := by
   let p : Fin 10 → ℕ := ![2,3,5,11,19,23,29,31,37,41]
   let Q : Finset ℕ := {7, 13, 17}
-  let B : Matrix (Fin 10) (↥(highTwoAdicComplement p Q 3) ⊕ Fin 10) F2 :=
+  let H : Finset ℕ := {17}
+  let B : Matrix (Fin 10) (↥H ⊕ Fin 10) F2 :=
     fun i r => match r with
     | Sum.inr j => (![![0,1,1,0,0,1,0,1,1,0],![0,0,1,1,0,1,1,1,1,0],![0,0,0,0,1,1,1,1,0,1],![0,0,0,0,1,0,1,0,0,0],![0,1,1,1,0,0,1,1,0,1],![0,0,0,1,1,0,1,1,1,0],![0,1,0,0,1,1,1,0,1,0],![0,1,0,0,1,1,0,0,0,0],![0,1,1,0,1,0,0,1,1,0],![0,1,0,0,0,0,1,0,0,1]] : Fin 10 → Fin 10 → F2) i j
     | Sum.inl q => if q.1 = 17 then (![1,0,0,0,1,1,1,0,0,1] : Fin 10 → F2) i else 0
   have hprod : primeProd univ p = 196671146430 := by decide
   rw [← hprod]
   intro f hf
-  exact certify_old p Q 3 0 B (by decide) (by decide) (by decide)
-    (by decide) (by decide) (by decide) (by decide) hf
+  exact certify_old p Q 3 0 H B
+    (by simp only [highTwoAdicComplement, normOneOrder, evalJ_spec]; decide +kernel)
+    (by decide) (by decide) (by decide) (by decide)
+    (by apply matrix_ok; simp only [combinedMatrix, externalEntry, internalEntry,
+          internalDiag, charBit, evalJ_spec]; decide +kernel)
+    (by decide)
+    (by apply short_of_powers; simp only [normOneOrder, evalJ_spec]; decide +kernel) hf
 
 #print axioms no_branch_196671146430
 
@@ -733,15 +1003,21 @@ theorem no_branch_218257003965 :
         IndexBounds.OddExternalSmooth 218257003965 (f^n).y {17, 41} := by
   let p : Fin 10 → ℕ := ![3,5,7,11,13,19,23,29,31,37]
   let Q : Finset ℕ := {17, 41}
-  let B : Matrix (Fin 10) (↥(highTwoAdicComplement p Q 3) ⊕ Fin 10) F2 :=
+  let H : Finset ℕ := {17}
+  let B : Matrix (Fin 10) (↥H ⊕ Fin 10) F2 :=
     fun i r => match r with
     | Sum.inr j => (![![0,1,1,1,0,0,0,0,1,0],![0,1,1,0,1,1,0,0,1,0],![1,0,0,0,1,1,0,1,1,0],![0,0,1,1,0,0,1,1,0,0],![1,1,1,0,0,0,0,1,1,0],![1,1,0,1,0,1,1,1,1,0],![0,0,1,1,0,1,1,1,1,0],![1,0,0,1,1,0,0,0,1,0],![0,0,0,0,1,0,1,0,0,0],![0,0,0,0,0,1,1,1,1,0]] : Fin 10 → Fin 10 → F2) i j
     | Sum.inl q => if q.1 = 17 then (![0,0,0,0,1,1,0,0,0,1] : Fin 10 → F2) i else 0
   have hprod : primeProd univ p = 218257003965 := by decide
   rw [← hprod]
   intro f hf
-  exact certify_old p Q 3 0 B (by decide) (by decide) (by decide)
-    (by decide) (by decide) (by decide) (by decide) hf
+  exact certify_old p Q 3 0 H B
+    (by simp only [highTwoAdicComplement, normOneOrder, evalJ_spec]; decide +kernel)
+    (by decide) (by decide) (by decide) (by decide)
+    (by apply matrix_ok; simp only [combinedMatrix, externalEntry, internalEntry,
+          internalDiag, charBit, evalJ_spec]; decide +kernel)
+    (by decide)
+    (by apply short_of_powers; simp only [normOneOrder, evalJ_spec]; decide +kernel) hf
 
 #print axioms no_branch_218257003965
 
@@ -751,15 +1027,21 @@ theorem no_branch_251654477690 :
         IndexBounds.OddExternalSmooth 251654477690 (f^n).y {3, 13, 31} := by
   let p : Fin 10 → ℕ := ![2,5,7,11,17,19,23,29,37,41]
   let Q : Finset ℕ := {3, 13, 31}
-  let B : Matrix (Fin 10) (↥(highTwoAdicComplement p Q 4) ⊕ Fin 10) F2 :=
+  let H : Finset ℕ := {31}
+  let B : Matrix (Fin 10) (↥H ⊕ Fin 10) F2 :=
     fun i r => match r with
     | Sum.inr j => (![![0,0,0,1,0,0,0,0,0,1],![0,1,0,1,1,1,0,0,1,1],![0,1,1,1,0,0,0,0,0,0],![0,0,0,0,0,0,1,1,1,1],![0,1,1,1,1,0,0,1,1,0],![0,1,0,1,0,0,0,1,1,0],![0,0,0,1,1,0,1,1,0,1],![0,1,1,1,1,1,1,1,0,1],![0,0,0,1,1,1,1,0,0,1],![0,0,1,0,0,1,0,0,1,1]] : Fin 10 → Fin 10 → F2) i j
     | Sum.inl q => if q.1 = 31 then (![0,1,1,0,1,0,1,1,0,1] : Fin 10 → F2) i else 0
   have hprod : primeProd univ p = 251654477690 := by decide
   rw [← hprod]
   intro f hf
-  exact certify_old p Q 4 0 B (by decide) (by decide) (by decide)
-    (by decide) (by decide) (by decide) (by decide) hf
+  exact certify_old p Q 4 0 H B
+    (by simp only [highTwoAdicComplement, normOneOrder, evalJ_spec]; decide +kernel)
+    (by decide) (by decide) (by decide) (by decide)
+    (by apply matrix_ok; simp only [combinedMatrix, externalEntry, internalEntry,
+          internalDiag, charBit, evalJ_spec]; decide +kernel)
+    (by decide)
+    (by apply short_of_powers; simp only [normOneOrder, evalJ_spec]; decide +kernel) hf
 
 #print axioms no_branch_251654477690
 
@@ -769,15 +1051,21 @@ theorem no_branch_275339605002 :
         IndexBounds.OddExternalSmooth 275339605002 (f^n).y {5, 13, 17} := by
   let p : Fin 10 → ℕ := ![2,3,7,11,19,23,29,31,37,41]
   let Q : Finset ℕ := {5, 13, 17}
-  let B : Matrix (Fin 10) (↥(highTwoAdicComplement p Q 3) ⊕ Fin 10) F2 :=
+  let H : Finset ℕ := {17}
+  let B : Matrix (Fin 10) (↥H ⊕ Fin 10) F2 :=
     fun i r => match r with
     | Sum.inr j => (![![0,1,0,1,1,0,0,0,0,0],![0,1,0,0,0,0,1,0,0,1],![0,1,1,1,1,1,0,0,1,1],![0,0,0,0,1,0,1,0,0,0],![0,1,1,0,0,0,1,1,0,1],![0,1,0,0,0,1,0,1,1,0],![0,1,0,1,1,0,0,0,1,1],![0,1,1,1,0,0,1,0,1,0],![0,1,0,1,0,1,0,0,0,0],![0,0,0,0,1,1,1,1,0,1]] : Fin 10 → Fin 10 → F2) i j
     | Sum.inl q => if q.1 = 17 then (![1,1,1,0,0,1,0,0,0,0] : Fin 10 → F2) i else 0
   have hprod : primeProd univ p = 275339605002 := by decide
   rw [← hprod]
   intro f hf
-  exact certify_old p Q 3 0 B (by decide) (by decide) (by decide)
-    (by decide) (by decide) (by decide) (by decide) hf
+  exact certify_old p Q 3 0 H B
+    (by simp only [highTwoAdicComplement, normOneOrder, evalJ_spec]; decide +kernel)
+    (by decide) (by decide) (by decide) (by decide)
+    (by apply matrix_ok; simp only [combinedMatrix, externalEntry, internalEntry,
+          internalDiag, charBit, evalJ_spec]; decide +kernel)
+    (by decide)
+    (by apply short_of_powers; simp only [normOneOrder, evalJ_spec]; decide +kernel) hf
 
 #print axioms no_branch_275339605002
 
@@ -787,15 +1075,21 @@ theorem no_branch_348112429665 :
         IndexBounds.OddExternalSmooth 348112429665 (f^n).y {19, 23} := by
   let p : Fin 10 → ℕ := ![3,5,7,11,13,17,29,31,37,41]
   let Q : Finset ℕ := {19, 23}
-  let B : Matrix (Fin 10) (↥(highTwoAdicComplement p Q 2) ⊕ Fin 10) F2 :=
+  let H : Finset ℕ := {23}
+  let B : Matrix (Fin 10) (↥H ⊕ Fin 10) F2 :=
     fun i r => match r with
     | Sum.inr j => (![![1,0,1,0,0,0,0,0,1,0],![1,0,1,1,1,0,0,1,1,0],![1,1,0,0,1,0,0,1,0,0],![0,0,0,1,1,0,0,0,1,0],![1,1,1,1,1,0,0,0,0,0],![1,1,0,1,1,0,1,0,0,0],![1,0,1,0,1,1,0,0,1,0],![1,0,0,0,0,1,0,1,1,0],![1,0,1,1,0,0,1,0,0,0],![0,1,0,1,0,1,1,1,1,0]] : Fin 10 → Fin 10 → F2) i j
     | Sum.inl q => if q.1 = 23 then (![1,1,1,0,0,1,1,1,0,1] : Fin 10 → F2) i else 0
   have hprod : primeProd univ p = 348112429665 := by decide
   rw [← hprod]
   intro f hf
-  exact certify_old p Q 2 0 B (by decide) (by decide) (by decide)
-    (by decide) (by decide) (by decide) (by decide) hf
+  exact certify_old p Q 2 0 H B
+    (by simp only [highTwoAdicComplement, normOneOrder, evalJ_spec]; decide +kernel)
+    (by decide) (by decide) (by decide) (by decide)
+    (by apply matrix_ok; simp only [combinedMatrix, externalEntry, internalEntry,
+          internalDiag, charBit, evalJ_spec]; decide +kernel)
+    (by decide)
+    (by apply short_of_powers; simp only [normOneOrder, evalJ_spec]; decide +kernel) hf
 
 #print axioms no_branch_348112429665
 
@@ -805,15 +1099,21 @@ theorem no_branch_353368482610 :
         IndexBounds.OddExternalSmooth 353368482610 (f^n).y {3, 7, 41} := by
   let p : Fin 10 → ℕ := ![2,5,11,13,17,19,23,29,31,37]
   let Q : Finset ℕ := {3, 7, 41}
-  let B : Matrix (Fin 10) (↥(highTwoAdicComplement p Q 2) ⊕ Fin 10) F2 :=
+  let H : Finset ℕ := {7}
+  let B : Matrix (Fin 10) (↥H ⊕ Fin 10) F2 :=
     fun i r => match r with
     | Sum.inr j => (![![0,1,0,0,0,1,0,1,1,0],![0,1,0,1,0,1,1,0,0,1],![0,1,1,0,0,0,0,0,1,0],![0,0,0,1,1,0,0,1,1,0],![0,1,0,0,0,1,1,1,0,1],![0,0,0,1,1,0,0,0,0,1],![0,1,1,0,0,1,1,0,1,1],![0,0,1,0,0,0,1,1,0,0],![0,0,0,1,0,0,0,0,1,1],![0,1,1,0,1,0,1,1,1,1]] : Fin 10 → Fin 10 → F2) i j
     | Sum.inl q => if q.1 = 7 then (![1,1,1,0,1,1,1,1,0,0] : Fin 10 → F2) i else 0
   have hprod : primeProd univ p = 353368482610 := by decide
   rw [← hprod]
   intro f hf
-  exact certify_old p Q 2 0 B (by decide) (by decide) (by decide)
-    (by decide) (by decide) (by decide) (by decide) hf
+  exact certify_old p Q 2 0 H B
+    (by simp only [highTwoAdicComplement, normOneOrder, evalJ_spec]; decide +kernel)
+    (by decide) (by decide) (by decide) (by decide)
+    (by apply matrix_ok; simp only [combinedMatrix, externalEntry, internalEntry,
+          internalDiag, charBit, evalJ_spec]; decide +kernel)
+    (by decide)
+    (by apply short_of_powers; simp only [normOneOrder, evalJ_spec]; decide +kernel) hf
 
 #print axioms no_branch_353368482610
 
@@ -823,15 +1123,21 @@ theorem no_branch_357520873710 :
         IndexBounds.OddExternalSmooth 357520873710 (f^n).y {23, 37} := by
   let p : Fin 11 → ℕ := ![2,3,5,7,11,13,17,19,29,31,41]
   let Q : Finset ℕ := {23, 37}
-  let B : Matrix (Fin 11) (↥(highTwoAdicComplement p Q 2) ⊕ Fin 11) F2 :=
+  let H : Finset ℕ := {23}
+  let B : Matrix (Fin 11) (↥H ⊕ Fin 11) F2 :=
     fun i r => match r with
     | Sum.inr j => (![![0,1,0,0,0,0,0,1,1,0,1],![0,1,1,0,0,1,0,0,1,1,1],![0,1,0,1,1,0,1,1,1,1,0],![0,1,1,1,0,0,1,0,0,1,1],![0,0,1,0,1,1,0,1,0,1,1],![0,1,0,0,0,0,1,0,1,0,1],![0,1,1,0,1,1,1,0,0,1,0],![0,1,1,0,1,0,1,0,1,0,0],![0,1,1,0,0,1,0,1,0,0,1],![0,1,1,1,0,0,0,1,1,1,0],![0,0,0,1,1,0,0,0,1,0,0]] : Fin 11 → Fin 11 → F2) i j
     | Sum.inl q => if q.1 = 23 then (![1,1,0,0,0,0,0,1,1,1,1] : Fin 11 → F2) i else 0
   have hprod : primeProd univ p = 357520873710 := by decide
   rw [← hprod]
   intro f hf
-  exact certify_old p Q 2 0 B (by decide) (by decide) (by decide)
-    (by decide) (by decide) (by decide) (by decide) hf
+  exact certify_old p Q 2 0 H B
+    (by simp only [highTwoAdicComplement, normOneOrder, evalJ_spec]; decide +kernel)
+    (by decide) (by decide) (by decide) (by decide)
+    (by apply matrix_ok; simp only [combinedMatrix, externalEntry, internalEntry,
+          internalDiag, charBit, evalJ_spec]; decide +kernel)
+    (by decide)
+    (by apply short_of_powers; simp only [normOneOrder, evalJ_spec]; decide +kernel) hf
 
 #print axioms no_branch_357520873710
 
@@ -841,15 +1147,21 @@ theorem no_branch_390565164990 :
         IndexBounds.OddExternalSmooth 390565164990 (f^n).y {19, 41} := by
   let p : Fin 11 → ℕ := ![2,3,5,7,11,13,17,23,29,31,37]
   let Q : Finset ℕ := {19, 41}
-  let B : Matrix (Fin 11) (↥(highTwoAdicComplement p Q 2) ⊕ Fin 11) F2 :=
+  let H : Finset ℕ := {41}
+  let B : Matrix (Fin 11) (↥H ⊕ Fin 11) F2 :=
     fun i r => match r with
     | Sum.inr j => (![![0,0,0,1,1,0,1,1,1,0,1],![0,1,0,0,0,0,1,1,0,1,1],![0,0,1,0,0,0,1,1,1,0,0],![0,1,0,1,0,0,0,1,0,0,1],![0,1,0,1,0,0,0,0,1,1,0],![0,1,1,0,1,1,1,0,0,1,0],![0,0,1,1,0,1,0,1,0,1,0],![0,1,0,0,0,1,1,1,0,1,0],![0,0,0,1,1,0,0,1,1,0,0],![0,0,1,0,1,0,1,1,1,1,1],![0,0,0,1,0,1,1,0,0,0,1]] : Fin 11 → Fin 11 → F2) i j
     | Sum.inl q => if q.1 = 41 then (![1,0,1,0,0,0,1,1,0,0,0] : Fin 11 → F2) i else 0
   have hprod : primeProd univ p = 390565164990 := by decide
   rw [← hprod]
   intro f hf
-  exact certify_old p Q 2 0 B (by decide) (by decide) (by decide)
-    (by decide) (by decide) (by decide) (by decide) hf
+  exact certify_old p Q 2 0 H B
+    (by simp only [highTwoAdicComplement, normOneOrder, evalJ_spec]; decide +kernel)
+    (by decide) (by decide) (by decide) (by decide)
+    (by apply matrix_ok; simp only [combinedMatrix, externalEntry, internalEntry,
+          internalDiag, charBit, evalJ_spec]; decide +kernel)
+    (by decide)
+    (by apply short_of_powers; simp only [normOneOrder, evalJ_spec]; decide +kernel) hf
 
 #print axioms no_branch_390565164990
 
@@ -859,15 +1171,21 @@ theorem no_branch_436514007930 :
         IndexBounds.OddExternalSmooth 436514007930 (f^n).y {17, 41} := by
   let p : Fin 11 → ℕ := ![2,3,5,7,11,13,19,23,29,31,37]
   let Q : Finset ℕ := {17, 41}
-  let B : Matrix (Fin 11) (↥(highTwoAdicComplement p Q 3) ⊕ Fin 11) F2 :=
+  let H : Finset ℕ := {17}
+  let B : Matrix (Fin 11) (↥H ⊕ Fin 11) F2 :=
     fun i r => match r with
     | Sum.inr j => (![![0,1,0,0,1,0,1,0,0,0,0],![0,0,0,0,0,1,0,0,1,1,0],![0,0,1,0,1,0,0,1,1,1,1],![0,0,1,0,0,1,1,1,1,1,0],![0,0,0,1,0,1,0,1,0,1,1],![0,0,0,0,1,1,1,0,0,1,1],![0,1,1,1,0,0,1,0,0,0,1],![0,0,1,0,1,1,1,1,0,0,0],![0,0,0,1,1,0,0,1,1,0,0],![0,1,0,0,0,0,0,1,0,1,1],![0,1,1,0,1,0,0,0,0,1,1]] : Fin 11 → Fin 11 → F2) i j
     | Sum.inl q => if q.1 = 17 then (![1,1,1,0,0,0,1,0,0,1,0] : Fin 11 → F2) i else 0
   have hprod : primeProd univ p = 436514007930 := by decide
   rw [← hprod]
   intro f hf
-  exact certify_old p Q 3 0 B (by decide) (by decide) (by decide)
-    (by decide) (by decide) (by decide) (by decide) hf
+  exact certify_old p Q 3 0 H B
+    (by simp only [highTwoAdicComplement, normOneOrder, evalJ_spec]; decide +kernel)
+    (by decide) (by decide) (by decide) (by decide)
+    (by apply matrix_ok; simp only [combinedMatrix, externalEntry, internalEntry,
+          internalDiag, charBit, evalJ_spec]; decide +kernel)
+    (by decide)
+    (by apply short_of_powers; simp only [normOneOrder, evalJ_spec]; decide +kernel) hf
 
 #print axioms no_branch_436514007930
 
@@ -877,15 +1195,21 @@ theorem no_branch_516553927890 :
         IndexBounds.OddExternalSmooth 516553927890 (f^n).y {19, 31} := by
   let p : Fin 11 → ℕ := ![2,3,5,7,11,13,17,23,29,37,41]
   let Q : Finset ℕ := {19, 31}
-  let B : Matrix (Fin 11) (↥(highTwoAdicComplement p Q 4) ⊕ Fin 11) F2 :=
+  let H : Finset ℕ := {31}
+  let B : Matrix (Fin 11) (↥H ⊕ Fin 11) F2 :=
     fun i r => match r with
     | Sum.inr j => (![![0,0,1,0,0,1,1,0,0,1,1],![0,0,1,1,1,0,0,0,0,0,0],![0,0,1,0,0,0,1,1,1,0,1],![0,0,1,0,1,0,1,0,0,0,0],![0,1,1,1,1,1,1,0,1,1,0],![0,0,1,0,1,0,0,0,1,1,0],![0,0,1,1,0,1,0,1,0,0,1],![0,1,1,0,1,0,0,1,0,1,1],![0,1,1,1,0,0,0,1,0,0,0],![0,1,0,0,0,0,1,1,0,1,0],![0,0,0,1,0,1,1,0,0,1,0]] : Fin 11 → Fin 11 → F2) i j
     | Sum.inl q => if q.1 = 31 then (![1,1,0,0,0,0,1,0,0,1,0] : Fin 11 → F2) i else 0
   have hprod : primeProd univ p = 516553927890 := by decide
   rw [← hprod]
   intro f hf
-  exact certify_old p Q 4 0 B (by decide) (by decide) (by decide)
-    (by decide) (by decide) (by decide) (by decide) hf
+  exact certify_old p Q 4 0 H B
+    (by simp only [highTwoAdicComplement, normOneOrder, evalJ_spec]; decide +kernel)
+    (by decide) (by decide) (by decide) (by decide)
+    (by apply matrix_ok; simp only [combinedMatrix, externalEntry, internalEntry,
+          internalDiag, charBit, evalJ_spec]; decide +kernel)
+    (by decide)
+    (by apply short_of_powers; simp only [normOneOrder, evalJ_spec]; decide +kernel) hf
 
 #print axioms no_branch_516553927890
 
@@ -895,15 +1219,21 @@ theorem no_branch_701037473565 :
         IndexBounds.OddExternalSmooth 701037473565 (f^n).y {7, 31} := by
   let p : Fin 10 → ℕ := ![3,5,11,13,17,19,23,29,37,41]
   let Q : Finset ℕ := {7, 31}
-  let B : Matrix (Fin 10) (↥(highTwoAdicComplement p Q 4) ⊕ Fin 10) F2 :=
+  let H : Finset ℕ := {31}
+  let B : Matrix (Fin 10) (↥H ⊕ Fin 10) F2 :=
     fun i r => match r with
     | Sum.inr j => (![![1,1,1,1,1,0,1,0,1,0],![1,1,1,0,0,0,1,0,0,0],![0,0,1,1,1,1,1,0,1,0],![1,1,1,1,0,0,0,1,1,0],![1,1,1,1,1,0,0,0,0,0],![1,0,1,0,1,1,1,0,1,0],![1,1,0,1,1,0,0,1,0,0],![1,0,0,1,1,1,0,0,1,0],![1,0,0,0,1,0,0,0,0,0],![0,0,0,1,1,0,1,1,1,0]] : Fin 10 → Fin 10 → F2) i j
     | Sum.inl q => if q.1 = 31 then (![0,0,0,1,1,1,0,1,0,0] : Fin 10 → F2) i else 0
   have hprod : primeProd univ p = 701037473565 := by decide
   rw [← hprod]
   intro f hf
-  exact certify_old p Q 4 0 B (by decide) (by decide) (by decide)
-    (by decide) (by decide) (by decide) (by decide) hf
+  exact certify_old p Q 4 0 H B
+    (by simp only [highTwoAdicComplement, normOneOrder, evalJ_spec]; decide +kernel)
+    (by decide) (by decide) (by decide) (by decide)
+    (by apply matrix_ok; simp only [combinedMatrix, externalEntry, internalEntry,
+          internalDiag, charBit, evalJ_spec]; decide +kernel)
+    (by decide)
+    (by apply short_of_powers; simp only [normOneOrder, evalJ_spec]; decide +kernel) hf
 
 #print axioms no_branch_701037473565
 
@@ -913,15 +1243,21 @@ theorem no_branch_852241634530 :
         IndexBounds.OddExternalSmooth 852241634530 (f^n).y {3, 7, 17} := by
   let p : Fin 10 → ℕ := ![2,5,11,13,19,23,29,31,37,41]
   let Q : Finset ℕ := {3, 7, 17}
-  let B : Matrix (Fin 10) (↥(highTwoAdicComplement p Q 2) ⊕ Fin 10) F2 :=
+  let H : Finset ℕ := {7}
+  let B : Matrix (Fin 10) (↥H ⊕ Fin 10) F2 :=
     fun i r => match r with
     | Sum.inr j => (![![0,1,1,0,1,0,1,0,1,1],![0,0,1,1,0,0,1,1,1,1],![0,0,1,1,0,1,1,0,1,0],![0,0,1,0,0,0,0,1,1,1],![0,0,0,0,1,0,1,0,0,1],![0,1,0,0,0,1,1,1,0,1],![0,0,0,1,1,1,0,1,0,1],![0,1,1,0,0,1,0,0,0,1],![0,1,0,0,1,1,0,0,0,1],![0,1,1,1,1,1,0,0,0,0]] : Fin 10 → Fin 10 → F2) i j
     | Sum.inl q => if q.1 = 7 then (![1,1,1,1,0,1,0,1,1,0] : Fin 10 → F2) i else 0
   have hprod : primeProd univ p = 852241634530 := by decide
   rw [← hprod]
   intro f hf
-  exact certify_old p Q 2 0 B (by decide) (by decide) (by decide)
-    (by decide) (by decide) (by decide) (by decide) hf
+  exact certify_old p Q 2 0 H B
+    (by simp only [highTwoAdicComplement, normOneOrder, evalJ_spec]; decide +kernel)
+    (by decide) (by decide) (by decide) (by decide)
+    (by apply matrix_ok; simp only [combinedMatrix, externalEntry, internalEntry,
+          internalDiag, charBit, evalJ_spec]; decide +kernel)
+    (by decide)
+    (by apply short_of_powers; simp only [normOneOrder, evalJ_spec]; decide +kernel) hf
 
 #print axioms no_branch_852241634530
 
@@ -931,15 +1267,21 @@ theorem no_branch_1060105447830 :
         IndexBounds.OddExternalSmooth 1060105447830 (f^n).y {7, 41} := by
   let p : Fin 11 → ℕ := ![2,3,5,11,13,17,19,23,29,31,37]
   let Q : Finset ℕ := {7, 41}
-  let B : Matrix (Fin 11) (↥(highTwoAdicComplement p Q 2) ⊕ Fin 11) F2 :=
+  let H : Finset ℕ := {41}
+  let B : Matrix (Fin 11) (↥H ⊕ Fin 11) F2 :=
     fun i r => match r with
     | Sum.inr j => (![![0,1,1,1,0,0,0,1,0,0,0],![0,0,0,0,1,0,0,0,0,1,1],![0,0,0,1,0,1,1,1,1,0,1],![0,1,1,0,1,0,0,1,0,1,1],![0,1,0,0,0,1,0,0,1,0,0],![0,0,1,0,1,1,1,1,0,1,1],![0,0,1,1,0,0,1,0,1,1,0],![0,1,0,1,0,0,0,0,1,1,1],![0,0,1,1,1,0,0,0,0,0,1],![0,1,0,1,0,1,1,1,0,1,1],![0,1,1,0,0,0,1,0,0,1,1]] : Fin 11 → Fin 11 → F2) i j
     | Sum.inl q => if q.1 = 41 then (![0,0,1,1,1,0,0,1,1,0,0] : Fin 11 → F2) i else 0
   have hprod : primeProd univ p = 1060105447830 := by decide
   rw [← hprod]
   intro f hf
-  exact certify_old p Q 2 0 B (by decide) (by decide) (by decide)
-    (by decide) (by decide) (by decide) (by decide) hf
+  exact certify_old p Q 2 0 H B
+    (by simp only [highTwoAdicComplement, normOneOrder, evalJ_spec]; decide +kernel)
+    (by decide) (by decide) (by decide) (by decide)
+    (by apply matrix_ok; simp only [combinedMatrix, externalEntry, internalEntry,
+          internalDiag, charBit, evalJ_spec]; decide +kernel)
+    (by decide)
+    (by apply short_of_powers; simp only [normOneOrder, evalJ_spec]; decide +kernel) hf
 
 #print axioms no_branch_1060105447830
 
@@ -949,15 +1291,21 @@ theorem no_branch_1789707432513 :
         IndexBounds.OddExternalSmooth 1789707432513 (f^n).y {5, 17} := by
   let p : Fin 10 → ℕ := ![3,7,11,13,19,23,29,31,37,41]
   let Q : Finset ℕ := {5, 17}
-  let B : Matrix (Fin 10) (↥(highTwoAdicComplement p Q 3) ⊕ Fin 10) F2 :=
+  let H : Finset ℕ := {17}
+  let B : Matrix (Fin 10) (↥H ⊕ Fin 10) F2 :=
     fun i r => match r with
     | Sum.inr j => (![![1,0,1,0,1,0,0,0,0,0],![1,0,1,1,1,0,1,0,0,0],![0,1,0,0,1,1,1,0,0,0],![1,0,0,0,0,0,1,0,1,0],![1,1,1,0,0,1,1,1,1,0],![1,0,0,1,1,0,0,1,0,0],![1,1,0,0,0,1,1,0,1,0],![1,0,1,1,0,1,0,0,1,0],![1,0,0,0,1,1,1,0,1,0],![0,0,1,1,1,0,0,1,1,0]] : Fin 10 → Fin 10 → F2) i j
     | Sum.inl q => if q.1 = 17 then (![1,1,1,0,0,1,1,1,1,0] : Fin 10 → F2) i else 0
   have hprod : primeProd univ p = 1789707432513 := by decide
   rw [← hprod]
   intro f hf
-  exact certify_old p Q 3 0 B (by decide) (by decide) (by decide)
-    (by decide) (by decide) (by decide) (by decide) hf
+  exact certify_old p Q 3 0 H B
+    (by simp only [highTwoAdicComplement, normOneOrder, evalJ_spec]; decide +kernel)
+    (by decide) (by decide) (by decide) (by decide)
+    (by apply matrix_ok; simp only [combinedMatrix, externalEntry, internalEntry,
+          internalDiag, charBit, evalJ_spec]; decide +kernel)
+    (by decide)
+    (by apply short_of_powers; simp only [normOneOrder, evalJ_spec]; decide +kernel) hf
 
 #print axioms no_branch_1789707432513
 
@@ -967,15 +1315,21 @@ theorem no_branch_2473579378270 :
         IndexBounds.OddExternalSmooth 2473579378270 (f^n).y {3, 41} := by
   let p : Fin 11 → ℕ := ![2,5,7,11,13,17,19,23,29,31,37]
   let Q : Finset ℕ := {3, 41}
-  let B : Matrix (Fin 11) (↥(highTwoAdicComplement p Q 2) ⊕ Fin 11) F2 :=
+  let H : Finset ℕ := {41}
+  let B : Matrix (Fin 11) (↥H ⊕ Fin 11) F2 :=
     fun i r => match r with
     | Sum.inr j => (![![0,0,0,1,0,0,0,0,0,0,0],![0,1,1,1,0,0,0,0,0,1,0],![0,0,0,0,0,0,1,0,1,0,0],![0,0,0,0,0,0,0,1,1,0,1],![0,1,1,1,0,1,1,0,1,0,0],![0,0,0,0,1,1,0,0,1,1,0],![0,1,0,1,0,1,1,0,0,1,1],![0,0,0,1,1,1,1,1,0,0,1],![0,0,1,0,1,1,1,1,0,0,0],![0,1,1,1,1,1,0,0,0,1,1],![0,0,1,1,0,1,1,1,1,1,1]] : Fin 11 → Fin 11 → F2) i j
     | Sum.inl q => if q.1 = 41 then (![1,0,1,1,1,0,1,0,1,0,1] : Fin 11 → F2) i else 0
   have hprod : primeProd univ p = 2473579378270 := by decide
   rw [← hprod]
   intro f hf
-  exact certify_old p Q 2 0 B (by decide) (by decide) (by decide)
-    (by decide) (by decide) (by decide) (by decide) hf
+  exact certify_old p Q 2 0 H B
+    (by simp only [highTwoAdicComplement, normOneOrder, evalJ_spec]; decide +kernel)
+    (by decide) (by decide) (by decide) (by decide)
+    (by apply matrix_ok; simp only [combinedMatrix, externalEntry, internalEntry,
+          internalDiag, charBit, evalJ_spec]; decide +kernel)
+    (by decide)
+    (by apply short_of_powers; simp only [normOneOrder, evalJ_spec]; decide +kernel) hf
 
 #print axioms no_branch_2473579378270
 
@@ -985,15 +1339,21 @@ theorem no_branch_2897621557402 :
         IndexBounds.OddExternalSmooth 2897621557402 (f^n).y {3, 5, 7} := by
   let p : Fin 10 → ℕ := ![2,11,13,17,19,23,29,31,37,41]
   let Q : Finset ℕ := {3, 5, 7}
-  let B : Matrix (Fin 10) (↥(highTwoAdicComplement p Q 2) ⊕ Fin 10) F2 :=
+  let H : Finset ℕ := {7}
+  let B : Matrix (Fin 10) (↥H ⊕ Fin 10) F2 :=
     fun i r => match r with
     | Sum.inr j => (![![0,1,0,0,0,0,0,0,0,1],![0,0,1,1,1,1,0,0,0,0],![0,1,0,0,0,1,0,0,1,0],![0,1,1,1,0,0,1,0,1,0],![0,1,1,1,1,1,0,1,1,1],![0,1,0,1,1,1,0,1,0,0],![0,1,0,1,0,0,0,0,1,0],![0,1,1,0,1,1,0,0,1,1],![0,1,1,0,1,0,1,0,0,1],![0,0,1,0,0,1,1,1,0,0]] : Fin 10 → Fin 10 → F2) i j
     | Sum.inl q => if q.1 = 7 then (![0,1,1,0,1,1,0,0,1,1] : Fin 10 → F2) i else 0
   have hprod : primeProd univ p = 2897621557402 := by decide
   rw [← hprod]
   intro f hf
-  exact certify_old p Q 2 0 B (by decide) (by decide) (by decide)
-    (by decide) (by decide) (by decide) (by decide) hf
+  exact certify_old p Q 2 0 H B
+    (by simp only [highTwoAdicComplement, normOneOrder, evalJ_spec]; decide +kernel)
+    (by decide) (by decide) (by decide) (by decide)
+    (by apply matrix_ok; simp only [combinedMatrix, externalEntry, internalEntry,
+          internalDiag, charBit, evalJ_spec]; decide +kernel)
+    (by decide)
+    (by apply short_of_powers; simp only [normOneOrder, evalJ_spec]; decide +kernel) hf
 
 #print axioms no_branch_2897621557402
 
@@ -1003,15 +1363,21 @@ theorem no_branch_3951302123730 :
         IndexBounds.OddExternalSmooth 3951302123730 (f^n).y {7, 11} := by
   let p : Fin 11 → ℕ := ![2,3,5,13,17,19,23,29,31,37,41]
   let Q : Finset ℕ := {7, 11}
-  let B : Matrix (Fin 11) (↥(highTwoAdicComplement p Q 2) ⊕ Fin 11) F2 :=
+  let H : Finset ℕ := {7}
+  let B : Matrix (Fin 11) (↥H ⊕ Fin 11) F2 :=
     fun i r => match r with
     | Sum.inr j => (![![0,0,1,1,0,1,0,1,0,1,1],![0,1,0,1,0,0,1,0,0,0,1],![0,0,0,1,0,1,0,1,1,1,0],![0,1,0,0,1,0,0,1,0,0,1],![0,1,0,1,0,1,0,1,1,0,0],![0,0,0,1,1,0,0,1,1,0,1],![0,0,1,1,0,0,0,0,0,0,0],![0,0,0,0,0,0,1,1,0,1,1],![0,0,0,1,0,1,1,0,1,0,0],![0,1,1,0,1,0,1,1,1,1,1],![0,1,0,1,0,1,0,0,0,1,1]] : Fin 11 → Fin 11 → F2) i j
     | Sum.inl q => if q.1 = 7 then (![0,1,1,0,0,0,1,0,0,0,1] : Fin 11 → F2) i else 0
   have hprod : primeProd univ p = 3951302123730 := by decide
   rw [← hprod]
   intro f hf
-  exact certify_old p Q 2 0 B (by decide) (by decide) (by decide)
-    (by decide) (by decide) (by decide) (by decide) hf
+  exact certify_old p Q 2 0 H B
+    (by simp only [highTwoAdicComplement, normOneOrder, evalJ_spec]; decide +kernel)
+    (by decide) (by decide) (by decide) (by decide)
+    (by apply matrix_ok; simp only [combinedMatrix, externalEntry, internalEntry,
+          internalDiag, charBit, evalJ_spec]; decide +kernel)
+    (by decide)
+    (by apply short_of_powers; simp only [normOneOrder, evalJ_spec]; decide +kernel) hf
 
 #print axioms no_branch_3951302123730
 
@@ -1021,15 +1387,21 @@ theorem no_branch_9814524629910 :
         IndexBounds.OddExternalSmooth 9814524629910 (f^n).y {31} := by
   let p : Fin 12 → ℕ := ![2,3,5,7,11,13,17,19,23,29,37,41]
   let Q : Finset ℕ := {31}
-  let B : Matrix (Fin 12) (↥(highTwoAdicComplement p Q 4) ⊕ Fin 12) F2 :=
+  let H : Finset ℕ := {31}
+  let B : Matrix (Fin 12) (↥H ⊕ Fin 12) F2 :=
     fun i r => match r with
     | Sum.inr j => (![![0,1,0,0,1,0,1,1,0,0,0,0],![0,1,1,0,1,1,1,0,0,0,0,0],![0,1,1,1,0,1,0,0,0,0,1,1],![0,1,1,1,1,0,1,1,0,0,0,1],![0,0,1,0,1,1,0,1,0,0,0,1],![0,1,0,1,0,1,0,0,1,0,0,1],![0,1,1,1,1,0,0,0,1,1,0,0],![0,1,1,1,1,1,0,0,0,0,0,0],![0,1,0,0,0,0,1,0,1,0,1,0],![0,1,0,0,1,0,0,1,0,0,1,1],![0,1,1,0,0,1,0,0,1,1,0,1],![0,0,1,0,0,0,0,1,0,1,1,1]] : Fin 12 → Fin 12 → F2) i j
     | Sum.inl q => if q.1 = 31 then (![0,1,1,1,1,0,1,0,1,0,1,0] : Fin 12 → F2) i else 0
   have hprod : primeProd univ p = 9814524629910 := by decide
   rw [← hprod]
   intro f hf
-  exact certify_old p Q 4 0 B (by decide) (by decide) (by decide)
-    (by decide) (by decide) (by decide) (by decide) hf
+  exact certify_old p Q 4 0 H B
+    (by simp only [highTwoAdicComplement, normOneOrder, evalJ_spec]; decide +kernel)
+    (by decide) (by decide) (by decide) (by decide)
+    (by apply matrix_ok; simp only [combinedMatrix, externalEntry, internalEntry,
+          internalDiag, charBit, evalJ_spec]; decide +kernel)
+    (by decide)
+    (by apply short_of_powers; simp only [normOneOrder, evalJ_spec]; decide +kernel) hf
 
 #print axioms no_branch_9814524629910
 
@@ -1129,10 +1501,16 @@ theorem no_branch_signature_8254436190 :
   have hprod : primeProd univ p = 8254436190 := by decide
   rw [← hprod]
   intro f hf
-  exact certify_new p Q 2 B v 41 2 2 (by decide) (by decide) (by decide)
-    (by decide) (by decide) (by decide) (by decide) (by decide) (by decide)
+  exact certify_new p Q 2 B v 41 2 2
     (by decide) (by decide) (by decide) (by decide) (by decide)
-    (by unfold signatureEligible; decide) hf
+    (by apply matrix_ok; simp only [augmentedInternal, internalEntry,
+          internalDiag, charBit, evalJ_spec]; decide +kernel)
+    (by simp only [internalEntry, internalDiag, charBit, evalJ_spec]; decide +kernel)
+    (by decide) (by decide) (by decide)
+    (by simp only [normOneOrder, evalJ_spec]; decide +kernel)
+    (by simp only [charBit, evalJ_spec]; decide +kernel)
+    (by decide) (by decide)
+    (by simp only [signatureEligible, normOneOrder, charBit, evalJ_spec]; decide +kernel) hf
 
 #print axioms no_branch_signature_8254436190
 
@@ -1150,10 +1528,16 @@ theorem no_branch_signature_10555815270 :
   have hprod : primeProd univ p = 10555815270 := by decide
   rw [← hprod]
   intro f hf
-  exact certify_new p Q 0 B v 41 2 2 (by decide) (by decide) (by decide)
-    (by decide) (by decide) (by decide) (by decide) (by decide) (by decide)
+  exact certify_new p Q 0 B v 41 2 2
     (by decide) (by decide) (by decide) (by decide) (by decide)
-    (by unfold signatureEligible; decide) hf
+    (by apply matrix_ok; simp only [augmentedInternal, internalEntry,
+          internalDiag, charBit, evalJ_spec]; decide +kernel)
+    (by simp only [internalEntry, internalDiag, charBit, evalJ_spec]; decide +kernel)
+    (by decide) (by decide) (by decide)
+    (by simp only [normOneOrder, evalJ_spec]; decide +kernel)
+    (by simp only [charBit, evalJ_spec]; decide +kernel)
+    (by decide) (by decide)
+    (by simp only [signatureEligible, normOneOrder, charBit, evalJ_spec]; decide +kernel) hf
 
 #print axioms no_branch_signature_10555815270
 
@@ -1171,10 +1555,16 @@ theorem no_branch_signature_18413742270 :
   have hprod : primeProd univ p = 18413742270 := by decide
   rw [← hprod]
   intro f hf
-  exact certify_new p Q 0 B v 41 2 2 (by decide) (by decide) (by decide)
-    (by decide) (by decide) (by decide) (by decide) (by decide) (by decide)
+  exact certify_new p Q 0 B v 41 2 2
     (by decide) (by decide) (by decide) (by decide) (by decide)
-    (by unfold signatureEligible; decide) hf
+    (by apply matrix_ok; simp only [augmentedInternal, internalEntry,
+          internalDiag, charBit, evalJ_spec]; decide +kernel)
+    (by simp only [internalEntry, internalDiag, charBit, evalJ_spec]; decide +kernel)
+    (by decide) (by decide) (by decide)
+    (by simp only [normOneOrder, evalJ_spec]; decide +kernel)
+    (by simp only [charBit, evalJ_spec]; decide +kernel)
+    (by decide) (by decide)
+    (by simp only [signatureEligible, normOneOrder, charBit, evalJ_spec]; decide +kernel) hf
 
 #print axioms no_branch_signature_18413742270
 
@@ -1192,10 +1582,16 @@ theorem no_branch_signature_59856435870 :
   have hprod : primeProd univ p = 59856435870 := by decide
   rw [← hprod]
   intro f hf
-  exact certify_new p Q 0 B v 17 3 4 (by decide) (by decide) (by decide)
-    (by decide) (by decide) (by decide) (by decide) (by decide) (by decide)
+  exact certify_new p Q 0 B v 17 3 4
     (by decide) (by decide) (by decide) (by decide) (by decide)
-    (by unfold signatureEligible; decide) hf
+    (by apply matrix_ok; simp only [augmentedInternal, internalEntry,
+          internalDiag, charBit, evalJ_spec]; decide +kernel)
+    (by simp only [internalEntry, internalDiag, charBit, evalJ_spec]; decide +kernel)
+    (by decide) (by decide) (by decide)
+    (by simp only [normOneOrder, evalJ_spec]; decide +kernel)
+    (by simp only [charBit, evalJ_spec]; decide +kernel)
+    (by decide) (by decide)
+    (by simp only [signatureEligible, normOneOrder, charBit, evalJ_spec]; decide +kernel) hf
 
 #print axioms no_branch_signature_59856435870
 
@@ -1213,10 +1609,16 @@ theorem no_branch_signature_81546572910 :
   have hprod : primeProd univ p = 81546572910 := by decide
   rw [← hprod]
   intro f hf
-  exact certify_new p Q 0 B v 7 2 2 (by decide) (by decide) (by decide)
-    (by decide) (by decide) (by decide) (by decide) (by decide) (by decide)
+  exact certify_new p Q 0 B v 7 2 2
     (by decide) (by decide) (by decide) (by decide) (by decide)
-    (by unfold signatureEligible; decide) hf
+    (by apply matrix_ok; simp only [augmentedInternal, internalEntry,
+          internalDiag, charBit, evalJ_spec]; decide +kernel)
+    (by simp only [internalEntry, internalDiag, charBit, evalJ_spec]; decide +kernel)
+    (by decide) (by decide) (by decide)
+    (by simp only [normOneOrder, evalJ_spec]; decide +kernel)
+    (by simp only [charBit, evalJ_spec]; decide +kernel)
+    (by decide) (by decide)
+    (by simp only [signatureEligible, normOneOrder, charBit, evalJ_spec]; decide +kernel) hf
 
 #print axioms no_branch_signature_81546572910
 
@@ -1234,10 +1636,16 @@ theorem no_branch_signature_696224859330 :
   have hprod : primeProd univ p = 696224859330 := by decide
   rw [← hprod]
   intro f hf
-  exact certify_new p Q 0 B v 23 2 2 (by decide) (by decide) (by decide)
-    (by decide) (by decide) (by decide) (by decide) (by decide) (by decide)
+  exact certify_new p Q 0 B v 23 2 2
     (by decide) (by decide) (by decide) (by decide) (by decide)
-    (by unfold signatureEligible; decide) hf
+    (by apply matrix_ok; simp only [augmentedInternal, internalEntry,
+          internalDiag, charBit, evalJ_spec]; decide +kernel)
+    (by simp only [internalEntry, internalDiag, charBit, evalJ_spec]; decide +kernel)
+    (by decide) (by decide) (by decide)
+    (by simp only [normOneOrder, evalJ_spec]; decide +kernel)
+    (by simp only [charBit, evalJ_spec]; decide +kernel)
+    (by decide) (by decide)
+    (by simp only [signatureEligible, normOneOrder, charBit, evalJ_spec]; decide +kernel) hf
 
 #print axioms no_branch_signature_696224859330
 
