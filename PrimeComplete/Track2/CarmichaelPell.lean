@@ -1,6 +1,7 @@
 import PrimeComplete.Track2.PrimitiveDivisors
 import Mathlib.NumberTheory.Padics.PadicVal.Basic
 import Mathlib.NumberTheory.ArithmeticFunction.Misc
+import Mathlib.NumberTheory.ArithmeticFunction.Moebius
 
 /-!
 # Prime-power matching and valuation lifting for Pell-Lucas sequences
@@ -552,5 +553,147 @@ theorem unramified_primitive_of_squarefree_seeds
       exact ⟨q, unramified_primitive_mul_prime f d p q hp hpd hq⟩
 
 #print axioms unramified_primitive_of_squarefree_seeds
+
+
+/-! ## Möbius inversion on squarefree indices
+
+For squarefree n, there can be at most one occurrence of q in n/r.
+This makes the Möbius transform especially simple: the two possible
+contributions are the initial valuation at n=r and a single factor at
+n=r*q. No cyclotomic integrality or analytic bound is assumed here.
+-/
+
+/-- The squarefree Möbius weight for a sequence with rank r and initial
+valuation a. On squarefree indices no higher q-power multiplier occurs. -/
+def squarefreeRankWeight (r q a n : ℕ) : ℤ :=
+  (if n = r then (a : ℤ) else 0) +
+    (if n = r*q then 1 else 0)
+
+theorem squarefree_rank_weight_sum (r q a n : ℕ) [Fact q.Prime]
+    (hn : 0 < n) (hsq : ∀ p : ℕ, p.Prime → ¬ p*p ∣ n) :
+    (∑ d ∈ n.divisors, squarefreeRankWeight r q a d) =
+      if r ∣ n then (a : ℤ) + (padicValNat q (n/r) : ℤ) else 0 := by
+  classical
+  have hp : q.Prime := Fact.out
+  have hsum : (∑ d ∈ n.divisors, squarefreeRankWeight r q a d) =
+      (if r ∣ n then (a : ℤ) else 0) + (if r*q ∣ n then 1 else 0) := by
+    simp [squarefreeRankWeight, Finset.sum_add_distrib, Nat.mem_divisors, hn.ne']
+  rw [hsum]
+  by_cases h : r ∣ n
+  · rw [if_pos h, if_pos h]
+    obtain ⟨k,hk⟩ := h
+    have hr : 0 < r := by
+      apply Nat.pos_of_ne_zero
+      intro he
+      simp [he] at hk
+      omega
+    have hkpos : 0 < k := by
+      apply Nat.pos_of_ne_zero
+      intro he
+      simp [he] at hk
+      omega
+    have hquot : n/r = k := by rw [hk, Nat.mul_div_cancel_left k hr]
+    have he : r*q ∣ n ↔ q ∣ k := by
+      rw [hk]
+      exact ⟨Nat.dvd_of_mul_dvd_mul_left hr, Nat.mul_dvd_mul_left r⟩
+    rw [hquot]
+    by_cases hqk : q ∣ k
+    · rw [if_pos (he.mpr hqk)]
+      have hsqk : ¬ q^2 ∣ k := by
+        intro hbad
+        apply hsq q hp
+        rw [pow_two] at hbad
+        exact hbad.trans ⟨r, by rw [hk]; ring⟩
+      have hl := one_le_padicValNat_of_dvd hkpos.ne' hqk
+      have hh : ¬ 2 ≤ padicValNat q k := by
+        intro hb
+        exact hsqk ((padicValNat_dvd_iff_le hkpos.ne').mpr hb)
+      have hv : padicValNat q k = 1 := by omega
+      simp [hv]
+    · rw [if_neg (fun hh => hqk (he.mp hh)), padicValNat.eq_zero_of_not_dvd hqk]
+      simp
+  · have hnq : ¬ r*q ∣ n := fun hq => h ((dvd_mul_right r q).trans hq)
+    simp [h, hnq]
+
+/-- The q-adic exponent of the formal Möbius product; the antidiagonal
+avoids integer division in the summation indices. -/
+def normalizedMoebiusValuation (f : Pell.Solution₁ D) (q n : ℕ) : ℤ :=
+  ∑ x ∈ n.divisorsAntidiagonal,
+    ArithmeticFunction.moebius x.1 * (padicValInt q (normalizedU f x.2) : ℤ)
+
+/-- Möbius inversion of the verified valuation formula, restricted to the
+downward-closed collection of squarefree indices. -/
+theorem normalized_moebius_valuation_squarefree (f : Pell.Solution₁ D)
+    (hx : 1 < f.x) (ho : Odd f.x) (q : ℕ) [Fact q.Prime]
+    (n : ℕ) (hn : 0 < n) (hsq : ∀ p : ℕ, p.Prime → ¬ p*p ∣ n) :
+    normalizedMoebiusValuation f q n =
+      squarefreeRankWeight (normalizedRank f q) q
+        (padicValInt q (normalizedU f (normalizedRank f q))) n := by
+  let r := normalizedRank f q
+  let a := padicValInt q (normalizedU f r)
+  let S : Set ℕ := {m | ∀ p : ℕ, p.Prime → ¬ p*p ∣ m}
+  have hdown : ∀ i j : ℕ, i ∣ j → j ∈ S → i ∈ S := by
+    intro i j hij hj p hp hd
+    exact hj p hp (hd.trans hij)
+  have hsum : ∀ m > 0, m ∈ S →
+      (∑ d ∈ m.divisors, squarefreeRankWeight r q a d) =
+        (padicValInt q (normalizedU f m) : ℤ) := by
+    intro m hm hms
+    rw [squarefree_rank_weight_sum r q a m hm hms,
+      normalized_valuation_formula f hx ho q m hm]
+    change (if r ∣ m then (a : ℤ) + (padicValNat q (m/r) : ℤ) else 0) =
+      ((if r ∣ m then a + padicValNat q (m/r) else 0 : ℕ) : ℤ)
+    split_ifs <;> simp
+  have ht := (ArithmeticFunction.sum_eq_iff_sum_mul_moebius_eq_on S hdown).mp hsum n hn hsq
+  exact ht
+
+/-- A normalized prime with rank equal to a positive composite index is
+automatically unramified and gives a primitive prime of the actual Pell
+sequence. Ramification would force the index to equal the prime. -/
+theorem unramified_primitive_of_normalized_rank_composite (f : Pell.Solution₁ D)
+    (ho : Odd f.x) (q : ℕ) [Fact q.Prime] (n : ℕ) (hn : 0 < n)
+    (hnp : ¬ n.Prime) (hr : normalizedRank f q = n) :
+    IndexBounds.UnramifiedPrimitive f n q := by
+  have hΔ : ¬ ((q : ℤ) ∣ f.x^2-1) := by
+    intro hd
+    have hh : normalizedRank f q = q := by simp [normalizedRank, hd]
+    exact hnp (by rw [← hr, hh]; exact Fact.out)
+  have hq2 : q ≠ 2 := by
+    intro he
+    subst q
+    exact hΔ (two_dvd_normalized_discriminant f ho)
+  have hd : (q : ℤ) ∣ normalizedU f n :=
+    (normalizedU_dvd_iff_rank f ho q n).mpr (hr.symm ▸ dvd_refl n)
+  refine unramified_primitive_of_normalized f n q hn Fact.out hq2 hΔ hd ?_
+  intro e he hel hqe
+  have hdiv := (normalizedU_dvd_iff_rank f ho q e).mp hqe
+  rw [hr] at hdiv
+  exact (not_le_of_gt hel) (Nat.le_of_dvd he hdiv)
+
+/-- In the absence of a primitive at a squarefree composite index,
+the Möbius valuation is zero or one; one requires q to divide n.
+This is the local upper-bound ingredient of the Carmichael squeeze. -/
+theorem normalized_moebius_valuation_nonprimitive (f : Pell.Solution₁ D)
+    (hx : 1 < f.x) (ho : Odd f.x) (q : ℕ) [Fact q.Prime]
+    (n : ℕ) (hn : 0 < n) (hnp : ¬ n.Prime)
+    (hsq : ∀ p : ℕ, p.Prime → ¬ p*p ∣ n)
+    (hno : ¬ ∃ p, IndexBounds.UnramifiedPrimitive f n p) :
+    0 ≤ normalizedMoebiusValuation f q n ∧
+      normalizedMoebiusValuation f q n ≤ (if q ∣ n then 1 else 0) := by
+  have hr : normalizedRank f q ≠ n := by
+    intro he
+    exact hno ⟨q, unramified_primitive_of_normalized_rank_composite f ho q n hn hnp he⟩
+  rw [normalized_moebius_valuation_squarefree f hx ho q n hn hsq,
+    squarefreeRankWeight, if_neg (Ne.symm hr), zero_add]
+  by_cases he : n = normalizedRank f q*q
+  · have hqn : q ∣ n := ⟨normalizedRank f q, by rw [he]; ring⟩
+    simp [he, hqn]
+  · simp [he]
+
+#print axioms squarefree_rank_weight_sum
+#print axioms normalized_moebius_valuation_squarefree
+#print axioms unramified_primitive_of_normalized_rank_composite
+#print axioms normalized_moebius_valuation_nonprimitive
+
 
 end PrimeComplete.Track2
