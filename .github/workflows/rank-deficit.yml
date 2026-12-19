@@ -1,0 +1,29 @@
+name: Pell rank sets and support deficit
+on:
+  push:
+    branches: [track2/rank-deficit]
+    paths: ['research/ranks/**', '.github/workflows/rank-deficit.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  proofs:
+    runs-on: ubuntu-22.04
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - name: Stage only the proof dependencies
+        run: |
+          bash research/ranks/stage.sh standalone
+          mv lakefile.lean lakefile.lean.original
+          cp standalone/{lean-toolchain,lakefile.toml,lake-manifest.json} .
+      - uses: leanprover/lean-action@v1
+        with:
+          build: false
+          test: false
+          lint: false
+      - name: Check the rank-set proof
+        working-directory: standalone
+        run: |
+          mv ../.lake .lake
+          lake build PrimeComplete.Track2.RankSet
