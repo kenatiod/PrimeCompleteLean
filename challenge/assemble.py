@@ -34,7 +34,7 @@ private theorem parityAtOne {D : ℤ} (f : Pell.Solution₁ D)
     (h : ∀ {n : ℕ}, Odd n → Odd (f^n).x → False) : Even f.x := by
   by_contra he
   have ho : Odd f.x := ⟨f.x / 2, by have := Int.not_even_iff.mp he; omega⟩
-  exact h (n := 1) (by decide) (by simpa using ho)
+  exact h (n := 1) (by exact ⟨0, rfl⟩) (by simpa using ho)
 """)
 for name, family, args, conclusion in [
     ('exclude_all','allIndices','f hf n hn hc hs','False'),

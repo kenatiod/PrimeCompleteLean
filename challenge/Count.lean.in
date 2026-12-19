@@ -56,7 +56,8 @@ private theorem unique13 {a b : ℕ} (ha : a ∣ P) (hb : b ∣ P)
       simpa using e
     · have e : missing a = missing b := congrArg Prod.snd eq
       have hh : p ∈ missing a ↔ p ∈ missing b := by rw [e]
-      simpa [missing, h] using hh
+      simp [missing, h] at hh
+      tauto
   have he : a.primeFactors = b.primeFactors := by
     ext p
     simp only [Nat.mem_primeFactors]
@@ -124,7 +125,9 @@ private theorem complete13 (D : ℕ) (Q : Finset ℕ) :
     fun a ha b hb e => unique13 (get a ha).1 (get b hb).1 e
   have hsize : (S.image code).card = 598 := by
     rw [card_image_of_injOn hi]
-    exact (List.toFinset_card_of_nodup distinct13).trans ((List.length_map).trans total13)
+    change (rows13.map Prod.fst).toFinset.card = 598
+    rw [List.toFinset_card_of_nodup distinct13, List.length_map]
+    exact total13
   have heq := eq_of_subset_of_card_le hsub (by rw [hsize]; exact upper)
   have hmem := allowed D hc
   rw [← heq] at hmem

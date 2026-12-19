@@ -88,7 +88,7 @@ theorem two_adic_index (a b u v : ℤ) (ha : 0 ≤ a) (hb : 0 ≤ b)
     (s n : ℕ) (hpow : 2^(s+1) ∣ ((q : ℤ) - jacobiSym (a*b) q).toNat)
     (hc : (q : ℤ) ∣ (f^n).y) : 2^s ∣ n := by
   letI : Fact q.Prime := ⟨hp⟩
-  exact forced_two_power_of_pell_split q h2 rfl ha hb h hd hs f hx hy s n hpow hc
+  exact forced_two_power_of_pell_split q h2 (a := a) (b := b) (u := u) (v := v) rfl ha hb h hd hs f hx hy s n hpow hc
 
 /-- Both parity implications apply to the original base unit. -/
 theorem parity {D : ℤ} (f : Pell.Solution₁ D) (n : ℕ) :
