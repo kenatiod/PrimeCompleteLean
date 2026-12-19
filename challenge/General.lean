@@ -77,7 +77,7 @@ theorem half_order (a b u v : ℤ) (h : a*u^2 + 1 = b*v^2)
   · rw [hneg, Int.cast_neg, Int.cast_one]
     have he := reducedSplitUnit_half_order q h2 h hd hneg
     refine he.trans ?_
-    apply QuadraticAlgebra.ext <;> simp
+    apply QuadraticAlgebra.ext <;> simp [QuadraticAlgebra.re_one, QuadraticAlgebra.im_one]
 
 /-- Every power of two dividing half the norm-one order divides a covered
 index when the successor character is negative. -/
