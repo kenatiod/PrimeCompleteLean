@@ -2,6 +2,7 @@ name: Pell publication module verification
 on:
   push:
     branches: [track2/pell-publication]
+    paths: ["challenge/**", "PrimeComplete/Track2/**", "scripts/**", "publication/port.py", "docs/**", "publication/check-lean-sources.py"]
   workflow_dispatch:
 permissions:
   contents: read

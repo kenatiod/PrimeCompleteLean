@@ -1,0 +1,26 @@
+name: Validate Pell publication files
+on:
+  push:
+    branches: [track2/pell-publication]
+    paths: ['publication/**', '.github/workflows/pell-publication-assets.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  assemble:
+    runs-on: ubuntu-22.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Reproduce project and validate metadata
+        run: |
+          bash publication/package.sh standalone
+          cd standalone
+          find . -type f -print0 | sort -z | xargs -0 sha256sum
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Pell-publication
+          path: standalone/
+          include-hidden-files: true
