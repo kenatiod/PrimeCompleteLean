@@ -1215,7 +1215,7 @@ theorem reducedSplitUnit_half_order_residue (q : ℕ) [Fact q.Prime]
       change C (b : ZMod q) * e^(k+1) = C (b : ZMod q) * 1
       rw [mul_one]
       exact hwp
-    change e^(normOneOrder (a*b) q / 2) = -1
+    change e^(normOneOrder (a*b) q / 2) = 1
     rw [hN]
     exact he
 
