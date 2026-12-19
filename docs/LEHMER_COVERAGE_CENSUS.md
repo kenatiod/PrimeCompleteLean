@@ -21,7 +21,7 @@ The matrix is built on the primes dividing the **squarefree** d, not on D
 when D = 4d. If d is not 3 modulo 4, the original fundamental x is odd
 (the existing Lean theorem `odd_x_of_mod_four_ne_three`). For odd
 d = 1 modulo 4, every Pell solution has odd x and even y. The maps
-(x,y) ↦ (x,y/2) and (x,y) ↦ (x,2y) identify the positive solution
+(x,y) ↦ (x,y/2) and (x,y) ↦ (x,2y) identify the Pell solution
 groups in parameters d and 4d, preserve x and multiplication, and
 therefore preserve their fundamental units and indices. For even d
 there is no normalization change.
@@ -67,6 +67,11 @@ require actual certificates of the trivial kernel and an empty candidate
 list; the Python census does not supply kernel-checkable certificates
 for all enumerated branches. The mathematical implication is distinct
 from the external computation of the matrix ranks and matching.
+
+Focused Lean proof run [50422972341](https://github.com/kenatiod/PrimeCompleteLean/actions/runs/50422972341)
+passed at proof commit `c996a4f13cc235d5e537638c54c0df3526694700`.
+The log contains 114 axiom reports; both new declarations depend only
+on `propext`, `Classical.choice`, and `Quot.sound`, with no `sorryAx`.
 
 ## Results
 
