@@ -1,0 +1,20 @@
+{
+  "challenge_module": "Challenge",
+  "solution_module": "Solution",
+  "theorem_names": [
+    "Cubic698.census",
+    "Cubic698.order13",
+    "Cubic698.no_candidate",
+    "Cubic698.no_smooth_pair"
+  ],
+  "definition_names": [
+    "Cubic698.ds",
+    "Cubic698.primes",
+    "Cubic698.allowed"
+  ],
+  "permitted_axioms": [
+    "propext",
+    "Quot.sound",
+    "Classical.choice"
+  ]
+}

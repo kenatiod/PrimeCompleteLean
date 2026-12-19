@@ -77,6 +77,15 @@ theorem inventory :
     (rows.map Row.limit).sum = 52 := by
   exact ⟨(above_spec parameters 0 (by decide +kernel)).1,by decide +kernel⟩
 
+/-- All displayed parameters lie on the prescribed order-13 branches. -/
+theorem order13 (d : ℕ) (hd : d ∈ parameters) :
+    1 < d ∧ d ∣ 2*3*5*7*11*13*17*19*23*29*31*37*41 ∧ d % 8 = 5 := by
+  have h : parameters.all (fun x => decide
+      (1 < x ∧ 304250263527210 % x = 0 ∧ x % 8 = 5)) = true := by decide +kernel
+  have ht : 1 < d ∧ 304250263527210 % d = 0 ∧ d % 8 = 5 :=
+    of_decide_eq_true (List.all_eq_true.mp h d hd)
+  exact ⟨ht.1,Nat.dvd_of_mod_eq_zero ht.2.1,ht.2.2⟩
+
 theorem certified (d : ℕ) (hd : d ∈ parameters) : Closed d := by
   obtain ⟨r,hr,rfl⟩ := List.mem_map.mp hd
   exact block rows checked r hr

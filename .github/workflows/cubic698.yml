@@ -31,6 +31,7 @@ jobs:
         working-directory: standalone
         run: |
           mv ../.lake .lake
+          if ! command -v bwrap; then sudo apt-get update && sudo apt-get install -y bubblewrap; fi
           bash verify.sh
       - uses: actions/upload-artifact@v4
         if: always()
@@ -40,3 +41,4 @@ jobs:
             standalone/PrimeComplete/Track2/Catalogue.lean
             standalone/audit.log
             standalone/Audit.lean
+            standalone/comparator.log
