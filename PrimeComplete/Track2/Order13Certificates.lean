@@ -25,7 +25,7 @@ private theorem evalJ_spec (a : ℤ) (q : ℕ) : jacobiSym a q = evalJ a q := by
   split
   next hp =>
     letI : Fact q.Prime := ⟨hp⟩
-    rw [← legendreSym.to_jacobiSym]
+    rw [← jacobiSym.legendreSym.to_jacobiSym]
     by_cases h : (a : ZMod q) = 0
     · rw [if_pos h, (legendreSym.eq_zero_iff q a).mpr h]
     rw [if_neg h, ← ZMod.euler_criterion q h]
@@ -47,10 +47,13 @@ private theorem short_of_powers (D : ℤ) (Q : Finset ℕ) (k s : ℕ)
   unfold doublingCapacity at hc
   omega
 
-private theorem matrix_ok {m : ℕ} (A : Matrix (Fin m) (Fin m) F2)
-    (h : ∀ i j, decide (A i j = (1 : Matrix (Fin m) (Fin m) F2) i j) = true) :
-    ∀ i j, A i j = (1 : Matrix (Fin m) (Fin m) F2) i j :=
-  fun i j => of_decide_eq_true (h i j)
+private theorem matrix_ok {m : ℕ} {κ : Type} [Fintype κ]
+    (B : Matrix (Fin m) κ F2) (A : Matrix κ (Fin m) F2)
+    (h : ∀ i j, (∑ k, B i k * A k j) = (if i = j then (1 : F2) else 0)) :
+    ∀ i j, (B * A) i j = (1 : Matrix (Fin m) (Fin m) F2) i j := by
+  intro i j
+  rw [Matrix.mul_apply, Matrix.one_apply]
+  exact h i j
 
 private theorem kernel_of_left_inverse {κ ι : Type*}
     [Fintype κ] [Fintype ι] [DecidableEq ι]
@@ -102,7 +105,7 @@ theorem no_branch_5766465705 :
   exact certify_old p Q 4 0 H B
     (by simp only [highTwoAdicComplement, normOneOrder, evalJ_spec]; decide +kernel)
     (by decide) (by decide) (by decide) (by decide)
-    (by apply matrix_ok; simp only [combinedMatrix, externalEntry, internalEntry,
+    (by apply matrix_ok; unfold combinedMatrix; simp only [ externalEntry, internalEntry,
           internalDiag, charBit, evalJ_spec]; decide +kernel)
     (by decide)
     (by apply short_of_powers; simp only [normOneOrder, evalJ_spec]; decide +kernel) hf
@@ -126,7 +129,7 @@ theorem no_branch_12057155565 :
   exact certify_old p Q 4 0 H B
     (by simp only [highTwoAdicComplement, normOneOrder, evalJ_spec]; decide +kernel)
     (by decide) (by decide) (by decide) (by decide)
-    (by apply matrix_ok; simp only [combinedMatrix, externalEntry, internalEntry,
+    (by apply matrix_ok; unfold combinedMatrix; simp only [ externalEntry, internalEntry,
           internalDiag, charBit, evalJ_spec]; decide +kernel)
     (by decide)
     (by apply short_of_powers; simp only [normOneOrder, evalJ_spec]; decide +kernel) hf
@@ -150,7 +153,7 @@ theorem no_branch_12598876290 :
   exact certify_old p Q 4 0 H B
     (by simp only [highTwoAdicComplement, normOneOrder, evalJ_spec]; decide +kernel)
     (by decide) (by decide) (by decide) (by decide)
-    (by apply matrix_ok; simp only [combinedMatrix, externalEntry, internalEntry,
+    (by apply matrix_ok; unfold combinedMatrix; simp only [ externalEntry, internalEntry,
           internalDiag, charBit, evalJ_spec]; decide +kernel)
     (by decide)
     (by apply short_of_powers; simp only [normOneOrder, evalJ_spec]; decide +kernel) hf
@@ -174,7 +177,7 @@ theorem no_branch_14714429730 :
   exact certify_old p Q 4 0 H B
     (by simp only [highTwoAdicComplement, normOneOrder, evalJ_spec]; decide +kernel)
     (by decide) (by decide) (by decide) (by decide)
-    (by apply matrix_ok; simp only [combinedMatrix, externalEntry, internalEntry,
+    (by apply matrix_ok; unfold combinedMatrix; simp only [ externalEntry, internalEntry,
           internalDiag, charBit, evalJ_spec]; decide +kernel)
     (by decide)
     (by apply short_of_powers; simp only [normOneOrder, evalJ_spec]; decide +kernel) hf
@@ -198,7 +201,7 @@ theorem no_branch_15192762585 :
   exact certify_old p Q 3 0 H B
     (by simp only [highTwoAdicComplement, normOneOrder, evalJ_spec]; decide +kernel)
     (by decide) (by decide) (by decide) (by decide)
-    (by apply matrix_ok; simp only [combinedMatrix, externalEntry, internalEntry,
+    (by apply matrix_ok; unfold combinedMatrix; simp only [ externalEntry, internalEntry,
           internalDiag, charBit, evalJ_spec]; decide +kernel)
     (by decide)
     (by apply short_of_powers; simp only [normOneOrder, evalJ_spec]; decide +kernel) hf
@@ -222,7 +225,7 @@ theorem no_branch_15603377790 :
   exact certify_old p Q 4 0 H B
     (by simp only [highTwoAdicComplement, normOneOrder, evalJ_spec]; decide +kernel)
     (by decide) (by decide) (by decide) (by decide)
-    (by apply matrix_ok; simp only [combinedMatrix, externalEntry, internalEntry,
+    (by apply matrix_ok; unfold combinedMatrix; simp only [ externalEntry, internalEntry,
           internalDiag, charBit, evalJ_spec]; decide +kernel)
     (by decide)
     (by apply short_of_powers; simp only [normOneOrder, evalJ_spec]; decide +kernel) hf
@@ -246,7 +249,7 @@ theorem no_branch_17098474965 :
   exact certify_old p Q 4 0 H B
     (by simp only [highTwoAdicComplement, normOneOrder, evalJ_spec]; decide +kernel)
     (by decide) (by decide) (by decide) (by decide)
-    (by apply matrix_ok; simp only [combinedMatrix, externalEntry, internalEntry,
+    (by apply matrix_ok; unfold combinedMatrix; simp only [ externalEntry, internalEntry,
           internalDiag, charBit, evalJ_spec]; decide +kernel)
     (by decide)
     (by apply short_of_powers; simp only [normOneOrder, evalJ_spec]; decide +kernel) hf
@@ -270,7 +273,7 @@ theorem no_branch_20404417110 :
   exact certify_old p Q 4 0 H B
     (by simp only [highTwoAdicComplement, normOneOrder, evalJ_spec]; decide +kernel)
     (by decide) (by decide) (by decide) (by decide)
-    (by apply matrix_ok; simp only [combinedMatrix, externalEntry, internalEntry,
+    (by apply matrix_ok; unfold combinedMatrix; simp only [ externalEntry, internalEntry,
           internalDiag, charBit, evalJ_spec]; decide +kernel)
     (by decide)
     (by apply short_of_powers; simp only [normOneOrder, evalJ_spec]; decide +kernel) hf
@@ -294,7 +297,7 @@ theorem no_branch_20477201745 :
   exact certify_old p Q 3 0 H B
     (by simp only [highTwoAdicComplement, normOneOrder, evalJ_spec]; decide +kernel)
     (by decide) (by decide) (by decide) (by decide)
-    (by apply matrix_ok; simp only [combinedMatrix, externalEntry, internalEntry,
+    (by apply matrix_ok; unfold combinedMatrix; simp only [ externalEntry, internalEntry,
           internalDiag, charBit, evalJ_spec]; decide +kernel)
     (by decide)
     (by apply short_of_powers; simp only [normOneOrder, evalJ_spec]; decide +kernel) hf
@@ -318,7 +321,7 @@ theorem no_branch_22458866430 :
   exact certify_old p Q 2 0 H B
     (by simp only [highTwoAdicComplement, normOneOrder, evalJ_spec]; decide +kernel)
     (by decide) (by decide) (by decide) (by decide)
-    (by apply matrix_ok; simp only [combinedMatrix, externalEntry, internalEntry,
+    (by apply matrix_ok; unfold combinedMatrix; simp only [ externalEntry, internalEntry,
           internalDiag, charBit, evalJ_spec]; decide +kernel)
     (by decide)
     (by apply short_of_powers; simp only [normOneOrder, evalJ_spec]; decide +kernel) hf
@@ -342,7 +345,7 @@ theorem no_branch_24007753770 :
   exact certify_old p Q 2 0 H B
     (by simp only [highTwoAdicComplement, normOneOrder, evalJ_spec]; decide +kernel)
     (by decide) (by decide) (by decide) (by decide)
-    (by apply matrix_ok; simp only [combinedMatrix, externalEntry, internalEntry,
+    (by apply matrix_ok; unfold combinedMatrix; simp only [ externalEntry, internalEntry,
           internalDiag, charBit, evalJ_spec]; decide +kernel)
     (by decide)
     (by apply short_of_powers; simp only [normOneOrder, evalJ_spec]; decide +kernel) hf
@@ -366,7 +369,7 @@ theorem no_branch_24114311130 :
   exact certify_old p Q 4 0 H B
     (by simp only [highTwoAdicComplement, normOneOrder, evalJ_spec]; decide +kernel)
     (by decide) (by decide) (by decide) (by decide)
-    (by apply matrix_ok; simp only [combinedMatrix, externalEntry, internalEntry,
+    (by apply matrix_ok; unfold combinedMatrix; simp only [ externalEntry, internalEntry,
           internalDiag, charBit, evalJ_spec]; decide +kernel)
     (by decide)
     (by apply short_of_powers; simp only [normOneOrder, evalJ_spec]; decide +kernel) hf
@@ -390,7 +393,7 @@ theorem no_branch_25101086010 :
   exact certify_old p Q 4 0 H B
     (by simp only [highTwoAdicComplement, normOneOrder, evalJ_spec]; decide +kernel)
     (by decide) (by decide) (by decide) (by decide)
-    (by apply matrix_ok; simp only [combinedMatrix, externalEntry, internalEntry,
+    (by apply matrix_ok; unfold combinedMatrix; simp only [ externalEntry, internalEntry,
           internalDiag, charBit, evalJ_spec]; decide +kernel)
     (by decide)
     (by apply short_of_powers; simp only [normOneOrder, evalJ_spec]; decide +kernel) hf
@@ -414,7 +417,7 @@ theorem no_branch_33578000610 :
   exact certify_old p Q 3 0 H B
     (by simp only [highTwoAdicComplement, normOneOrder, evalJ_spec]; decide +kernel)
     (by decide) (by decide) (by decide) (by decide)
-    (by apply matrix_ok; simp only [combinedMatrix, externalEntry, internalEntry,
+    (by apply matrix_ok; unfold combinedMatrix; simp only [ externalEntry, internalEntry,
           internalDiag, charBit, evalJ_spec]; decide +kernel)
     (by decide)
     (by apply short_of_powers; simp only [normOneOrder, evalJ_spec]; decide +kernel) hf
@@ -438,7 +441,7 @@ theorem no_branch_40507291110 :
   exact certify_old p Q 2 0 H B
     (by simp only [highTwoAdicComplement, normOneOrder, evalJ_spec]; decide +kernel)
     (by decide) (by decide) (by decide) (by decide)
-    (by apply matrix_ok; simp only [combinedMatrix, externalEntry, internalEntry,
+    (by apply matrix_ok; unfold combinedMatrix; simp only [ externalEntry, internalEntry,
           internalDiag, charBit, evalJ_spec]; decide +kernel)
     (by decide)
     (by apply short_of_powers; simp only [normOneOrder, evalJ_spec]; decide +kernel) hf
@@ -462,7 +465,7 @@ theorem no_branch_40954403490 :
   exact certify_old p Q 3 0 H B
     (by simp only [highTwoAdicComplement, normOneOrder, evalJ_spec]; decide +kernel)
     (by decide) (by decide) (by decide) (by decide)
-    (by apply matrix_ok; simp only [combinedMatrix, externalEntry, internalEntry,
+    (by apply matrix_ok; unfold combinedMatrix; simp only [ externalEntry, internalEntry,
           internalDiag, charBit, evalJ_spec]; decide +kernel)
     (by decide)
     (by apply short_of_powers; simp only [normOneOrder, evalJ_spec]; decide +kernel) hf
@@ -486,7 +489,7 @@ theorem no_branch_41237498445 :
   exact certify_old p Q 2 0 H B
     (by simp only [highTwoAdicComplement, normOneOrder, evalJ_spec]; decide +kernel)
     (by decide) (by decide) (by decide) (by decide)
-    (by apply matrix_ok; simp only [combinedMatrix, externalEntry, internalEntry,
+    (by apply matrix_ok; unfold combinedMatrix; simp only [ externalEntry, internalEntry,
           internalDiag, charBit, evalJ_spec]; decide +kernel)
     (by decide)
     (by apply short_of_powers; simp only [normOneOrder, evalJ_spec]; decide +kernel) hf
@@ -510,7 +513,7 @@ theorem no_branch_42815967285 :
   exact certify_old p Q 3 0 H B
     (by simp only [highTwoAdicComplement, normOneOrder, evalJ_spec]; decide +kernel)
     (by decide) (by decide) (by decide) (by decide)
-    (by apply matrix_ok; simp only [combinedMatrix, externalEntry, internalEntry,
+    (by apply matrix_ok; unfold combinedMatrix; simp only [ externalEntry, internalEntry,
           internalDiag, charBit, evalJ_spec]; decide +kernel)
     (by decide)
     (by apply short_of_powers; simp only [normOneOrder, evalJ_spec]; decide +kernel) hf
@@ -534,7 +537,7 @@ theorem no_branch_44409613710 :
   exact certify_old p Q 3 0 H B
     (by simp only [highTwoAdicComplement, normOneOrder, evalJ_spec]; decide +kernel)
     (by decide) (by decide) (by decide) (by decide)
-    (by apply matrix_ok; simp only [combinedMatrix, externalEntry, internalEntry,
+    (by apply matrix_ok; unfold combinedMatrix; simp only [ externalEntry, internalEntry,
           internalDiag, charBit, evalJ_spec]; decide +kernel)
     (by decide)
     (by apply short_of_powers; simp only [normOneOrder, evalJ_spec]; decide +kernel) hf
@@ -558,7 +561,7 @@ theorem no_branch_51177504378 :
   exact certify_old p Q 2 0 H B
     (by simp only [highTwoAdicComplement, normOneOrder, evalJ_spec]; decide +kernel)
     (by decide) (by decide) (by decide) (by decide)
-    (by apply matrix_ok; simp only [combinedMatrix, externalEntry, internalEntry,
+    (by apply matrix_ok; unfold combinedMatrix; simp only [ externalEntry, internalEntry,
           internalDiag, charBit, evalJ_spec]; decide +kernel)
     (by decide)
     (by apply short_of_powers; simp only [normOneOrder, evalJ_spec]; decide +kernel) hf
@@ -582,7 +585,7 @@ theorem no_branch_52484088930 :
   exact certify_old p Q 4 0 H B
     (by simp only [highTwoAdicComplement, normOneOrder, evalJ_spec]; decide +kernel)
     (by decide) (by decide) (by decide) (by decide)
-    (by apply matrix_ok; simp only [combinedMatrix, externalEntry, internalEntry,
+    (by apply matrix_ok; unfold combinedMatrix; simp only [ externalEntry, internalEntry,
           internalDiag, charBit, evalJ_spec]; decide +kernel)
     (by decide)
     (by apply short_of_powers; simp only [normOneOrder, evalJ_spec]; decide +kernel) hf
@@ -606,7 +609,7 @@ theorem no_branch_53925959505 :
   exact certify_old p Q 2 0 H B
     (by simp only [highTwoAdicComplement, normOneOrder, evalJ_spec]; decide +kernel)
     (by decide) (by decide) (by decide) (by decide)
-    (by apply matrix_ok; simp only [combinedMatrix, externalEntry, internalEntry,
+    (by apply matrix_ok; unfold combinedMatrix; simp only [ externalEntry, internalEntry,
           internalDiag, charBit, evalJ_spec]; decide +kernel)
     (by decide)
     (by apply short_of_powers; simp only [normOneOrder, evalJ_spec]; decide +kernel) hf
@@ -630,7 +633,7 @@ theorem no_branch_55795023570 :
   exact certify_old p Q 2 0 H B
     (by simp only [highTwoAdicComplement, normOneOrder, evalJ_spec]; decide +kernel)
     (by decide) (by decide) (by decide) (by decide)
-    (by apply matrix_ok; simp only [combinedMatrix, externalEntry, internalEntry,
+    (by apply matrix_ok; unfold combinedMatrix; simp only [ externalEntry, internalEntry,
           internalDiag, charBit, evalJ_spec]; decide +kernel)
     (by decide)
     (by apply short_of_powers; simp only [normOneOrder, evalJ_spec]; decide +kernel) hf
@@ -654,7 +657,7 @@ theorem no_branch_57082601037 :
   exact certify_old p Q 2 0 H B
     (by simp only [highTwoAdicComplement, normOneOrder, evalJ_spec]; decide +kernel)
     (by decide) (by decide) (by decide) (by decide)
-    (by apply matrix_ok; simp only [combinedMatrix, externalEntry, internalEntry,
+    (by apply matrix_ok; unfold combinedMatrix; simp only [ externalEntry, internalEntry,
           internalDiag, charBit, evalJ_spec]; decide +kernel)
     (by decide)
     (by apply short_of_powers; simp only [normOneOrder, evalJ_spec]; decide +kernel) hf
@@ -678,7 +681,7 @@ theorem no_branch_60959780310 :
   exact certify_old p Q 2 0 H B
     (by simp only [highTwoAdicComplement, normOneOrder, evalJ_spec]; decide +kernel)
     (by decide) (by decide) (by decide) (by decide)
-    (by apply matrix_ok; simp only [combinedMatrix, externalEntry, internalEntry,
+    (by apply matrix_ok; unfold combinedMatrix; simp only [ externalEntry, internalEntry,
           internalDiag, charBit, evalJ_spec]; decide +kernel)
     (by decide)
     (by apply short_of_powers; simp only [normOneOrder, evalJ_spec]; decide +kernel) hf
@@ -702,7 +705,7 @@ theorem no_branch_62359143990 :
   exact certify_old p Q 2 0 H B
     (by simp only [highTwoAdicComplement, normOneOrder, evalJ_spec]; decide +kernel)
     (by decide) (by decide) (by decide) (by decide)
-    (by apply matrix_ok; simp only [combinedMatrix, externalEntry, internalEntry,
+    (by apply matrix_ok; unfold combinedMatrix; simp only [ externalEntry, internalEntry,
           internalDiag, charBit, evalJ_spec]; decide +kernel)
     (by decide)
     (by apply short_of_powers; simp only [normOneOrder, evalJ_spec]; decide +kernel) hf
@@ -726,7 +729,7 @@ theorem no_branch_67282234305 :
   exact certify_old p Q 3 0 H B
     (by simp only [highTwoAdicComplement, normOneOrder, evalJ_spec]; decide +kernel)
     (by decide) (by decide) (by decide) (by decide)
-    (by apply matrix_ok; simp only [combinedMatrix, externalEntry, internalEntry,
+    (by apply matrix_ok; unfold combinedMatrix; simp only [ externalEntry, internalEntry,
           internalDiag, charBit, evalJ_spec]; decide +kernel)
     (by decide)
     (by apply short_of_powers; simp only [normOneOrder, evalJ_spec]; decide +kernel) hf
@@ -750,7 +753,7 @@ theorem no_branch_73793418270 :
   exact certify_old p Q 4 0 H B
     (by simp only [highTwoAdicComplement, normOneOrder, evalJ_spec]; decide +kernel)
     (by decide) (by decide) (by decide) (by decide)
-    (by apply matrix_ok; simp only [combinedMatrix, externalEntry, internalEntry,
+    (by apply matrix_ok; unfold combinedMatrix; simp only [ externalEntry, internalEntry,
           internalDiag, charBit, evalJ_spec]; decide +kernel)
     (by decide)
     (by apply short_of_powers; simp only [normOneOrder, evalJ_spec]; decide +kernel) hf
@@ -774,7 +777,7 @@ theorem no_branch_78113032998 :
   exact certify_old p Q 2 0 H B
     (by simp only [highTwoAdicComplement, normOneOrder, evalJ_spec]; decide +kernel)
     (by decide) (by decide) (by decide) (by decide)
-    (by apply matrix_ok; simp only [combinedMatrix, externalEntry, internalEntry,
+    (by apply matrix_ok; unfold combinedMatrix; simp only [ externalEntry, internalEntry,
           internalDiag, charBit, evalJ_spec]; decide +kernel)
     (by decide)
     (by apply short_of_powers; simp only [normOneOrder, evalJ_spec]; decide +kernel) hf
@@ -798,7 +801,7 @@ theorem no_branch_82474996890 :
   exact certify_old p Q 2 0 H B
     (by simp only [highTwoAdicComplement, normOneOrder, evalJ_spec]; decide +kernel)
     (by decide) (by decide) (by decide) (by decide)
-    (by apply matrix_ok; simp only [combinedMatrix, externalEntry, internalEntry,
+    (by apply matrix_ok; unfold combinedMatrix; simp only [ externalEntry, internalEntry,
           internalDiag, charBit, evalJ_spec]; decide +kernel)
     (by decide)
     (by apply short_of_powers; simp only [normOneOrder, evalJ_spec]; decide +kernel) hf
@@ -822,7 +825,7 @@ theorem no_branch_85631934570 :
   exact certify_old p Q 3 1 H B
     (by simp only [highTwoAdicComplement, normOneOrder, evalJ_spec]; decide +kernel)
     (by decide) (by decide) (by decide) (by decide)
-    (by apply matrix_ok; simp only [combinedMatrix, externalEntry, internalEntry,
+    (by apply matrix_ok; unfold combinedMatrix; simp only [ externalEntry, internalEntry,
           internalDiag, charBit, evalJ_spec]; decide +kernel)
     (by decide)
     (by apply short_of_powers; simp only [normOneOrder, evalJ_spec]; decide +kernel) hf
@@ -846,7 +849,7 @@ theorem no_branch_88419140810 :
   exact certify_old p Q 4 0 H B
     (by simp only [highTwoAdicComplement, normOneOrder, evalJ_spec]; decide +kernel)
     (by decide) (by decide) (by decide) (by decide)
-    (by apply matrix_ok; simp only [combinedMatrix, externalEntry, internalEntry,
+    (by apply matrix_ok; unfold combinedMatrix; simp only [ externalEntry, internalEntry,
           internalDiag, charBit, evalJ_spec]; decide +kernel)
     (by decide)
     (by apply short_of_powers; simp only [normOneOrder, evalJ_spec]; decide +kernel) hf
@@ -870,7 +873,7 @@ theorem no_branch_103310785578 :
   exact certify_old p Q 4 0 H B
     (by simp only [highTwoAdicComplement, normOneOrder, evalJ_spec]; decide +kernel)
     (by decide) (by decide) (by decide) (by decide)
-    (by apply matrix_ok; simp only [combinedMatrix, externalEntry, internalEntry,
+    (by apply matrix_ok; unfold combinedMatrix; simp only [ externalEntry, internalEntry,
           internalDiag, charBit, evalJ_spec]; decide +kernel)
     (by decide)
     (by apply short_of_powers; simp only [normOneOrder, evalJ_spec]; decide +kernel) hf
@@ -894,7 +897,7 @@ theorem no_branch_125154365910 :
   exact certify_old p Q 3 0 H B
     (by simp only [highTwoAdicComplement, normOneOrder, evalJ_spec]; decide +kernel)
     (by decide) (by decide) (by decide) (by decide)
-    (by apply matrix_ok; simp only [combinedMatrix, externalEntry, internalEntry,
+    (by apply matrix_ok; unfold combinedMatrix; simp only [ externalEntry, internalEntry,
           internalDiag, charBit, evalJ_spec]; decide +kernel)
     (by decide)
     (by apply short_of_powers; simp only [normOneOrder, evalJ_spec]; decide +kernel) hf
@@ -918,7 +921,7 @@ theorem no_branch_137669802501 :
   exact certify_old p Q 3 1 H B
     (by simp only [highTwoAdicComplement, normOneOrder, evalJ_spec]; decide +kernel)
     (by decide) (by decide) (by decide) (by decide)
-    (by apply matrix_ok; simp only [combinedMatrix, externalEntry, internalEntry,
+    (by apply matrix_ok; unfold combinedMatrix; simp only [ externalEntry, internalEntry,
           internalDiag, charBit, evalJ_spec]; decide +kernel)
     (by decide)
     (by apply short_of_powers; simp only [normOneOrder, evalJ_spec]; decide +kernel) hf
@@ -942,7 +945,7 @@ theorem no_branch_140207494713 :
   exact certify_old p Q 4 0 H B
     (by simp only [highTwoAdicComplement, normOneOrder, evalJ_spec]; decide +kernel)
     (by decide) (by decide) (by decide) (by decide)
-    (by apply matrix_ok; simp only [combinedMatrix, externalEntry, internalEntry,
+    (by apply matrix_ok; unfold combinedMatrix; simp only [ externalEntry, internalEntry,
           internalDiag, charBit, evalJ_spec]; decide +kernel)
     (by decide)
     (by apply short_of_powers; simp only [normOneOrder, evalJ_spec]; decide +kernel) hf
@@ -966,7 +969,7 @@ theorem no_branch_142239487390 :
   exact certify_old p Q 4 0 H B
     (by simp only [highTwoAdicComplement, normOneOrder, evalJ_spec]; decide +kernel)
     (by decide) (by decide) (by decide) (by decide)
-    (by apply matrix_ok; simp only [combinedMatrix, externalEntry, internalEntry,
+    (by apply matrix_ok; unfold combinedMatrix; simp only [ externalEntry, internalEntry,
           internalDiag, charBit, evalJ_spec]; decide +kernel)
     (by decide)
     (by apply short_of_powers; simp only [normOneOrder, evalJ_spec]; decide +kernel) hf
@@ -990,7 +993,7 @@ theorem no_branch_196671146430 :
   exact certify_old p Q 3 0 H B
     (by simp only [highTwoAdicComplement, normOneOrder, evalJ_spec]; decide +kernel)
     (by decide) (by decide) (by decide) (by decide)
-    (by apply matrix_ok; simp only [combinedMatrix, externalEntry, internalEntry,
+    (by apply matrix_ok; unfold combinedMatrix; simp only [ externalEntry, internalEntry,
           internalDiag, charBit, evalJ_spec]; decide +kernel)
     (by decide)
     (by apply short_of_powers; simp only [normOneOrder, evalJ_spec]; decide +kernel) hf
@@ -1014,7 +1017,7 @@ theorem no_branch_218257003965 :
   exact certify_old p Q 3 0 H B
     (by simp only [highTwoAdicComplement, normOneOrder, evalJ_spec]; decide +kernel)
     (by decide) (by decide) (by decide) (by decide)
-    (by apply matrix_ok; simp only [combinedMatrix, externalEntry, internalEntry,
+    (by apply matrix_ok; unfold combinedMatrix; simp only [ externalEntry, internalEntry,
           internalDiag, charBit, evalJ_spec]; decide +kernel)
     (by decide)
     (by apply short_of_powers; simp only [normOneOrder, evalJ_spec]; decide +kernel) hf
@@ -1038,7 +1041,7 @@ theorem no_branch_251654477690 :
   exact certify_old p Q 4 0 H B
     (by simp only [highTwoAdicComplement, normOneOrder, evalJ_spec]; decide +kernel)
     (by decide) (by decide) (by decide) (by decide)
-    (by apply matrix_ok; simp only [combinedMatrix, externalEntry, internalEntry,
+    (by apply matrix_ok; unfold combinedMatrix; simp only [ externalEntry, internalEntry,
           internalDiag, charBit, evalJ_spec]; decide +kernel)
     (by decide)
     (by apply short_of_powers; simp only [normOneOrder, evalJ_spec]; decide +kernel) hf
@@ -1062,7 +1065,7 @@ theorem no_branch_275339605002 :
   exact certify_old p Q 3 0 H B
     (by simp only [highTwoAdicComplement, normOneOrder, evalJ_spec]; decide +kernel)
     (by decide) (by decide) (by decide) (by decide)
-    (by apply matrix_ok; simp only [combinedMatrix, externalEntry, internalEntry,
+    (by apply matrix_ok; unfold combinedMatrix; simp only [ externalEntry, internalEntry,
           internalDiag, charBit, evalJ_spec]; decide +kernel)
     (by decide)
     (by apply short_of_powers; simp only [normOneOrder, evalJ_spec]; decide +kernel) hf
@@ -1086,7 +1089,7 @@ theorem no_branch_348112429665 :
   exact certify_old p Q 2 0 H B
     (by simp only [highTwoAdicComplement, normOneOrder, evalJ_spec]; decide +kernel)
     (by decide) (by decide) (by decide) (by decide)
-    (by apply matrix_ok; simp only [combinedMatrix, externalEntry, internalEntry,
+    (by apply matrix_ok; unfold combinedMatrix; simp only [ externalEntry, internalEntry,
           internalDiag, charBit, evalJ_spec]; decide +kernel)
     (by decide)
     (by apply short_of_powers; simp only [normOneOrder, evalJ_spec]; decide +kernel) hf
@@ -1110,7 +1113,7 @@ theorem no_branch_353368482610 :
   exact certify_old p Q 2 0 H B
     (by simp only [highTwoAdicComplement, normOneOrder, evalJ_spec]; decide +kernel)
     (by decide) (by decide) (by decide) (by decide)
-    (by apply matrix_ok; simp only [combinedMatrix, externalEntry, internalEntry,
+    (by apply matrix_ok; unfold combinedMatrix; simp only [ externalEntry, internalEntry,
           internalDiag, charBit, evalJ_spec]; decide +kernel)
     (by decide)
     (by apply short_of_powers; simp only [normOneOrder, evalJ_spec]; decide +kernel) hf
@@ -1134,7 +1137,7 @@ theorem no_branch_357520873710 :
   exact certify_old p Q 2 0 H B
     (by simp only [highTwoAdicComplement, normOneOrder, evalJ_spec]; decide +kernel)
     (by decide) (by decide) (by decide) (by decide)
-    (by apply matrix_ok; simp only [combinedMatrix, externalEntry, internalEntry,
+    (by apply matrix_ok; unfold combinedMatrix; simp only [ externalEntry, internalEntry,
           internalDiag, charBit, evalJ_spec]; decide +kernel)
     (by decide)
     (by apply short_of_powers; simp only [normOneOrder, evalJ_spec]; decide +kernel) hf
@@ -1158,7 +1161,7 @@ theorem no_branch_390565164990 :
   exact certify_old p Q 2 0 H B
     (by simp only [highTwoAdicComplement, normOneOrder, evalJ_spec]; decide +kernel)
     (by decide) (by decide) (by decide) (by decide)
-    (by apply matrix_ok; simp only [combinedMatrix, externalEntry, internalEntry,
+    (by apply matrix_ok; unfold combinedMatrix; simp only [ externalEntry, internalEntry,
           internalDiag, charBit, evalJ_spec]; decide +kernel)
     (by decide)
     (by apply short_of_powers; simp only [normOneOrder, evalJ_spec]; decide +kernel) hf
@@ -1182,7 +1185,7 @@ theorem no_branch_436514007930 :
   exact certify_old p Q 3 0 H B
     (by simp only [highTwoAdicComplement, normOneOrder, evalJ_spec]; decide +kernel)
     (by decide) (by decide) (by decide) (by decide)
-    (by apply matrix_ok; simp only [combinedMatrix, externalEntry, internalEntry,
+    (by apply matrix_ok; unfold combinedMatrix; simp only [ externalEntry, internalEntry,
           internalDiag, charBit, evalJ_spec]; decide +kernel)
     (by decide)
     (by apply short_of_powers; simp only [normOneOrder, evalJ_spec]; decide +kernel) hf
@@ -1206,7 +1209,7 @@ theorem no_branch_516553927890 :
   exact certify_old p Q 4 0 H B
     (by simp only [highTwoAdicComplement, normOneOrder, evalJ_spec]; decide +kernel)
     (by decide) (by decide) (by decide) (by decide)
-    (by apply matrix_ok; simp only [combinedMatrix, externalEntry, internalEntry,
+    (by apply matrix_ok; unfold combinedMatrix; simp only [ externalEntry, internalEntry,
           internalDiag, charBit, evalJ_spec]; decide +kernel)
     (by decide)
     (by apply short_of_powers; simp only [normOneOrder, evalJ_spec]; decide +kernel) hf
@@ -1230,7 +1233,7 @@ theorem no_branch_701037473565 :
   exact certify_old p Q 4 0 H B
     (by simp only [highTwoAdicComplement, normOneOrder, evalJ_spec]; decide +kernel)
     (by decide) (by decide) (by decide) (by decide)
-    (by apply matrix_ok; simp only [combinedMatrix, externalEntry, internalEntry,
+    (by apply matrix_ok; unfold combinedMatrix; simp only [ externalEntry, internalEntry,
           internalDiag, charBit, evalJ_spec]; decide +kernel)
     (by decide)
     (by apply short_of_powers; simp only [normOneOrder, evalJ_spec]; decide +kernel) hf
@@ -1254,7 +1257,7 @@ theorem no_branch_852241634530 :
   exact certify_old p Q 2 0 H B
     (by simp only [highTwoAdicComplement, normOneOrder, evalJ_spec]; decide +kernel)
     (by decide) (by decide) (by decide) (by decide)
-    (by apply matrix_ok; simp only [combinedMatrix, externalEntry, internalEntry,
+    (by apply matrix_ok; unfold combinedMatrix; simp only [ externalEntry, internalEntry,
           internalDiag, charBit, evalJ_spec]; decide +kernel)
     (by decide)
     (by apply short_of_powers; simp only [normOneOrder, evalJ_spec]; decide +kernel) hf
@@ -1278,7 +1281,7 @@ theorem no_branch_1060105447830 :
   exact certify_old p Q 2 0 H B
     (by simp only [highTwoAdicComplement, normOneOrder, evalJ_spec]; decide +kernel)
     (by decide) (by decide) (by decide) (by decide)
-    (by apply matrix_ok; simp only [combinedMatrix, externalEntry, internalEntry,
+    (by apply matrix_ok; unfold combinedMatrix; simp only [ externalEntry, internalEntry,
           internalDiag, charBit, evalJ_spec]; decide +kernel)
     (by decide)
     (by apply short_of_powers; simp only [normOneOrder, evalJ_spec]; decide +kernel) hf
@@ -1302,7 +1305,7 @@ theorem no_branch_1789707432513 :
   exact certify_old p Q 3 0 H B
     (by simp only [highTwoAdicComplement, normOneOrder, evalJ_spec]; decide +kernel)
     (by decide) (by decide) (by decide) (by decide)
-    (by apply matrix_ok; simp only [combinedMatrix, externalEntry, internalEntry,
+    (by apply matrix_ok; unfold combinedMatrix; simp only [ externalEntry, internalEntry,
           internalDiag, charBit, evalJ_spec]; decide +kernel)
     (by decide)
     (by apply short_of_powers; simp only [normOneOrder, evalJ_spec]; decide +kernel) hf
@@ -1326,7 +1329,7 @@ theorem no_branch_2473579378270 :
   exact certify_old p Q 2 0 H B
     (by simp only [highTwoAdicComplement, normOneOrder, evalJ_spec]; decide +kernel)
     (by decide) (by decide) (by decide) (by decide)
-    (by apply matrix_ok; simp only [combinedMatrix, externalEntry, internalEntry,
+    (by apply matrix_ok; unfold combinedMatrix; simp only [ externalEntry, internalEntry,
           internalDiag, charBit, evalJ_spec]; decide +kernel)
     (by decide)
     (by apply short_of_powers; simp only [normOneOrder, evalJ_spec]; decide +kernel) hf
@@ -1350,7 +1353,7 @@ theorem no_branch_2897621557402 :
   exact certify_old p Q 2 0 H B
     (by simp only [highTwoAdicComplement, normOneOrder, evalJ_spec]; decide +kernel)
     (by decide) (by decide) (by decide) (by decide)
-    (by apply matrix_ok; simp only [combinedMatrix, externalEntry, internalEntry,
+    (by apply matrix_ok; unfold combinedMatrix; simp only [ externalEntry, internalEntry,
           internalDiag, charBit, evalJ_spec]; decide +kernel)
     (by decide)
     (by apply short_of_powers; simp only [normOneOrder, evalJ_spec]; decide +kernel) hf
@@ -1374,7 +1377,7 @@ theorem no_branch_3951302123730 :
   exact certify_old p Q 2 0 H B
     (by simp only [highTwoAdicComplement, normOneOrder, evalJ_spec]; decide +kernel)
     (by decide) (by decide) (by decide) (by decide)
-    (by apply matrix_ok; simp only [combinedMatrix, externalEntry, internalEntry,
+    (by apply matrix_ok; unfold combinedMatrix; simp only [ externalEntry, internalEntry,
           internalDiag, charBit, evalJ_spec]; decide +kernel)
     (by decide)
     (by apply short_of_powers; simp only [normOneOrder, evalJ_spec]; decide +kernel) hf
@@ -1398,7 +1401,7 @@ theorem no_branch_9814524629910 :
   exact certify_old p Q 4 0 H B
     (by simp only [highTwoAdicComplement, normOneOrder, evalJ_spec]; decide +kernel)
     (by decide) (by decide) (by decide) (by decide)
-    (by apply matrix_ok; simp only [combinedMatrix, externalEntry, internalEntry,
+    (by apply matrix_ok; unfold combinedMatrix; simp only [ externalEntry, internalEntry,
           internalDiag, charBit, evalJ_spec]; decide +kernel)
     (by decide)
     (by apply short_of_powers; simp only [normOneOrder, evalJ_spec]; decide +kernel) hf
@@ -1503,7 +1506,7 @@ theorem no_branch_signature_8254436190 :
   intro f hf
   exact certify_new p Q 2 B v 41 2 2
     (by decide) (by decide) (by decide) (by decide) (by decide)
-    (by apply matrix_ok; simp only [augmentedInternal, internalEntry,
+    (by apply matrix_ok; unfold augmentedInternal; simp only [ internalEntry,
           internalDiag, charBit, evalJ_spec]; decide +kernel)
     (by simp only [internalEntry, internalDiag, charBit, evalJ_spec]; decide +kernel)
     (by decide) (by decide) (by decide)
@@ -1530,7 +1533,7 @@ theorem no_branch_signature_10555815270 :
   intro f hf
   exact certify_new p Q 0 B v 41 2 2
     (by decide) (by decide) (by decide) (by decide) (by decide)
-    (by apply matrix_ok; simp only [augmentedInternal, internalEntry,
+    (by apply matrix_ok; unfold augmentedInternal; simp only [ internalEntry,
           internalDiag, charBit, evalJ_spec]; decide +kernel)
     (by simp only [internalEntry, internalDiag, charBit, evalJ_spec]; decide +kernel)
     (by decide) (by decide) (by decide)
@@ -1557,7 +1560,7 @@ theorem no_branch_signature_18413742270 :
   intro f hf
   exact certify_new p Q 0 B v 41 2 2
     (by decide) (by decide) (by decide) (by decide) (by decide)
-    (by apply matrix_ok; simp only [augmentedInternal, internalEntry,
+    (by apply matrix_ok; unfold augmentedInternal; simp only [ internalEntry,
           internalDiag, charBit, evalJ_spec]; decide +kernel)
     (by simp only [internalEntry, internalDiag, charBit, evalJ_spec]; decide +kernel)
     (by decide) (by decide) (by decide)
@@ -1584,7 +1587,7 @@ theorem no_branch_signature_59856435870 :
   intro f hf
   exact certify_new p Q 0 B v 17 3 4
     (by decide) (by decide) (by decide) (by decide) (by decide)
-    (by apply matrix_ok; simp only [augmentedInternal, internalEntry,
+    (by apply matrix_ok; unfold augmentedInternal; simp only [ internalEntry,
           internalDiag, charBit, evalJ_spec]; decide +kernel)
     (by simp only [internalEntry, internalDiag, charBit, evalJ_spec]; decide +kernel)
     (by decide) (by decide) (by decide)
@@ -1611,7 +1614,7 @@ theorem no_branch_signature_81546572910 :
   intro f hf
   exact certify_new p Q 0 B v 7 2 2
     (by decide) (by decide) (by decide) (by decide) (by decide)
-    (by apply matrix_ok; simp only [augmentedInternal, internalEntry,
+    (by apply matrix_ok; unfold augmentedInternal; simp only [ internalEntry,
           internalDiag, charBit, evalJ_spec]; decide +kernel)
     (by simp only [internalEntry, internalDiag, charBit, evalJ_spec]; decide +kernel)
     (by decide) (by decide) (by decide)
@@ -1638,7 +1641,7 @@ theorem no_branch_signature_696224859330 :
   intro f hf
   exact certify_new p Q 0 B v 23 2 2
     (by decide) (by decide) (by decide) (by decide) (by decide)
-    (by apply matrix_ok; simp only [augmentedInternal, internalEntry,
+    (by apply matrix_ok; unfold augmentedInternal; simp only [ internalEntry,
           internalDiag, charBit, evalJ_spec]; decide +kernel)
     (by simp only [internalEntry, internalDiag, charBit, evalJ_spec]; decide +kernel)
     (by decide) (by decide) (by decide)
