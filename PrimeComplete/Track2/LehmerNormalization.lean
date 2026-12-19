@@ -401,4 +401,96 @@ theorem no_prime_complete_branch_of_empty_covered_indices
 
 end CoverageFilters
 
+
+/-! ## Character-signature-conditioned matching -/
+
+section SignatureFilters
+
+open Finset
+open scoped BigOperators Matrix
+
+variable {ι : Type*} [Fintype ι] [DecidableEq ι]
+
+/-- An external prime can be primitive at d only if d divides its
+capacity. At an even capacity, the split signature specifies exactly
+whether d also divides half that capacity. -/
+def signatureEligible (p : ι → ℕ) (w : ι → F2) (d q : ℕ) : Prop :=
+  d ∣ normOneOrder (primeProd univ p) q / 2 ∧
+    (2 ∣ normOneOrder (primeProd univ p) q / 2 →
+      (d ∣ (normOneOrder (primeProd univ p) q / 2) / 2 ↔
+        (∑ j, charBit q (p j : ℤ) * w j) = 0))
+
+/-- Smoothness supplies an injection of nontrivial divisors to their
+actual primitive primes. The same nonzero internal-kernel vector
+constrains every edge of that injection and every covered prime. -/
+theorem signature_conditioned_index_necessary
+    (p : ι → ℕ) (Q : Finset ℕ)
+    (hp : ∀ i, (p i).Prime) (hinj : Function.Injective p)
+    (hQ : ∀ q ∈ Q, q.Prime) (hQ2 : ∀ q ∈ Q, q ≠ 2)
+    (hdisj : ∀ q ∈ Q, ∀ i, q ≠ p i)
+    {f : Pell.Solution₁ (primeProd univ p)} (hf : Pell.IsFundamental f)
+    (ho : Odd f.x) (n : ℕ) (hn : 0 < n)
+    (hc : ∀ q ∈ Q, (q : ℤ) ∣ (f^n).y)
+    (hs : IndexBounds.OddExternalSmooth (primeProd univ p) (f^n).y Q) :
+    ∃ w : ι → F2, w ≠ 0 ∧
+      (∀ i, (∑ j, internalEntry p i j * w j) = 0) ∧
+      (∀ q ∈ Q, ∀ s : ℕ, 2^(s+1) ∣ normOneOrder (primeProd univ p) q →
+        (∑ j, charBit q (p j : ℤ) * w j) ≠ 0 → 2^s ∣ n) ∧
+      (∃ g : ↥(IndexBounds.nontrivialDivisors n) → ↥Q, Function.Injective g ∧
+        ∀ d, signatureEligible p w d.1 (g d).1) := by
+  obtain ⟨w,hw,hi,hsig⟩ := fundamental_split_signature_data p hp hinj hf ho
+  have hprimitive : ∀ d ∈ IndexBounds.nontrivialDivisors n,
+      ∃ q, IndexBounds.UnramifiedPrimitive f d q := by
+    intro d hd
+    have hmem := Finset.mem_erase.mp hd
+    have hpos := Nat.pos_of_mem_divisors hmem.2
+    exact unramified_primitive_every_index f hf.1 hf.2.1 ho d (by omega)
+  obtain ⟨g,hg,hprim⟩ := IndexBounds.divisor_prime_assignment f n Q hs hprimitive
+  refine ⟨w,hw,hi,?_,g,hg,?_⟩
+  · intro q hq s hd hb
+    exact (hsig q (hQ q hq) (hQ2 q hq) (hdisj q hq)).2 s n hd hb (hc q hq)
+  · intro d
+    have hq := (g d).2
+    have he := (hsig (g d).1 (hQ _ hq) (hQ2 _ hq) (hdisj _ hq)).1
+    refine ⟨primitive_rank_dvd_half_order f (hprim d), ?_⟩
+    intro hEven
+    have hceq : 2*((normOneOrder (primeProd univ p) (g d).1 / 2)/2) =
+        normOneOrder (primeProd univ p) (g d).1 / 2 := by omega
+    rw [← pell_rank_eq_of_primitive f (hprim d), pellRank,
+      orderOf_dvd_iff_pow_eq_one, ← pow_mul, hceq]
+    exact he
+
+/-- An all-index exclusion interface: every admissible internal-kernel
+signature must fail coverage or injective primitive-divisor matching.
+The finite list can be restricted independently by Lehmer's bound. -/
+theorem no_prime_complete_branch_of_signature_obstruction
+    (p : ι → ℕ) (Q : Finset ℕ) (P : ℕ)
+    (hp : ∀ i, (p i).Prime) (hinj : Function.Injective p)
+    (hQ : ∀ q ∈ Q, q.Prime) (hQ2 : ∀ q ∈ Q, q ≠ 2)
+    (hdisj : ∀ q ∈ Q, ∀ i, q ≠ p i)
+    (hP : ∀ q ∈ Q, q ≤ P) (hP2 : 2 ≤ P)
+    {f : Pell.Solution₁ (primeProd univ p)} (hf : Pell.IsFundamental f) (ho : Odd f.x)
+    (hno : ∀ n : ℕ, 0 < n → n ≤ (P+1)/2 →
+      ∀ w : ι → F2, w ≠ 0 →
+      (∀ i, (∑ j, internalEntry p i j * w j) = 0) →
+      (∀ q ∈ Q, ∀ s : ℕ, 2^(s+1) ∣ normOneOrder (primeProd univ p) q →
+        (∑ j, charBit q (p j : ℤ) * w j) ≠ 0 → 2^s ∣ n) →
+      ¬ (∃ g : ↥(IndexBounds.nontrivialDivisors n) → ↥Q, Function.Injective g ∧
+        ∀ d, signatureEligible p w d.1 (g d).1)) :
+    ¬ ∃ n : ℕ, 0 < n ∧ (∀ q ∈ Q, (q : ℤ) ∣ (f^n).y) ∧
+      IndexBounds.OddExternalSmooth (primeProd univ p) (f^n).y Q := by
+  rintro ⟨n,hn,hc,hs⟩
+  have hb : n ≤ (P+1)/2 := by
+    by_cases he : n = 1
+    · omega
+    · exact lehmer_index_bound f hf.1 hf.2.1 ho n (by omega) P Q hs hP
+  obtain ⟨w,hw,hi,hcover,hmatch⟩ :=
+    signature_conditioned_index_necessary p Q hp hinj hQ hQ2 hdisj hf ho n hn hc hs
+  exact hno n hn hb w hw hi hcover hmatch
+
+#print axioms signature_conditioned_index_necessary
+#print axioms no_prime_complete_branch_of_signature_obstruction
+
+end SignatureFilters
+
 end PrimeComplete.Track2
