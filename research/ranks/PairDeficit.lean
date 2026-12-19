@@ -29,7 +29,7 @@ theorem pair_mod (hx : (h^n).x = 2*(m : ℤ)+1)
   have h4 : ¬ (q : ℤ) ∣ 4 := by
     intro hd
     have hd' : q ∣ 2^2 := by
-      have ht : (q : ℤ) ∣ (2 : ℤ)^2 := by convert hd using 1 <;> norm_num
+      have ht : (q : ℤ) ∣ (2 : ℤ)^2 := by convert hd using 1; norm_num
       exact_mod_cast ht
     exact h2 ((Nat.prime_dvd_prime_iff_eq hp Nat.prime_two).mp (hp.dvd_of_dvd_pow hd'))
   constructor
@@ -62,7 +62,7 @@ theorem missing_eq_sdiff (hp : ∀ q ∈ S, Nat.Prime q) (hm : 0 < m)
         rcases (show 2 ∣ m ∨ 2 ∣ m+1 by omega) with hd | hd
         · exact dvd_mul_of_dvd_left hd _
         · exact dvd_mul_of_dvd_right hd _
-      simp [missing,outside,Nat.mem_primeFactors,he,hz]
+      simp [missing,outside,Nat.mem_primeFactors,he,hz,hpr]
     let : Fact q.Prime := ⟨hpr⟩
     simp only [missing,outside,mem_filter,mem_sdiff,Nat.mem_primeFactors,
       pair_mod hx hpr h2,pell_y_dvd_iff_rank_dvd q h2]

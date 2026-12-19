@@ -95,7 +95,7 @@ theorem ranks_power (h : Pell.Solution₁ D) (hv : Valid D Q) (k : ℕ) :
   exact congrArg (insert (1 : ℕ)) (image_congr fun q hq => rank_power h hv hq k)
 
 theorem smooth_inclusion (hx : 1 < h.x) (hy : 0 < h.y) (ho : Odd h.x)
-    (hn : 0 < n) (hs : IndexBounds.OddExternalSmooth D (h^n).y Q) :
+    (_hn : 0 < n) (hs : IndexBounds.OddExternalSmooth D (h^n).y Q) :
     n.divisors ⊆ ranks h Q := by
   intro d hd
   by_cases h1 : d = 1
