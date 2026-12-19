@@ -40,6 +40,7 @@ jobs:
           diff -u docs/odd_index_order13.csv /tmp/order13.csv
           python3 scripts/generate_odd_order13.py > OddOrder13.lean
           sha256sum -c docs/OddOrder13.sha256
+          python3 scripts/generate_assignment_coverage.py > OddAssembly.lean
       - uses: leanprover/lean-action@v1
         with:
           build: false
@@ -61,6 +62,8 @@ jobs:
           lake env lean -o .lake/build/lib/lean/OddOrder13.olean OddOrder13.lean 2>&1 | tee -a track2-matrix.log
           test "$(grep -c "OddOrder13.no_odd_" track2-matrix.log)" -eq 107
           test "$(grep -c "OddOrder13.no_support_" track2-matrix.log)" -eq 31
+          lake env lean OddAssembly.lean 2>&1 | tee -a track2-matrix.log
+          test "$(grep -c 'Coverage.Order13.no_index_one_' track2-matrix.log)" -eq 18
           if grep -q 'sorryAx' track2-matrix.log; then exit 1; fi
       - uses: actions/upload-artifact@v4
         if: always()
@@ -69,3 +72,4 @@ jobs:
           path: |
             track2-matrix.log
             OddOrder13.lean
+            OddAssembly.lean
