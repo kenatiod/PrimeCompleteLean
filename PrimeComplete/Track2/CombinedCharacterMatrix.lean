@@ -1136,4 +1136,186 @@ theorem doubling_capacity_of_dvd_doubleX {D : ℤ} (q : ℕ) [Fact q.Prime]
 #print axioms two_power_dvd_normOneOrder_of_dvd_doubleX
 #print axioms doubling_capacity_of_dvd_doubleX
 
+
+/-- The residue half of the split-unit half-order identity. Together
+with `reducedSplitUnit_half_order` this determines both signs. -/
+theorem reducedSplitUnit_half_order_residue (q : ℕ) [Fact q.Prime]
+    (hq2 : q ≠ 2) {a b u v : ℤ}
+    (h : a*u^2+1 = b*v^2) (hD : jacobiSym (a*b) q ≠ 0)
+    (hb : jacobiSym b q = 1) :
+    (reducedSplitUnit q a b u v)^(normOneOrder (a*b) q / 2) = 1 := by
+  let C := algebraMap (ZMod q) (ModQuad (a*b) q)
+  let e := reducedSplitUnit q a b u v
+  let w : ModQuad (a*b) q := ⟨((b*v : ℤ) : ZMod q), (u : ZMod q)⟩
+  let k := q/2
+  have hodd := (Fact.out : q.Prime).eq_two_or_odd.resolve_left hq2
+  have hq : q = 2*k+1 := by dsimp [k]; omega
+  have hqpos := (Fact.out : q.Prime).pos
+  have hbL : legendreSym q b = 1 := by rwa [jacobiSym.legendreSym.to_jacobiSym]
+  have hb0 : (b : ZMod q) ≠ 0 := by
+    intro hz
+    have h0 := (legendreSym.eq_zero_iff q b).mpr hz
+    rw [hbL] at h0
+    norm_num at h0
+  have hbpow : (b : ZMod q)^k = 1 := by
+    simpa [k, hbL] using (legendreSym.eq_pow q b).symm
+  have hs : (b : ZMod q)*(v : ZMod q)^2 - (a : ZMod q)*(u : ZMod q)^2 = 1 := by
+    have he := mod_eqs (q := q) h
+    linear_combination -he
+  have hw2 : w^2 = C (b : ZMod q) * e := by
+    apply QuadraticAlgebra.ext <;> simp [w, e, reducedSplitUnit, C, pow_two] <;> ring
+  have hwn : w * star w = C (b : ZMod q) := by
+    apply QuadraticAlgebra.ext
+    · simp [w, C]
+      linear_combination (b : ZMod q) * hs
+    · simp [w, C] <;> ring
+  have hcalc (j : ℕ) : w^(2*j) = C ((b : ZMod q)^j) * e^j := by
+    rw [pow_mul, hw2, mul_pow, map_pow]
+  have hDL : legendreSym q (a*b) ≠ 0 := by
+    rwa [jacobiSym.legendreSym.to_jacobiSym]
+  rcases (jacobiSym.trichotomy (a*b) q).resolve_left hD with hχ | hχ
+  · have hχL : legendreSym q (a*b) = 1 := by
+      rwa [jacobiSym.legendreSym.to_jacobiSym]
+    have hN : normOneOrder (a*b) q / 2 = k := by
+      unfold normOneOrder
+      rw [hχ]
+      omega
+    have hF : w^q = w := by
+      rw [modQuad_frobenius (a*b) q hq2 w, hχL]
+      simp [w]
+    have hmul : w^(q-1) * (w * star w) = w^q * star w := by
+      rw [← mul_assoc, ← pow_succ, show q-1+1=q by omega]
+    rw [hwn, hF, hwn] at hmul
+    have hwp : w^(q-1) = 1 := by
+      apply quad_scalar_cancel hb0
+      simpa [C, mul_comm] using hmul
+    have hwp' : w^(2*k) = 1 := by
+      rw [show 2*k=q-1 by omega, hwp]
+    rw [hcalc, hbpow, map_one, one_mul] at hwp'
+    change e^(normOneOrder (a*b) q / 2) = 1
+    rw [hN]
+    exact hwp'
+  · have hχL : legendreSym q (a*b) = -1 := by
+      rwa [jacobiSym.legendreSym.to_jacobiSym]
+    have hN : normOneOrder (a*b) q / 2 = k+1 := by
+      unfold normOneOrder
+      rw [hχ]
+      omega
+    have hF : w^q = star w := by
+      rw [modQuad_frobenius (a*b) q hq2 w, hχL]
+      simp [w]
+    have hwp : w^(2*(k+1)) = C (b : ZMod q) := by
+      rw [show 2*(k+1)=q+1 by omega, pow_succ, hF]
+      exact (mul_comm (star w) w).trans hwn
+    have hbpow' : (b : ZMod q)^(k+1) = (b : ZMod q) := by
+      rw [pow_succ, hbpow, one_mul]
+    rw [hcalc, hbpow'] at hwp
+    have he : e^(k+1) = 1 := by
+      apply quad_scalar_cancel hb0
+      change C (b : ZMod q) * e^(k+1) = C (b : ZMod q) * 1
+      rw [mul_one]
+      exact hwp
+    change e^(normOneOrder (a*b) q / 2) = -1
+    rw [hN]
+    exact he
+
+
+/-- For an actual positive Pell split, a zero character bit is exactly
+the condition that the half norm-one period reduces to one. -/
+theorem pell_split_half_order_eq_one_iff (q : ℕ) [Fact q.Prime]
+    (hq2 : q ≠ 2) {D a b u v : ℤ} (hab : a*b = D)
+    (ha : 0 ≤ a) (hbpos : 0 ≤ b)
+    (h : a*u^2+1 = b*v^2) (hD : jacobiSym D q ≠ 0)
+    (hb0 : jacobiSym b q ≠ 0)
+    (f : Pell.Solution₁ D) (hx : 0 < f.x) (hy : f.y = 2*u*v) :
+    (reducePell D q f)^(normOneOrder D q / 2) = 1 ↔ charBit q b = 0 := by
+  subst D
+  have hsub : (b*v^2-a*u^2)^2 = 1 := by
+    rw [show b*v^2-a*u^2 = 1 by linarith]
+    norm_num
+  have hx2 : f.x^2 = (b*v^2+a*u^2)^2 := by
+    calc
+      f.x^2 = 1+(a*b)*f.y^2 := f.prop_x
+      _ = 1+4*(a*u^2)*(b*v^2) := by rw [hy]; ring
+      _ = _ := by linear_combination -hsub
+  have hxval : f.x = b*v^2+a*u^2 :=
+    (sq_eq_sq₀ hx.le (by positivity)).mp hx2
+  have he : reducePell (a*b) q f = reducedSplitUnit q a b u v := by
+    apply QuadraticAlgebra.ext
+    · change (f.x : ZMod q) = ((b*v^2+a*u^2 : ℤ) : ZMod q)
+      rw [hxval]
+    · change (f.y : ZMod q) = ((2*u*v : ℤ) : ZMod q)
+      rw [hy]
+  have hqgt : 2 < q := lt_of_le_of_ne (Fact.out : q.Prime).two_le (Ne.symm hq2)
+  letI : Fact (2 < q) := ⟨hqgt⟩
+  rcases (jacobiSym.trichotomy b q).resolve_left hb0 with hb | hb
+  · rw [he, reducedSplitUnit_half_order_residue q hq2 h hD hb]
+    simp [charBit, hb]
+  · rw [he, reducedSplitUnit_half_order q hq2 h hD hb]
+    simp [charBit, hb, CharP.neg_one_ne_one (ModQuad (a*b) q) q]
+
+/-- A genuine odd fundamental determines a nonzero vector in the internal
+kernel, whose external character values determine the half-period sign.
+The same vector simultaneously gives all coverage-driven two-power
+conditions; no fundamental-unit computation is needed to enumerate its
+possible signatures. -/
+theorem fundamental_split_signature_data
+    (p : ι → ℕ) (hp : ∀ i, (p i).Prime) (hinj : Function.Injective p)
+    {f : Pell.Solution₁ (primeProd univ p)} (hf : Pell.IsFundamental f) (ho : Odd f.x) :
+    ∃ w : ι → F2, w ≠ 0 ∧
+      (∀ i, (∑ j, internalEntry p i j * w j) = 0) ∧
+      ∀ q : ℕ, q.Prime → q ≠ 2 → (∀ i, q ≠ p i) →
+        ((reducePell (primeProd univ p) q f)^(normOneOrder (primeProd univ p) q / 2) = 1 ↔
+          (∑ j, charBit q (p j : ℤ) * w j) = 0) ∧
+        (∀ s n : ℕ, 2^(s+1) ∣ normOneOrder (primeProd univ p) q →
+          (∑ j, charBit q (p j : ℤ) * w j) ≠ 0 →
+          (q : ℤ) ∣ (f^n).y → 2^s ∣ n) := by
+  obtain ⟨z,u,v,hu,hv,h,hy⟩ := exists_positive_pell_split p hp hinj f hf.1 hf.2.1 ho
+  have hbne : splitProd univ p z true ≠ 1 := by
+    intro hb
+    have he := even_index_of_true_split_eq_one p z hu hv hb h hf 1
+      (by simpa using hy)
+    exact (by decide : ¬ Even (1 : ℕ)) he
+  refine ⟨fun i => splitBit (z i), ?_,
+    fun i => internalEntry_sum_eq_zero p z i hp hinj h, ?_⟩
+  · intro hw
+    have hz : ∀ i, z i = false := by
+      intro i
+      have hi := congrFun hw i
+      cases he : z i
+      · rfl
+      · simp [splitBit, he] at hi
+    exact hbne (by simp [splitProd, hz])
+  · intro q hqp hq2 hd
+    letI : Fact q.Prime := ⟨hqp⟩
+    have hc : ∀ i ∈ (univ : Finset ι), jacobiSym (p i : ℤ) q ≠ 0 :=
+      fun i _ => prime_char_ne_zero (hp i) (hd i)
+    have hD : jacobiSym (primeProd univ p) q ≠ 0 :=
+      (charBit_prod q univ (fun i => (p i : ℤ)) hc).1
+    have hb0 := splitProd_char_ne_zero q univ p z true hc
+    have hB := splitProd_true_bit q univ p z hc
+    have hnonneg (side : Bool) : 0 ≤ splitProd univ p z side := by
+      unfold splitProd
+      apply Finset.prod_nonneg
+      intro i _
+      split <;> positivity
+    refine ⟨?_, ?_⟩
+    · rw [← hB]
+      exact pell_split_half_order_eq_one_iff q hq2 (splitProd_mul univ p z)
+        (hnonneg false) (hnonneg true) h hD hb0 f hf.x_pos hy
+    · intro s n hs hsig hdiv
+      have hb : jacobiSym (splitProd univ p z true) q = -1 := by
+        rcases (jacobiSym.trichotomy (splitProd univ p z true) q).resolve_left hb0 with hb | hb
+        · exfalso
+          apply hsig
+          rw [← hB]
+          simp [charBit, hb]
+        · exact hb
+      exact forced_two_power_of_pell_split q hq2 (splitProd_mul univ p z)
+        (hnonneg false) (hnonneg true) h hD hb f hf.x_pos hy s n hs hdiv
+
+#print axioms reducedSplitUnit_half_order_residue
+#print axioms pell_split_half_order_eq_one_iff
+#print axioms fundamental_split_signature_data
+
 end PrimeComplete.Track2
