@@ -1,8 +1,12 @@
 name: Track 2 character matrix (focused check)
 on:
   push:
-    branches: [track2/combined-character-matrix, track2/lehmer-normalization, track2/order13-certificates, track2/odd-index-characters]
+    branches: [track2/combined-character-matrix, track2/lehmer-normalization, track2/order13-certificates, track2/odd-index-characters, track2/order13-odd-witnesses]
     paths:
+      - 'scripts/audit_odd_index_order13.py'
+      - 'scripts/odd_index_census.py'
+      - 'scripts/generate_odd_order13.py'
+      - 'docs/odd_index_order13.csv'
       - 'PrimeComplete/Track2/OddIndexCharacters.lean'
       - 'PrimeComplete/Track2/CombinedCharacterMatrix.lean'
       - 'PrimeComplete/Track2/PellIndexBounds.lean'
@@ -26,6 +30,12 @@ jobs:
       - uses: actions/checkout@v4
       - name: Reproduce all 61 order-13 certificates
         run: python3 scripts/generate_order13_certificates.py --check
+      - name: Audit support assignments and emit Lean proofs
+        run: |
+          set -euo pipefail
+          python3 scripts/audit_odd_index_order13.py > /tmp/order13.csv
+          diff -u docs/odd_index_order13.csv /tmp/order13.csv
+          python3 scripts/generate_odd_order13.py > OddOrder13.lean
       - uses: leanprover/lean-action@v1
         with:
           build: false
@@ -42,10 +52,15 @@ jobs:
           lake env lean -o .lake/build/lib/lean/PrimeComplete/Track2/CarmichaelPell.olean PrimeComplete/Track2/CarmichaelPell.lean 2>&1 | tee -a track2-matrix.log
           lake env lean -o .lake/build/lib/lean/PrimeComplete/Track2/LehmerNormalization.olean PrimeComplete/Track2/LehmerNormalization.lean 2>&1 | tee -a track2-matrix.log
           lake env lean PrimeComplete/Track2/Order13Certificates.lean 2>&1 | tee -a track2-matrix.log
-          lake env lean PrimeComplete/Track2/OddIndexCharacters.lean 2>&1 | tee -a track2-matrix.log
+          lake env lean -o .lake/build/lib/lean/PrimeComplete/Track2/OddIndexCharacters.olean PrimeComplete/Track2/OddIndexCharacters.lean 2>&1 | tee -a track2-matrix.log
+          lake env lean OddOrder13.lean 2>&1 | tee -a track2-matrix.log
+          test "$(grep -c "OddOrder13.no_odd_" track2-matrix.log)" -eq 107
+          test "$(grep -c "OddOrder13.no_support_" track2-matrix.log)" -eq 31
           if grep -q 'sorryAx' track2-matrix.log; then exit 1; fi
       - uses: actions/upload-artifact@v4
         if: always()
         with:
           name: track2-matrix-log
-          path: track2-matrix.log
+          path: |
+            track2-matrix.log
+            OddOrder13.lean
