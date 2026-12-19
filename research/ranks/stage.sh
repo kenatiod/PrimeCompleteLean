@@ -9,3 +9,4 @@ for name in CombinedCharacterMatrix PellIndexBounds PrimitiveDivisors Carmichael
   cp "PrimeComplete/Track2/$name.lean" "$dest/PrimeComplete/Track2/"
 done
 cp research/ranks/*.lean "$dest/PrimeComplete/Track2/"
+cp research/ranks/audit.py "$dest/"

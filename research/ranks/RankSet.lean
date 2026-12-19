@@ -16,7 +16,7 @@ theorem drop_dvd_iff {d : ℕ} (hd : 0 < d) (k s : ℕ) :
   have hg : 0 < g := Nat.gcd_pos_of_pos_left k hd
   have hdg : g * (d/g) = d := Nat.mul_div_cancel' (Nat.gcd_dvd_left d k)
   have hkg : g * (k/g) = k := Nat.mul_div_cancel' (Nat.gcd_dvd_right d k)
-  have hc : Nat.Coprime (d/g) (k/g) := Nat.coprime_div_gcd_div_gcd hd k
+  have hc : Nat.Coprime (d/g) (k/g) := Nat.coprime_div_gcd_div_gcd (Nat.gcd_pos_of_pos_left k hd)
   change d/g ∣ s ↔ _
   constructor
   · intro h
@@ -73,7 +73,7 @@ def covered (h : Pell.Solution₁ D) (Q : Finset ℕ) (n : ℕ) : Prop :=
 theorem rank_pos (h : Pell.Solution₁ D) (hv : Valid D Q) {q : ℕ} (hq : q ∈ Q) :
     0 < pellRank h q := by
   obtain ⟨hp,h2,hD⟩ := hv q hq
-  letI : Fact q.Prime := ⟨hp⟩
+  let : Fact q.Prime := ⟨hp⟩
   apply Nat.pos_of_dvd_of_pos (pell_rank_dvd_half_order q h2 hD h)
   have ht := hp.two_le
   unfold normOneOrder
@@ -82,7 +82,7 @@ theorem rank_pos (h : Pell.Solution₁ D) (hv : Valid D Q) {q : ℕ} (hq : q ∈
 theorem rank_power (h : Pell.Solution₁ D) (hv : Valid D Q) {q : ℕ} (hq : q ∈ Q)
     (k : ℕ) : pellRank (h^k) q = dropRank k (pellRank h q) := by
   obtain ⟨hp,h2,_⟩ := hv q hq
-  letI : Fact q.Prime := ⟨hp⟩
+  let : Fact q.Prime := ⟨hp⟩
   have he (s : ℕ) : pellRank (h^k) q ∣ s ↔ dropRank k (pellRank h q) ∣ s := by
     rw [drop_dvd_iff (rank_pos h hv hq), ← pell_y_dvd_iff_rank_dvd q h2,
       ← pell_y_dvd_iff_rank_dvd q h2, pow_mul]
@@ -104,7 +104,7 @@ theorem smooth_inclusion (hx : 1 < h.x) (hy : 0 < h.y) (ho : Odd h.x)
   obtain ⟨q,hq⟩ := unramified_primitive_every_index h hx hy ho d (by omega)
   have hr := pell_rank_eq_of_primitive h hq
   obtain ⟨_,hp,h2,hD,_⟩ := hq
-  letI : Fact q.Prime := ⟨hp⟩
+  let : Fact q.Prime := ⟨hp⟩
   have hqn := (pell_y_dvd_iff_rank_dvd q h2 h n).2 (hr.symm ▸ Nat.dvd_of_mem_divisors hd)
   exact mem_insert.mpr (Or.inr (mem_image.mpr ⟨q,hs q hp h2 hD hqn,hr⟩))
 
@@ -115,7 +115,7 @@ theorem coverage_inclusion (hv : Valid D Q) (hn : 0 < n) (hc : covered h Q n) :
   · exact Nat.one_mem_divisors.mpr hn.ne'
   obtain ⟨q,hq,rfl⟩ := mem_image.mp hm
   obtain ⟨hp,h2,_⟩ := hv q hq
-  letI : Fact q.Prime := ⟨hp⟩
+  let : Fact q.Prime := ⟨hp⟩
   exact Nat.mem_divisors.mpr ⟨(pell_y_dvd_iff_rank_dvd q h2 h n).1 (hc q hq),hn.ne'⟩
 
 theorem rank_set_eq (hx : 1 < h.x) (hy : 0 < h.y) (ho : Odd h.x)
