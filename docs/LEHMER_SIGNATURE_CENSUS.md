@@ -87,7 +87,7 @@ exactly when compared on the common fields.
 At order 13 take d = 8,254,436,190, Q = {29,31,41},
 with capacities (14,15,20). The original x₁ is odd because d is even.
 The internal kernel has dimension one; its unique nonzero vector
-has signature (+,+,-) in Q order. Full coverage therefore requires
+has the projected signature (+,·,-) in Q order. Here q=31 is unused because its capacity 15 is odd. The actual three Jacobi signs, as independently checked from the fundamental unit, are (+,-,-). Full coverage therefore requires
 4 | n. The previous combined test still admitted n = 4, assigning
 divisors 2 and 4 to primes 29 and 41.
 
@@ -113,9 +113,38 @@ Focused proof commit `3127ec967c0c289f27280c8c6c6a3dd90826a4da`,
 [run 50425157545](https://github.com/kenatiod/PrimeCompleteLean/actions/runs/50425157545),
 passed with 119 axiom reports and no sorryAx. The five declarations use
 only ordinary Mathlib/Lean axioms (propext, Classical.choice, Quot.sound).
-The proof checks the mathematical implication; the complete census still
-uses external finite computations. Individual exclusion certificates
-are a separate verification task.
+These general theorems justify the implication used in the census.
+
+### Concrete order-13 certificates
+
+[Order13Certificates.lean](../PrimeComplete/Track2/Order13Certificates.lean)
+at [5cb77f6](https://github.com/kenatiod/PrimeCompleteLean/commit/5cb77f6ed5e238a025a8e8a1a0cb4ab1c077d7d2)
+passed [focused run 50428614052](https://github.com/kenatiod/PrimeCompleteLean/actions/runs/50428614052).
+The log contains 180 axiom reports, including 61 distinct branch theorems.
+Each of those 61 reports lists only `propext`, `Classical.choice` and
+`Quot.sound`. Their parameters d agree with the 55 previous and six
+additional rows in the witness CSV.
+
+For each listed d and Q, the theorem rules out every positive index n
+of a fundamental Pell solution for which every prime in Q divides yₙ
+and every odd prime dividing yₙ outside d belongs to Q.
+
+- The first 55 proofs check explicit left inverses and a shortage of
+  eligible primes for the required powers of two.
+- The six additional proofs check an augmented left inverse and a
+  nonzero internal kernel vector. This forces a unique vector and a
+  required divisor with no eligible primitive prime.
+
+Lean checks the scalar dot products of each supplied inverse. Euler's
+criterion evaluates the prime Jacobi symbols, and a divisibility bound
+on powers of two suffices for the shortage check. No native decision
+procedure is required.
+
+The enumeration of the 598 branches and the survivor counts remain
+external computations. Of these branches, 398 still admit index 1
+under the test, including 152 with unresolved parity. A surviving
+index need not yield a solution. The certificates give no infinite
+tail bound.
 
 ## Reproduce
 
