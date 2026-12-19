@@ -10,6 +10,9 @@ on:
       - 'PrimeComplete/Track2/CarmichaelPell.lean'
       - 'PrimeComplete/Track2/LehmerNormalization.lean'
       - 'PrimeComplete/Track2/Order13Certificates.lean'
+      - 'scripts/generate_order13_certificates.py'
+      - 'scripts/Order13Certificates.lean.in'
+      - 'docs/lehmer_signature_order13_witnesses.csv'
       - '.github/workflows/track2-character-matrix.yml'
   workflow_dispatch:
 permissions:
@@ -20,6 +23,8 @@ jobs:
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
+      - name: Reproduce all 61 order-13 certificates
+        run: python3 scripts/generate_order13_certificates.py --check
       - uses: leanprover/lean-action@v1
         with:
           build: false
