@@ -1,13 +1,14 @@
 name: Track 2 character matrix (focused check)
 on:
   push:
-    branches: [track2/combined-character-matrix]
+    branches: [track2/combined-character-matrix, track2/lehmer-normalization]
     paths:
       - 'PrimeComplete/Track2/CombinedCharacterMatrix.lean'
       - 'PrimeComplete/Track2/PellIndexBounds.lean'
       - 'PrimeComplete/Track2/BranchExclusion.lean'
       - 'PrimeComplete/Track2/PrimitiveDivisors.lean'
       - 'PrimeComplete/Track2/CarmichaelPell.lean'
+      - 'PrimeComplete/Track2/LehmerNormalization.lean'
       - '.github/workflows/track2-character-matrix.yml'
   workflow_dispatch:
 permissions:
@@ -29,9 +30,10 @@ jobs:
           mkdir -p .lake/build/lib/lean/PrimeComplete/Track2
           lake env lean -o .lake/build/lib/lean/PrimeComplete/Track2/CombinedCharacterMatrix.olean PrimeComplete/Track2/CombinedCharacterMatrix.lean 2>&1 | tee track2-matrix.log
           lake env lean -o .lake/build/lib/lean/PrimeComplete/Track2/PellIndexBounds.olean PrimeComplete/Track2/PellIndexBounds.lean 2>&1 | tee -a track2-matrix.log
-          lake env lean PrimeComplete/Track2/BranchExclusion.lean 2>&1 | tee -a track2-matrix.log
+          lake env lean -o .lake/build/lib/lean/PrimeComplete/Track2/BranchExclusion.olean PrimeComplete/Track2/BranchExclusion.lean 2>&1 | tee -a track2-matrix.log
           lake env lean -o .lake/build/lib/lean/PrimeComplete/Track2/PrimitiveDivisors.olean PrimeComplete/Track2/PrimitiveDivisors.lean 2>&1 | tee -a track2-matrix.log
-          lake env lean PrimeComplete/Track2/CarmichaelPell.lean 2>&1 | tee -a track2-matrix.log
+          lake env lean -o .lake/build/lib/lean/PrimeComplete/Track2/CarmichaelPell.olean PrimeComplete/Track2/CarmichaelPell.lean 2>&1 | tee -a track2-matrix.log
+          lake env lean PrimeComplete/Track2/LehmerNormalization.lean 2>&1 | tee -a track2-matrix.log
           if grep -q 'sorryAx' track2-matrix.log; then exit 1; fi
       - uses: actions/upload-artifact@v4
         if: always()
