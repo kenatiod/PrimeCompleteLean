@@ -37,18 +37,3 @@ elab "packedTree " data:str : term => do
         offset+=n
         print('noncomputable def '+tag+' : IndexTree := packedTree '+lit(pack(ls)),file=f)
     print('noncomputable def censusTree : IndexTree := '+tree(nodes),file=f)
-with open('Small.lean','w') as f:
-    print('import CensusTree\n'+head,file=f)
-    print("""theorem glue {x : ℕ} {xs : List ℕ} (h : subsetScan censusTree 3 x xs = true)
-    (k : subsetScan censusTree 4 1 xs = true) : subsetScan censusTree 4 1 (x::xs) = true := by
-  rw [subsetScan, Bool.and_eq_true,one_mul]
-  exact ⟨h,k⟩""",file=f)
-    end='(by decide +kernel : subsetScan censusTree 4 1 [] = true)'
-    for i in reversed(range(len(pool))):
-        print(f'theorem part{i} : subsetScan censusTree 3 {pool[i]} {pool[i+1:]} = true := by decide +kernel',file=f)
-        print("""theorem glue {x : ℕ} {xs : List ℕ} (h : subsetScan censusTree 3 x xs = true)
-    (k : subsetScan censusTree 4 1 xs = true) : subsetScan censusTree 4 1 (x::xs) = true := by
-  rw [subsetScan, Bool.and_eq_true,one_mul]
-  exact ⟨h,k⟩""",file=f)
-    end=f'(glue part{i} {end})'
-    print('theorem smallDone : SmallCheck censusTree := small_of_scan '+end+'\n#print axioms smallDone',file=f)

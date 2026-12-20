@@ -8,6 +8,11 @@ permissions:
   contents: read
 jobs:
   checker:
+    strategy:
+      fail-fast: false
+      max-parallel: 10
+      matrix:
+        i: [0,1,2,3,4,5,6,7,8,9]
     runs-on: ubuntu-22.04
     timeout-minutes: 180
     steps:
@@ -27,7 +32,7 @@ jobs:
         working-directory: standalone
         run: |
           mv ../.lake .lake
-          lake build PrimeComplete.Track2.Level
+          lake build PrimeComplete.Track2.Level Mathlib.Tactic.FinCases
           g++ -O3 ../research/cubic-cost/edge.cpp -o edge
           ./edge >sets
           PYTHONPATH=../research/inner-complete python3 ../research/inner-finite/trees.py sets ../research/census-replay/manifest
@@ -41,13 +46,65 @@ jobs:
           head -20 tree.log; tail -25 tree.log
           test -s CensusTree.olean
           lake env printenv LEAN_PATH | sed 's/$/:./;s/^/LEAN_PATH=/' >>"$GITHUB_ENV"
-      - name: Check SmallCheck and EdgeCheck
+      - name: Verify one partition of both checks
         working-directory: standalone
         run: |
           set -euo pipefail
-          printf "%s\n" Small L24 L43 L25 L42 L26 L41 L27 L40 L28 L39 L29 L38 L30 L37 L31 L36 L32 L35 L33 L34 | xargs -P2 -n1 bash ../research/inner-finite/verify-one.sh
+          i=${{ matrix.i }}
+          printf '%s\n' M$i L$((43-i)) L$((24+i)) | xargs -P2 -n1 bash ../research/inner-finite/verify-one.sh
+          mkdir proofs
+          cp M$i.olean L$((43-i)).olean L$((24+i)).olean proofs/
+          sha256sum CensusTree.lean >proofs/tree$i.sha256
+      - uses: actions/upload-artifact@v4
+        with:
+          name: finite-${{ matrix.i }}
+          path: standalone/proofs/
+          retention-days: 7
+          if-no-files-found: error
+  join:
+    needs: checker
+    runs-on: ubuntu-22.04
+    timeout-minutes: 180
+    steps:
+      - uses: actions/checkout@v4
+      - name: Stage rank-set sources and checker
+        run: |
+          bash research/cubic/stage.sh standalone
+          cp research/inner-cert/*.lean research/squeeze/CubicSqueeze.lean research/inner-coverage/*.lean research/inner-edge/*.lean research/inner-index/*.lean research/inner-complete/*.lean research/inner-finite/*.lean standalone/PrimeComplete/Track2/
+          mv lakefile.lean lakefile.lean.original
+          cp standalone/{lean-toolchain,lakefile.toml,lake-manifest.json} .
+      - uses: leanprover/lean-action@v1
+        with:
+          build: false
+          test: false
+          lint: false
+      - name: Check enumeration bridge
+        working-directory: standalone
+        run: |
+          mv ../.lake .lake
+          lake build PrimeComplete.Track2.Level Mathlib.Tactic.FinCases
+          g++ -O3 ../research/cubic-cost/edge.cpp -o edge
+          ./edge >sets
+          PYTHONPATH=../research/inner-complete python3 ../research/inner-finite/trees.py sets ../research/census-replay/manifest
+          python3 ../research/inner-finite/finish.py
+      - name: Data only tree
+        working-directory: standalone
+        run: lake env /usr/bin/time -v lean -j1 -DmaxErrors=4 -o CensusTree.olean CensusTree.lean 2>&1 | cut -c1-300 >tree.log
+      - name: Validate tree import
+        working-directory: standalone
+        run: |
+          head -20 tree.log; tail -25 tree.log
+          test -s CensusTree.olean
+          lake env printenv LEAN_PATH | sed 's/$/:./;s/^/LEAN_PATH=/' >>"$GITHUB_ENV"
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: finite-*
+          merge-multiple: true
+          path: standalone
       - name: Assemble completeness
         working-directory: standalone
         run: |
+          for i in {0..9}; do sha256sum -c tree$i.sha256; done
+          bash ../research/inner-finite/verify-one.sh Small
           bash ../research/inner-finite/verify-one.sh All
           grep -Fx "'completeDone' depends on axioms: [propext, Classical.choice, Quot.sound]" All.log
