@@ -43,7 +43,7 @@ structure Row where
 def trial (r : Row) (z : ℕ) : Bool :=
   let t := r.hint*z/r.cap
   let N := r.d*z*z+1
-  decide (t*t < N ∧ N < (t+1)*(t+1)) || r.keep.contains z
+  decide ((t*t < N ∧ N < (t+1)*(t+1)) ∨ N%2 = 0) || r.keep.contains z
 
 def check (r : Row) : Bool :=
   let c := r.y/r.cap
@@ -52,7 +52,7 @@ def check (r : Row) : Bool :=
   (r.factors.all fun p => decide p.Prime) && walk (trial r) r.factors 1 0
 
 theorem kept (r : Row) (hr : check r = true) {v x : ℕ}
-    (hv : v ∣ r.cap) (hpos : 0 < v) (he : x*x = r.d*v*v+1) : v ∈ r.keep := by
+    (hv : v ∣ r.cap) (hpos : 0 < v) (ho : Odd x) (he : x*x = r.d*v*v+1) : v ∈ r.keep := by
   unfold check at hr
   simp only [Bool.and_eq_true_iff] at hr
   obtain ⟨⟨hc,hp⟩,hw⟩ := hr
@@ -62,7 +62,7 @@ theorem kept (r : Row) (hr : check r = true) {v x : ℕ}
     hv (by simp [hpos.ne'] : ¬ 0 ∣ v) hw
   rw [one_mul] at ht
   simp only [trial,Bool.or_eq_true,decide_eq_true_eq,List.contains_iff_mem] at ht
-  rcases ht with h|h
+  rcases ht with (h|heven)|h
   · let t := r.hint*v/r.cap
     change t*t < r.d*v*v+1 ∧ r.d*v*v+1 < (t+1)*(t+1) at h
     rw [← he] at h
@@ -70,6 +70,10 @@ theorem kept (r : Row) (hr : check r = true) {v x : ℕ}
     · exact False.elim (h.1.not_ge (Nat.mul_le_mul hle hle))
     · have : t+1 ≤ x := by omega
       exact False.elim (h.2.not_ge (Nat.mul_le_mul this this))
+  · rw [← he] at heven
+    obtain ⟨a,ha⟩ := ho
+    have : x*x = 2*(2*a*a+2*a)+1 := by rw [ha]; ring
+    omega
   · exact h
 
 theorem sound (r : Row) (hr : check r = true) {S : Finset ℕ} (h2 : 2 ∈ S)
@@ -114,7 +118,10 @@ theorem sound (r : Row) (hr : check r = true) {S : Finset ℕ} (h2 : 2 ∈ S)
     · exact lehmer_index_bound f fa fb fo n h 191 _ sm
         (fun p hp' => hP p (mem_filter.mp hp').1)
     · omega
-  exact ⟨f,n,fa,fb,fo,kept r hr hd (by omega) ht,hn,hn',hu,
+  have ho' : Odd f.x.natAbs := by
+    obtain ⟨i,hi⟩ := fo
+    exact ⟨i.toNat,by omega⟩
+  exact ⟨f,n,fa,fb,fo,kept r hr hd (by omega) ho' ht,hn,hn',hu,
     mem_filter.mpr ⟨hdiv (Nat.mem_divisors.mpr ⟨dvd_refl _,hn.ne'⟩),hdiv⟩,
     missing_eq_sdiff hp hm hx⟩
 

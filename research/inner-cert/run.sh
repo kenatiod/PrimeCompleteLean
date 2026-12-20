@@ -35,6 +35,9 @@ example : check ⟨2,3,2,2,[2],2,[2]⟩ = true := by decide +kernel
 example : check ⟨2,3,2,2,[2],2,[]⟩ = false := by decide +kernel
 example : check ⟨2,3,2,1,[],1,[1]⟩ = false := by decide +kernel
 example : check ⟨2,5,2,2,[2],2,[2]⟩ = false := by decide +kernel
+-- Even X = 2 is not an odd-coordinate base. X = 7 must be retained.
+example : check ⟨3,7,4,4,[2,2],6,[4]⟩ = true := by decide +kernel
+example : check ⟨3,7,4,4,[2,2],6,[1]⟩ = false := by decide +kernel
 -- A nonminimal witness must retain the lower base as well.
 example : check ⟨2,17,12,12,[2,2,3],16,[2,12]⟩ = true := by decide +kernel
 example : check ⟨2,17,12,12,[2,2,3],16,[12]⟩ = false := by decide +kernel

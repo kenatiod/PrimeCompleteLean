@@ -15,7 +15,7 @@ The quotient must be coprime to 191 factorial. The list may also overestimate.
 
 For a divisor z of the cap, try t = floor(hint times z divided by cap).
 The generator takes hint = floor(sqrt(d) times cap). The checker only uses
-the strict inequalities t² < dz²+1 < (t+1)². If either fails it requires
+the strict inequalities t² < dz²+1 < (t+1)². Even values of dz²+1 cannot be odd squares. For odd values failing the strict inequalities it requires
 z in the retained list. Its correctness is independent of rounding.
 In the divisor traversal, skipping a prime p is sound when p does not
 divide the remaining target. The next branch can skip repeated copies
@@ -84,3 +84,29 @@ the other rows, proving coverage of the parameter family and assembling
 the outer exclusion. The separate four-eligible-prime statement needs an
 additional check of the norm factors. No independent kernel replay or
 Comparator check is claimed here.
+
+## Generate the full Lean input locally
+
+Use Python 3.10 or later, the same pinned Lean project and the hash-checked
+newrows from cubic-cost. In this directory run
+
+```sh
+g++ -O3 -fopenmp generate.cpp -lgmpxx -lgmp -o generate
+OMP_NUM_THREADS=4 ./generate < ../cubic-cost/newrows >full.wit
+python3 partition.py ../cubic-cost/newrows full.wit parts
+sha256sum full.wit parts/manifest
+```
+
+The expected digests are
+
+```
+44f16ac1c3aa2894ce166ccdf8cfd16cd16106c29ab5e9eaf304a769a8c86912  full.wit
+7167e9b5eed85327d576302c0165863a101281dd44030b964396b95dee44241f  parts/manifest
+```
+
+The manifest contains module name, first and last d, row count, leaf count,
+input bytes and source SHA-256. It covers 725 independent modules and
+707,196,917 bytes of Lean source. The generator recomputes Pell witnesses
+from the earlier continued-fraction method. A check of the generated data
+alone does not validate Lean proofs. Run each module in the staged Lean
+environment. No generated witness file or compiled object is tracked.

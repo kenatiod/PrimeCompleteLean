@@ -26,7 +26,7 @@ def row(d,x,y,B,*_):
         t=hint*z//B
         if not t*t<N<(t+1)**2:
             assert isqrt(N)**2==N
-            keep.append(z)
+            if N%2:keep.append(z)
     return f'⟨{d},{x},{y},{B},{fs},{hint},{keep}⟩',len(zs),len(keep)
 def emit(name,rows):
     with open(name+'.lean','w') as f:
