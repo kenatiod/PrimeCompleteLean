@@ -1,0 +1,80 @@
+name: Import fifty checked subtrees
+on:
+  push:
+    branches: [track2/cubic-squeeze]
+    paths: ['research/inner-assembly/join.py','.github/workflows/inner-pilot50.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+env:
+  OMP_NUM_THREADS: 3
+jobs:
+  build:
+    strategy:
+      fail-fast: false
+      matrix:
+        i: [0,1,2,3,4,5,6,7,8,9]
+    runs-on: ubuntu-22.04
+    timeout-minutes: 180
+    steps:
+      - uses: actions/checkout@v4
+      - name: Stage rank-set sources and checker
+        run: |
+          bash research/cubic/stage.sh standalone
+          cp research/inner-cert/*.lean research/squeeze/CubicSqueeze.lean research/inner-coverage/*.lean research/inner-edge/*.lean research/inner-index/*.lean research/inner-complete/*.lean research/inner-finite/*.lean standalone/PrimeComplete/Track2/
+          mv lakefile.lean lakefile.lean.original
+          cp standalone/{lean-toolchain,lakefile.toml,lake-manifest.json} .
+      - uses: leanprover/lean-action@v1
+        with:
+          build: false
+          test: false
+          lint: false
+      - name: Build and pin the shared tree
+        working-directory: standalone
+        run: bash ../research/inner-assembly/setup.sh
+      - name: Check modules serially
+        working-directory: standalone
+        run: |
+          set -eo pipefail
+          test -e /usr/include/gmpxx.h || (sudo apt-get update -qq && sudo apt-get install -y libgmp-dev)
+          g++ -O3 -fopenmp ../research/cubic-cost/cost.cpp -lgmpxx -lgmp -o cost
+          ./cost <sets | LC_ALL=C sort -n >newrows
+          g++ -O3 -fopenmp ../research/inner-cert/generate.cpp -lgmpxx -lgmp -o generate
+          python3 -u ../research/inner-assembly/join.py pilot ${{ matrix.i }}
+          mkdir export
+          cp Inner*.olean Wrap*.olean Inner*.log Wrap*.log export/
+          du -sh export
+      - uses: actions/upload-artifact@v4
+        with:
+          name: pilot-${{ matrix.i }}
+          path: standalone/export/
+          if-no-files-found: error
+          retention-days: 7
+  measure:
+    needs: build
+    runs-on: ubuntu-22.04
+    timeout-minutes: 180
+    steps:
+      - uses: actions/checkout@v4
+      - name: Stage rank-set sources and checker
+        run: |
+          bash research/cubic/stage.sh standalone
+          cp research/inner-cert/*.lean research/squeeze/CubicSqueeze.lean research/inner-coverage/*.lean research/inner-edge/*.lean research/inner-index/*.lean research/inner-complete/*.lean research/inner-finite/*.lean standalone/PrimeComplete/Track2/
+          mv lakefile.lean lakefile.lean.original
+          cp standalone/{lean-toolchain,lakefile.toml,lake-manifest.json} .
+      - uses: leanprover/lean-action@v1
+        with:
+          build: false
+          test: false
+          lint: false
+      - name: Build and pin the shared tree
+        working-directory: standalone
+        run: bash ../research/inner-assembly/setup.sh
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: pilot-*
+          merge-multiple: true
+          path: standalone
+      - name: Measure import and proof
+        working-directory: standalone
+        run: python3 -u ../research/inner-assembly/join.py measure
