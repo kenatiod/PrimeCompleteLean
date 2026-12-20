@@ -24,6 +24,11 @@ than one, and $f^n=X_n+Y_n\sqrt D$. The ordinary index $n$ is defined by
 $X_n=2m+1$, $Y_n=2|z|$. We do not replace $f$ by $f^2$ when $X$ is even.
 The prime factors of $Y_n$ are at most $P$.
 
+\textbf{Main reduction.} For $P\ge10^{35}$ and $j\le6$, the unconditional
+arguments leave only non-cubic branches of ordinary index 1 or 2.
+Proposition 4 excludes index 2 under GRH. The range of larger omission
+counts and the general index-1 question remain open.
+
 \section*{1. The cubic branch}
 Call $D$ cubic when $A^2-DB^2=4$ admits $A>2$ odd and $B>0$.
 Then $B$ is odd and $D\equiv5\bmod 8$.
@@ -98,8 +103,7 @@ The prime 2 occurs and $\log 3>1$, even if 3 is absent. Thus
  C_j=1.4\cdot30^{j+4}(j+1)^{9/2}\log2\log3.
 \]
 The case $k=1$ contradicts the lower bound in these ranges.
-For $P\ge10^{30}$ we have $\vartheta(P)>0.91P$ by the estimate on
-page 4, so $L>0.445P$. For $j\le6$ this contradicts monotonicity of
+For $P\ge10^{30}$ we have $\vartheta(P)>0.91P$ by the estimate in Section 4, so $L>0.445P$. For $j\le6$ this contradicts monotonicity of
 $L/\log(5L)$ since
 \[
  4.01\cdot10^{18}u^5\log(2.225P)<0.445P
@@ -117,7 +121,7 @@ Multiplying by $\log(2.225P)<2u$ again contradicts the lower bound.
 \end{proof}
 \newpage
 \section*{3. Higher ordinary indices, including non-cubic branches}
-\textit{New argument for independent review.} Two integers whose ratio
+Two integers whose ratio
 is close to one can replace a consecutive inner pair.
 \begin{prop}
 For $P\ge10^{35}$, if $j\le6$ or $j\le u/\log(30u)-7$, any smooth
@@ -192,7 +196,7 @@ Reduce the prime exponents of $X$ modulo $\ell$ to obtain $a$ with
 $X=a b^\ell$, $1<a$ and $\log a\le\ell j u\le u^4$.
 Put $F=\Q(\zeta_\ell)$ and $K=F(a^{1/\ell})$.
 Taking norms shows $a$ cannot be an $\ell$th power in $F$.
-As $F$ contains the roots of unity, $[K:F]=\ell$ and both fields
+As $F$ contains the $\ell$th roots of unity, $[K:F]=\ell$ and both fields
 are Galois over $\Q$. For either field $M$,
 $\log|\mathrm{disc}(M)|/[M:\Q]\le 2\log\ell+\log a\le2u^4$
 by the cyclotomic discriminant and the relative polynomial discriminant
@@ -204,15 +208,19 @@ Such primes are coprime to $\ell a$. Hence the two splitting counts
 through $P$ differ by at most $j$. By [3, Cor.~1.2] each count is
 $\int_2^P dt/\log t$ divided by the field degree, with error at most
 $3\sqrt P\,u^4$. Their main terms differ by at least $P/(2u^3)$,
-which exceeds $6\sqrt P\,u^4+u$ since $\sqrt P>14u^7$ at $10^{35}$
-and the ratio increases. This is a contradiction.
+which exceeds $6\sqrt P\,u^4+u$ since the following sufficient condition holds.
+\[
+ P>196u^{14}\qquad\Longleftrightarrow\qquad \sqrt{P}>14u^7.
+\]
+Indeed $196\cdot81^{14}<10^{35}$ and $P/u^{14}$ increases for $u>14$.
+This contradicts the upper bound $j\le u$.
 \end{proof}
 Thus under these GRH hypotheses, for $P\ge10^{35}$ and $j\le6$,
 any surviving pair is non-cubic, has ordinary index one and has neither
 side square. Indeed a square successor $m+1=r^2$ would force
 $m=Dw^2$ and the outer unit would equal $(r+w\sqrt D)^2$.
 
-\textbf{Elementary estimate.} For $x\ge6400$ let $F_0(x)=\log(\lfloor x\rfloor!)$.
+\small\textbf{Elementary estimate.} For $x\ge6400$ let $F_0(x)=\log(\lfloor x\rfloor!)$.
 Combine $F_0(x/d)$ with signs $+,-,-,-,+$ for $d=1,2,3,5,30$.
 The coefficient of each prime power in units of $\log p$ is zero or one
 by checking $\lfloor x/p^r\rfloor$ modulo 30. Integral comparison
@@ -221,8 +229,10 @@ $\vartheta(x)>0.92x-5(1+\log x)-\sqrt x\log x$,
 since $\sum_d(\pm\log d)/d<-0.92$. The relative errors decrease,
 giving $0.91x$ for $x\ge10^{30}$ and $0.7x$ for $x\ge6400$.
 
-\small
-[1] J.~Bravo and F.~Luca, \href{https://cs.uwaterloo.ca/journals/JIS/VOL17/Bravo/luca37.pdf}{Powers of Two as Sums of Two Lucas Numbers}, Thm.~4 (Matveev).
-[2] K.~Zsigmondy, Zur Theorie der Potenzreste (1892).
+\footnotesize
+[1] E.~M.~Matveev, \href{https://doi.org/10.1070/IM2000v064n06ABEH000314}{Izv. Math. 64 (2000), 1217--1269}, Cor.~2.3.
+We use the real-field form in Y.~Bugeaud, M.~Mignotte and S.~Siksek,
+\href{https://annals.math.princeton.edu/wp-content/uploads/annals-v163-n3-p05.pdf\#page=16}{Ann. of Math. 163 (2006), Thm.~9.4}.\par
+[2] K.~Zsigmondy, Zur Theorie der Potenzreste (1892).\par
 [3] L.~Greni\'e and G.~Molteni, \href{https://arxiv.org/abs/1709.07609}{An explicit Chebotarev density theorem under GRH}.
 \end{document}
