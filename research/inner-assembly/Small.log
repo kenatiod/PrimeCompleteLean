@@ -1,0 +1,2 @@
+'smallDone' depends on axioms: [propext, Quot.sound]
+Small seconds=4.88 RSS_KiB=3836924

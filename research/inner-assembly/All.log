@@ -1,0 +1,5 @@
+'smallDone' depends on axioms: [propext, Quot.sound]
+'edgeDone' depends on axioms: [propext, Classical.choice, Quot.sound]
+'completeDone' depends on axioms: [propext, Classical.choice, Quot.sound]
+'remainingCheck' depends on axioms: [propext, Classical.choice, Quot.sound]
+All seconds=2.80 RSS_KiB=3852220
