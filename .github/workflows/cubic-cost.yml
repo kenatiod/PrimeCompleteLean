@@ -14,9 +14,10 @@ jobs:
       - uses: actions/checkout@v4
       - name: Install pinned Lean and GMP
         run: |
-          sudo apt-get update -qq
-          sudo apt-get install -y libgmp-dev elan
-          elan toolchain install "$(cat challenge/lean-toolchain)"
+          test -e /usr/include/gmpxx.h || (sudo apt-get update -qq && sudo apt-get install -y libgmp-dev)
+          curl -sSfL https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh | sh -s -- -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+          "$HOME/.elan/bin/elan" toolchain install "$(cat challenge/lean-toolchain)"
       - name: Profile the enumeration and kernel-check a sample
         working-directory: research/cubic-cost
         run: |
