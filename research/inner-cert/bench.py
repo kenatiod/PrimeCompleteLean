@@ -30,15 +30,19 @@ def row(d,x,y,B,*_):
     return f'⟨{d},{x},{y},{B},{fs},{hint},{keep}⟩',len(zs),len(keep)
 def emit(name,rows):
     with open(name+'.lean','w') as f:
-        print('''import PrimeComplete.Track2.InnerCert
+        print('''import PrimeComplete.Track2.InnerBlock
 open PrimeComplete.Track2.InnerCert
 set_option maxRecDepth 16000
 set_option maxHeartbeats 0
 ''',file=f)
+        print("def support : Finset ℕ := {"+','.join(map(str,primes))+"}",file=f)
+        print("theorem small2 : 2 ∈ support := by decide +kernel",file=f)
+        print("theorem primes : ∀ p ∈ support, Nat.Prime p := by decide +kernel",file=f)
+        print("theorem cutoff : ∀ p ∈ support, p ≤ 191 := by decide +kernel",file=f)
         for i in range(0,len(rows),8):
             tag=name+str(i)
             print('def rows'+tag+' : List Row := ['+',\n'.join(r[0] for r in rows[i:i+8])+']',file=f)
-            print(f'theorem batch{tag} : rows{tag}.all check = true := by decide +kernel',file=f)
+            print(f'theorem batch{tag} : ∀ d ∈ rows{tag}.map Row.d, Bounded support 25632980991 d := by\n  apply block_ceiling small2 primes cutoff\n  decide +kernel',file=f)
             print(f'#print axioms batch{tag}',file=f)
     print(name,len(rows),sum(r[1] for r in rows),sum(r[2] for r in rows))
 if __name__=='__main__':

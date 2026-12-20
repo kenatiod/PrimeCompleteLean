@@ -2,7 +2,7 @@
 
 On the research branch, stage the pinned sources as in
 [inner-cert.yml](../../.github/workflows/inner-cert.yml). Run the benchmark from the
-generated standalone project after building PrimeComplete.Track2.InnerCert.
+generated standalone project after building PrimeComplete.Track2.InnerBlock.
 It needs Lean, Python 3, GNU time, g++, OpenMP and GMP. The 256 witnesses
 are regenerated from cubic-cost, with both input hashes checked.
 
@@ -36,8 +36,51 @@ at each divisor greater than one. Its hypotheses are x > 1, y > 0 and
 odd x. No general Lucas theorem with an unresolved list of exceptions is
 used. Index one is inserted explicitly.
 
+## Direct ceiling proof
+
+InnerPowers scans the first 96 powers of each retained base. For a start
+m above K, write N=m(m+1) and C=N/gcd(N,(191!)^8). If C>1 and C is
+coprime to 191!, then a prime of C contradicts smoothness. Otherwise we
+must demonstrate at least six primes above 3 in the product. The exponent
+eight is a convenience. Any failure to extract the small factors can only
+make the test harder to pass. InnerBlock combines this with the witness
+proof and concludes a height bound for every listed d. Its statement uses
+a natural multiplier z, which can be taken as the absolute value of a
+signed multiplier.
+
+The generated batch theorems use the explicit support through 191 and
+K=25,632,980,991. They need no supplied index or minimality hypothesis.
+The assertion concerns all smooth starts with at most five distinct prime
+factors above 3. It makes no assertion about an omitted row. The small
+controls include an intentionally nonminimal witness and a mutation
+deleting the smaller root.
+
+## Full data preflight outside Lean
+
+After running the cubic-cost replay, from this directory run
+
+```sh
+g++ -O3 direct.cpp -lgmpxx -lgmp -o direct
+./direct < ../cubic-cost/newrows
+python3 profile.py ../cubic-cost/newrows ../cubic-cost/recovered
+```
+
+The direct route tries all 13,572 smooth bases without budget pruning.
+Of 1,302,912 powers, 18,052 already meet the height bound, 1,283,909
+have a demonstrated external factor and 951 exceed the support budget.
+The first count is not a count of smooth starts.
+
+The rank route starts with 8,015 budget-compatible bases. Of 769,440
+indices, 247,971 belong to the rank set, 147,561 survive the divisor
+test and 43,682 survive the support test. Exact smoothness gives the
+same 8,580 triples as the independent full-power reconstruction.
+
 ## Limits
 
-The pilot benchmarks the witness and divisor checks. It does not certify
-the complete parameter list, the numerical rank computation, all powers,
-or the final outer exclusion. The finite theorem remains computer-assisted.
+The full divisor walk would visit 54,927,251 leaves before support
+pruning. The largest row alone has 245,760 leaves. The 256-row pilot
+is a benchmark, not full coverage. The remaining work includes checking
+the other rows, proving coverage of the parameter family and assembling
+the outer exclusion. The separate four-eligible-prime statement needs an
+additional check of the norm factors. No independent kernel replay or
+Comparator check is claimed here.

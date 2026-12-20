@@ -27,5 +27,5 @@ jobs:
         working-directory: standalone
         run: |
           mv ../.lake .lake
-          lake build PrimeComplete.Track2.InnerPowers
-          if test -f ../research/inner-cert/run.sh; then bash ../research/inner-cert/run.sh; fi
+          lake build PrimeComplete.Track2.InnerBlock
+          bash ../research/inner-cert/run.sh
