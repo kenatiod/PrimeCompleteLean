@@ -61,7 +61,7 @@ The general implication and equivalence are Lean-verified in
 \href{https://github.com/kenatiod/PrimeCompleteLean/tree/1e2b77b/research/squeeze}{PrimeCompleteLean, 1e2b77b}.
 \newpage
 \section*{2. Finite evidence and the analytic cubic range}
-\textbf{Computer-assisted result.} For $24\le s\le43$ there is no smooth
+\textbf{Computer-assisted theorem.} For $24\le s\le43$ there is no smooth
 pair on a cubic branch if $j\le6$ or if at most four primes above 3
 through $P$ outside $D$ satisfy the character condition in Proposition 1.
 
@@ -78,8 +78,10 @@ $4(K+1)^2<61\#=R_{18}$. For the second claim, 4,386 starts use at most
 four primes above 3. Only 425 have $N$ smooth through 191. Checking each
 level with $D$ the squarefree part of $N$ leaves none in the stated range.
 The \href{https://github.com/kenatiod/PrimeCompleteLean/tree/1710828/research/cubic-cost}{census and witness pilot}
-do not constitute a Lean proof of the finite enumeration. An independent
-all-height rerun is pending.
+do not constitute a Lean proof of the finite enumeration. Claude's independent GMP enumeration
+through ordinary index 192 reproduced all 8,580 starts and their $d$ values.
+The 308 index changes are exactly the rescalings for even fundamental $X$.
+Both calculations use the same support reduction and index theorem.
 
 \begin{prop}
 Cubic branches are excluded for $j\le6$ if either $P\ge10^{30}$ or
