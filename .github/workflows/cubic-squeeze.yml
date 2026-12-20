@@ -1,0 +1,35 @@
+name: Cubic smoothness and squeeze
+on:
+  push:
+    branches: [track2/cubic-squeeze]
+    paths: ['research/squeeze/**', '.github/workflows/cubic-squeeze.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  proofs:
+    runs-on: ubuntu-22.04
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - name: Stage only the proof dependencies
+        run: |
+          bash research/cubic/stage.sh standalone
+          cp research/squeeze/*.lean standalone/PrimeComplete/Track2/
+          mv lakefile.lean lakefile.lean.original
+          cp standalone/{lean-toolchain,lakefile.toml,lake-manifest.json} .
+      - uses: leanprover/lean-action@v1
+        with:
+          build: false
+          test: false
+          lint: false
+      - name: Check the cubic descent proof
+        working-directory: standalone
+        run: |
+          mv ../.lake .lake
+          lake build PrimeComplete.Track2.CubicSqueeze
+          sed -i "s/mods=.*/mods=['CubicSqueeze']/;s/Track2.CubicRank/Track2.CubicSqueeze/" audit.py
+          echo "norm_cast outer_identity inner_eligible inner_divides smooth_iff_inner" > theorems.txt
+          python3 audit.py > Audit.lean
+          lake env lean Audit.lean | tee audit.log
+          python3 audit.py audit.log
