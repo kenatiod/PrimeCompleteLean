@@ -15,7 +15,7 @@ jobs:
       - name: Stage rank-set sources and checker
         run: |
           bash research/cubic/stage.sh standalone
-          cp research/inner-cert/*.lean research/squeeze/CubicSqueeze.lean research/inner-coverage/*.lean research/inner-edge/*.lean research/inner-index/*.lean research/inner-complete/*.lean standalone/PrimeComplete/Track2/
+          cp research/inner-cert/*.lean research/squeeze/CubicSqueeze.lean research/inner-coverage/*.lean research/inner-edge/*.lean research/inner-index/*.lean research/inner-complete/*.lean research/inner-finite/*.lean standalone/PrimeComplete/Track2/
           mv lakefile.lean lakefile.lean.original
           cp standalone/{lean-toolchain,lakefile.toml,lake-manifest.json} .
       - uses: leanprover/lean-action@v1
@@ -27,16 +27,27 @@ jobs:
         working-directory: standalone
         run: |
           mv ../.lake .lake
-          lake build PrimeComplete.Track2.Scan
+          lake build PrimeComplete.Track2.Level
           g++ -O3 ../research/cubic-cost/edge.cpp -o edge
           ./edge >sets
           PYTHONPATH=../research/inner-complete python3 ../research/inner-finite/trees.py sets ../research/census-replay/manifest
+          python3 ../research/inner-finite/finish.py
       - name: Data only tree
         working-directory: standalone
         run: lake env /usr/bin/time -v lean -j1 -DmaxErrors=4 -o CensusTree.olean CensusTree.lean 2>&1 | cut -c1-300 >tree.log
-      - name: Check small supports
+      - name: Validate tree import
         working-directory: standalone
         run: |
           head -20 tree.log; tail -25 tree.log
           test -s CensusTree.olean
-          lake env bash -c 'export LEAN_PATH="$LEAN_PATH:."; /usr/bin/time -v lean -j1 -o Small.olean Small.lean'
+          lake env printenv LEAN_PATH | sed 's/$/:./;s/^/LEAN_PATH=/' >>"$GITHUB_ENV"
+      - name: Check SmallCheck and EdgeCheck
+        working-directory: standalone
+        run: |
+          set -euo pipefail
+          printf "%s\n" Small L24 L43 L25 L42 L26 L41 L27 L40 L28 L39 L29 L38 L30 L37 L31 L36 L32 L35 L33 L34 | xargs -P2 -n1 bash ../research/inner-finite/verify-one.sh
+      - name: Assemble completeness
+        working-directory: standalone
+        run: |
+          bash ../research/inner-finite/verify-one.sh All
+          grep -Fx "'completeDone' depends on axioms: [propext, Classical.choice, Quot.sound]" All.log
