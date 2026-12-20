@@ -1,0 +1,87 @@
+name: Inner census full replay
+on:
+  push:
+    branches: [track2/cubic-squeeze]
+    paths: ['research/census-replay/**', '.github/workflows/inner-replay.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+env:
+  OMP_NUM_THREADS: 4
+jobs:
+  prepare:
+    runs-on: ubuntu-22.04
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v4
+      - name: Rebuild and pin all inputs
+        working-directory: research/cubic-cost
+        run: |
+          set -eo pipefail
+          test -e /usr/include/gmpxx.h || (sudo apt-get update -qq && sudo apt-get install -y libgmp-dev)
+          g++ -O3 edge.cpp -o edge
+          g++ -O3 -fopenmp cost.cpp -lgmpxx -lgmp -o cost
+          ./edge >sets
+          ./cost <sets | LC_ALL=C sort -n >newrows
+          grep -E '  (sets|newrows)$' data.sha256 | sha256sum -c
+          cp ../census-replay/manifest .
+          sha256sum manifest newrows
+      - uses: actions/upload-artifact@v4
+        with:
+          name: inputs
+          path: |
+            research/cubic-cost/newrows
+            research/cubic-cost/manifest
+          retention-days: 1
+  verify:
+    needs: prepare
+    runs-on: ubuntu-22.04
+    timeout-minutes: 110
+    strategy:
+      fail-fast: false
+      max-parallel: 16
+      matrix:
+        shard: [0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15]
+    steps:
+      - uses: actions/checkout@v4
+      - name: Stage only the dependencies and checker
+        run: |
+          bash research/ranks/stage.sh standalone
+          cp research/inner-cert/*.lean standalone/PrimeComplete/Track2/
+          mv lakefile.lean lakefile.lean.original
+          cp standalone/{lean-toolchain,lakefile.toml,lake-manifest.json} .
+          test -e /usr/include/gmpxx.h || (sudo apt-get update -qq && sudo apt-get install -y libgmp-dev)
+      - uses: actions/download-artifact@v4
+        with:
+          name: inputs
+          path: standalone
+      - uses: leanprover/lean-action@v1
+        with:
+          build: false
+          test: false
+          lint: false
+      - name: Kernel check theorems for every d in shard
+        working-directory: standalone
+        run: |
+          mv ../.lake .lake
+          lake build PrimeComplete.Track2.InnerBlock
+          g++ -O3 -fopenmp ../research/inner-cert/generate.cpp -lgmpxx -lgmp -o generate
+          PYTHONPATH=../research/inner-cert lake env python3 ../research/census-replay/run.py ${{ matrix.shard }} 16
+      - uses: actions/upload-artifact@v4
+        with:
+          name: checked-${{ matrix.shard }}
+          path: standalone/verified-*
+          if-no-files-found: error
+          retention-days: 30
+  reconcile:
+    needs: verify
+    runs-on: ubuntu-22.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          merge-multiple: true
+          path: results
+      - name: Match exact module identifiers, counts and digests
+        working-directory: results
+        run: PYTHONPATH=../research/inner-cert python3 ../research/census-replay/run.py collect 16
