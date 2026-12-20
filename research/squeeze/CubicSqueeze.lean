@@ -107,4 +107,58 @@ theorem smooth_iff_inner (hn : a^2 - D*b^2 = 4) (ha : Odd a)
       · exact hn' (hpr.mem_primeFactors h (fun h0 => hne (by rw [h0,zero_mul])))
       · exact hs (hpr.mem_primeFactors (hpr.dvd_of_dvd_pow h) (by positivity))
 
+/-- If A omits at most j elements of S, then its product is at least
+the product of the first |S|-j elements. T denotes this initial segment.
+The separating value c can be the largest prime of T. -/
+theorem initial_product_le {A T : Finset ℕ} {j c : ℕ}
+    (hA : A ⊆ S) (hT : T ⊆ S) (hmiss : (S \ A).card ≤ j)
+    (hsize : T.card + j ≤ S.card) (hc : 1 ≤ c)
+    (hlo : ∀ p ∈ T, p ≤ c) (hhi : ∀ p ∈ S \ T, c ≤ p) :
+    (∏ p ∈ T, p) ≤ ∏ p ∈ A, p := by
+  let I := T ∩ A
+  have hiT : I ⊆ T := inter_subset_left
+  have hiA : I ⊆ A := inter_subset_right
+  have hcard : (T \ I).card ≤ (A \ I).card := by
+    rw [card_sdiff_of_subset hiT,card_sdiff_of_subset hiA]
+    rw [card_sdiff_of_subset hA] at hmiss
+    omega
+  have hu : (∏ p ∈ T \ I, p) ≤ ∏ p ∈ A \ I, p := by
+    calc
+      _ ≤ ∏ _p ∈ T \ I, c := by
+        apply Finset.prod_le_prod (fun _ _ => Nat.zero_le _)
+        exact fun p hp => hlo p (mem_sdiff.mp hp).1
+      _ = c ^ (T \ I).card := by rw [prod_const]
+      _ ≤ c ^ (A \ I).card := Nat.pow_le_pow_right hc hcard
+      _ = ∏ _p ∈ A \ I, c := by rw [prod_const]
+      _ ≤ _ := by
+        apply Finset.prod_le_prod (fun _ _ => Nat.zero_le _)
+        intro p hp
+        obtain ⟨ha,hi⟩ := mem_sdiff.mp hp
+        exact hhi p (mem_sdiff.mpr ⟨hA ha,fun ht => hi (mem_inter.mpr ⟨ht,ha⟩)⟩)
+  calc
+    _ = (∏ p ∈ T \ I, p) * ∏ p ∈ I, p := (prod_sdiff hiT).symm
+    _ ≤ (∏ p ∈ A \ I, p) * ∏ p ∈ I, p := Nat.mul_le_mul_right _ hu
+    _ = _ := prod_sdiff hiA
+
+/-- A ceiling for restricted inner pairs and a lower bound on the
+initial product exclude every index. No smoothness census is imported. -/
+theorem omission_squeeze {A T : Finset ℕ} {j c K : ℕ}
+    (hA : A ⊆ S) (hT : T ⊆ S) (hmiss : (S \ A).card ≤ j)
+    (hsize : T.card + j ≤ S.card) (hc : 1 ≤ c)
+    (hlo : ∀ p ∈ T, p ≤ c) (hhi : ∀ p ∈ S \ T, c ≤ p)
+    (hprod : D = ((∏ p ∈ A, p : ℕ) : ℤ))
+    (hn : a^2 - D*b^2 = 4) (ha : Odd a) (hx : 2 < a) (hy : 0 < b)
+    (hK : ∀ t : ℕ, 0 < t → (t*(t+1)).primeFactors ⊆ allowed D S → t ≤ K)
+    (hgap : 4*(K+1)^2 ≤ ∏ p ∈ T, p) : ¬ branch D S := by
+  have h := hgap.trans (initial_product_le hA hT hmiss hsize hc hlo hhi)
+  have hd : 4*((K:ℤ)+1)^2 ≤ D := by rw [hprod]; exact_mod_cast h
+  exact exclude_of_size hn ha hx hy hK (by nlinarith)
+
+/-- Numerical gap for the six-omission application, with the actual
+product of the first eighteen primes on the right. -/
+theorem gap18 :
+    4*((25632980991:ℕ)+1)^2 ≤
+      ∏ p ∈ ({2,3,5,7,11,13,17,19,23,29,31,37,41,43,47,53,59,61} : Finset ℕ), p := by
+  decide +kernel
+
 end PrimeComplete.Track2.Cubic
