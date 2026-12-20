@@ -33,7 +33,44 @@ Take any positive odd-X integral unit X+Y√d. Split Y=BC, gcd(C,191#)=1. The fi
 | Powers to test with the uniform bound | 769,440 |
 | Recovered starts | 8,580 |
 
-The C++ profiler computes actual first odd-X units and tests all even divisors for comparison. Its minimality sanity assertions are generator checks. The Python reconstruction uses only d and B as arithmetic inputs. The other columns serve as cross-checks. This recovered exactly the prior list (SHA-256 in recovered.sha256). This is a second route through the data, not independent witness generation. Claude's all-height implementation is pending. The capped archive is not needed.
+The C++ profiler computes actual first odd-X units and tests all even divisors for comparison. Its minimality sanity assertions are generator checks. The Python reconstruction uses only d and B as arithmetic inputs. The other columns serve as cross-checks. This recovered exactly the prior list (SHA-256 in recovered.sha256). This is a second route through the data, not independent witness generation. Claude subsequently supplied a separately written C++/GMP implementation and its output. The all-height rerun matched. The capped archive is not needed.
+
+## Independent all-height cross-check
+
+On 20 December 2026 Claude reported an independent parameter selection and ordinary-index enumeration. The supplied C++ source takes its parameter list as input. For the replay here we regenerated that input from the subset rule using crosscheck.py. All 609,739 parameters were processed with assertions enabled. The sorted four-column output (k, d, ordinary index, support group) reproduced the supplied file byte for byte. The group counts were 8,318 and 262. We also compared the height-capped archive separately. All 8,580 ordinary triples agree. The shared mathematical inputs are the support reduction, the continued-fraction description of Pell solutions, and the index bound. The archive supplies a consistency check only.
+
+The first filter admits 9,485 ordinary fundamental units by support alone, before testing parity. Exactly 7,731 yield starts at ordinary index one. Of the remaining 1,754, exactly 284 parameters produce an admissible square, leaving 1,470 with no admissible start. Indeed when the first X is even, only even powers can give starts, and the second coordinate of the square divides that of every even power. This explains the 8,015 distinct parameters. There are 308 starts on those 284 parameters where the ordinary index is twice the first-odd-base index. The other 8,272 labels agree. The maximum k occurs at d = 14,647 and ordinary index one.
+
+| Index | Ordinary | First odd base |
+|---:|---:|---:|
+|1|7731|8015|
+|2|730|462|
+|3|75|80|
+|4|29|15|
+|5|3|4|
+|6|8|3|
+|8|2|0|
+|10|2|1|
+
+SHA-256 digests, using numeric order with one trailing newline per row
+
+- Sorted k alone, 483633fa1cd94a79d6beadcacfc549c5a593bcc96a29b89b9f371d8af465ea59
+- Sorted four-column output, 717680d63b1a146362d8684d94dfc2d55294219d764f92844c979a3499bd9186
+- Regenerated input, c9a4d3785e126779c7bd3fa1441f9d4e336ec01cd7fc69a40199866c6b32d6d5
+- Supplied C++ source, b8afc87626f26b24383850a662c5c82a6a006ad25aa75ee604e55946b4b9a9c8
+
+For reviewers with Claude's supplied files, run the following after generating recovered as described below. The third-party files are external inputs. The optional final argument to compare is the merged archive ZIP.
+
+```bash
+python3 crosscheck.py generate
+g++ -O3 cubic_inner_enum_claude.cpp -lgmp -o independent
+./independent parameters output stats
+LC_ALL=C sort -n output > sorted
+cmp sorted cubic_inner_starts_claude.txt
+python3 crosscheck.py compare recovered sorted
+```
+
+This confirms the computer-assisted result. The full census remains outside the Lean proof.
 
 ## Reproduction and trust boundary
 
