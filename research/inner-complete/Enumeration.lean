@@ -33,7 +33,7 @@ theorem edge_quotient {S : Finset ℕ} {a b c r t : ℕ} (h2 : 2 ∈ S)
     (hs : [a,b,c,r,t].Pairwise (· < ·)) :
     (∏ p ∈ S, p) / (2*r*t) = a*b*c*omittedProduct S {a,b,c,r,t} := by
   simp only [List.pairwise_cons,List.mem_cons,List.not_mem_nil,or_false,
-    forall_eq_or_imp,forall_eq,List.pairwise_nil] at hs
+    forall_eq_or_imp,forall_eq] at hs
   have sub : insert 2 ({a,b,c,r,t} : Finset ℕ) ⊆ S := insert_subset h2 h
   have hp := prod_sdiff sub (f := fun p => p)
   have eq : (∏ p ∈ S, p) = 2*r*t*(a*b*c*omittedProduct S {a,b,c,r,t}) := by
@@ -76,7 +76,6 @@ theorem probe_sound {tree : IndexTree} {E U : Finset ℕ} (hi : ∀ p ∈ E, 3 <
   · exact ok.1.2
   · exact ok.2
 
-#check List.mem_sublistsLen
 #print axioms ordered_support
 #print axioms edge_quotient
 #print axioms probe_sound
