@@ -1,0 +1,24 @@
+name: Cubic witness cost pilot
+on:
+  push:
+    branches: [track2/cubic-squeeze]
+    paths: ['research/cubic-cost/**', '.github/workflows/cubic-cost.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  pilot:
+    runs-on: ubuntu-22.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install pinned Lean and GMP
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y libgmp-dev elan
+          elan toolchain install "$(cat challenge/lean-toolchain)"
+      - name: Profile the enumeration and kernel-check a sample
+        working-directory: research/cubic-cost
+        run: |
+          cp ../../challenge/lean-toolchain .
+          bash replay.sh
