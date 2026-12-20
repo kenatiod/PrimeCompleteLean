@@ -1,0 +1,39 @@
+name: One-sided census lookup
+on:
+  push:
+    branches: [track2/cubic-squeeze]
+    paths: ['research/inner-index/**', '.github/workflows/inner-index.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  checker:
+    runs-on: ubuntu-22.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - name: Stage rank-set sources and checker
+        run: |
+          bash research/cubic/stage.sh standalone
+          cp research/inner-cert/*.lean research/squeeze/CubicSqueeze.lean research/inner-coverage/*.lean research/inner-index/*.lean standalone/PrimeComplete/Track2/
+          mv lakefile.lean lakefile.lean.original
+          cp standalone/{lean-toolchain,lakefile.toml,lake-manifest.json} .
+      - uses: leanprover/lean-action@v1
+        with:
+          build: false
+          test: false
+          lint: false
+      - name: Check lookup and reduction
+        working-directory: standalone
+        run: |
+          mv ../.lake .lake
+          lake build PrimeComplete.Track2.TargetIndex
+          cat >AuditLookup.lean <<'LEAN'
+          import PrimeComplete.Track2.TargetIndex
+          #print axioms PrimeComplete.Track2.InnerCert.IndexTree.sound
+          #print axioms PrimeComplete.Track2.InnerCert.IndexTree.cover
+          LEAN
+          lake env lean AuditLookup.lean | tee audit-lookup.log
+          for name in sound cover; do
+            grep -E "^'PrimeComplete.Track2.InnerCert.IndexTree.$name' (does not depend on any axioms|depends on axioms: \\[(propext|Quot.sound|Classical.choice)(, (propext|Quot.sound|Classical.choice))*\\])$" audit-lookup.log
+          done
