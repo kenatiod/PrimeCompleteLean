@@ -9,7 +9,7 @@ theorem tail_sign {S : Finset ℕ} {q B D A : ℕ} (hp : Nat.Prime q)
     (hq : q ∈ eligible (D:ℤ) S) (he : B = A * D) :
     jacobiSym (-3 * (B:ℤ)) q = jacobiSym (A:ℤ) q := by
   obtain ⟨_,_,hD,hχ⟩ := mem_filter.mp hq
-  letI : Fact q.Prime := ⟨hp⟩
+  let : Fact q.Prime := ⟨hp⟩
   have hn : jacobiSym (D:ℤ) q ≠ 0 := by
     intro hz
     have hL : legendreSym q (D:ℤ) = 0 := by
