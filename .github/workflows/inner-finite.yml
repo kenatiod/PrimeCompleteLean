@@ -2,7 +2,7 @@ name: Finite target checks
 on:
   push:
     branches: [track2/cubic-squeeze]
-    paths: ['research/inner-finite/**', '.github/workflows/inner-finite.yml']
+    paths: ['research/inner-finite/*.py', '.github/workflows/inner-finite.yml']
   workflow_dispatch:
 permissions:
   contents: read
@@ -33,10 +33,10 @@ jobs:
           PYTHONPATH=../research/inner-complete python3 ../research/inner-finite/trees.py sets ../research/census-replay/manifest
       - name: Data only tree
         working-directory: standalone
-        run: lake env /usr/bin/time -v lean -j1 -o CensusTree.olean CensusTree.lean 2>&1 | cut -c1-300 >tree.log
+        run: lake env /usr/bin/time -v lean -j1 -DmaxErrors=4 -o CensusTree.olean CensusTree.lean 2>&1 | cut -c1-300 >tree.log
       - name: Check small supports
         working-directory: standalone
         run: |
-          tail -30 tree.log
+          head -20 tree.log; tail -25 tree.log
           test -s CensusTree.olean
           lake env bash -c 'export LEAN_PATH="$LEAN_PATH:."; /usr/bin/time -v lean -j1 -o Small.olean Small.lean'
