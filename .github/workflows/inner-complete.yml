@@ -1,0 +1,30 @@
+name: Inner completeness
+on:
+  push:
+    branches: [track2/cubic-squeeze]
+    paths: ['research/inner-complete/**', '.github/workflows/inner-complete.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  checker:
+    runs-on: ubuntu-22.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - name: Stage rank-set sources and checker
+        run: |
+          bash research/cubic/stage.sh standalone
+          cp research/inner-cert/*.lean research/squeeze/CubicSqueeze.lean research/inner-coverage/*.lean research/inner-edge/*.lean research/inner-index/*.lean research/inner-complete/*.lean standalone/PrimeComplete/Track2/
+          mv lakefile.lean lakefile.lean.original
+          cp standalone/{lean-toolchain,lakefile.toml,lake-manifest.json} .
+      - uses: leanprover/lean-action@v1
+        with:
+          build: false
+          test: false
+          lint: false
+      - name: Check enumeration bridge
+        working-directory: standalone
+        run: |
+          mv ../.lake .lake
+          lake build PrimeComplete.Track2.Enumeration
