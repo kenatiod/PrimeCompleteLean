@@ -1,0 +1,31 @@
+name: Inner census checker
+on:
+  push:
+    branches: [track2/cubic-squeeze]
+    paths: ['research/inner-cert/**', '.github/workflows/inner-cert.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  checker:
+    runs-on: ubuntu-22.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - name: Stage rank-set sources and checker
+        run: |
+          bash research/ranks/stage.sh standalone
+          cp research/inner-cert/*.lean standalone/PrimeComplete/Track2/
+          mv lakefile.lean lakefile.lean.original
+          cp standalone/{lean-toolchain,lakefile.toml,lake-manifest.json} .
+      - uses: leanprover/lean-action@v1
+        with:
+          build: false
+          test: false
+          lint: false
+      - name: Check proof
+        working-directory: standalone
+        run: |
+          mv ../.lake .lake
+          lake build PrimeComplete.Track2.InnerCert
+          if test -f ../research/inner-cert/run.sh; then bash ../research/inner-cert/run.sh; fi
