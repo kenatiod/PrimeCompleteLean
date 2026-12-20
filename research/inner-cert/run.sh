@@ -9,22 +9,25 @@ g++ -O3 -fopenmp "$cost/cost.cpp" -lgmpxx -lgmp -o cost
 grep -E '  (sample|sets)$' "$cost/data.sha256" | sha256sum -c
 python3 "$src/bench.py"
 cat >AuditInner.lean <<'LEAN'
-import PrimeComplete.Track2.InnerCert
+import PrimeComplete.Track2.InnerPowers
 open PrimeComplete.Track2.InnerCert
 #print axioms walk_sound
 #print axioms kept
 #print axioms sound
+#print axioms pass_sound
+#print axioms scan_sound
+#print axioms ceiling
 LEAN
 lake env lean AuditInner.lean | tee audit-inner.log
-for name in walk_sound kept sound; do
+for name in walk_sound kept sound pass_sound scan_sound ceiling; do
   grep -E "^'PrimeComplete.Track2.InnerCert.$name' (does not depend on any axioms|depends on axioms: \\[(propext|Quot.sound|Classical.choice)(, (propext|Quot.sound|Classical.choice))*\\])$" audit-inner.log
 done
-for name in BigUnit Typical ManyDivisors; do
+for name in BigUnit Powers Typical ManyDivisors; do
   /usr/bin/time -f "$name elapsed=%e RSS_KiB=%M" lake env lean "$name.lean" | tee "$name.log"
   test "$(grep -Ec "^'batch[A-Za-z0-9]+' (does not depend on any axioms|depends on axioms: \\[(propext|Quot.sound|Classical.choice)(, (propext|Quot.sound|Classical.choice))*\\])$" "$name.log")" = "$(grep -c '^theorem batch' "$name.lean")"
 done
 cat >Controls.lean <<'LEAN'
-import PrimeComplete.Track2.InnerCert
+import PrimeComplete.Track2.InnerPowers
 open PrimeComplete.Track2.InnerCert
 -- The small witness 3 + 2√2 needs ordinate 2.
 example : check ⟨2,3,2,2,[2],2,[2]⟩ = true := by decide +kernel

@@ -50,3 +50,13 @@ if __name__=='__main__':
     emit('BigUnit',[rows.pop(87694492579)])
     emit('ManyDivisors',[rows.pop(1288433077)])
     emit('Typical',list(rows.values()))
+    with open("Powers.lean","w") as f:
+        print("""import PrimeComplete.Track2.InnerPowers
+open PrimeComplete.Track2.InnerCert
+set_option maxRecDepth 16000
+set_option maxHeartbeats 0""",file=f)
+        print("def support : Finset ℕ := {"+','.join(map(str,primes))+"}",file=f)
+        print("theorem batchPowers : (",file=f)
+        print(" &&\n".join(f"powers support 25632980991 {d} {y}" for d,x,y,B,*_ in
+              (map(int,line.split()) for line in open('sample')) if y==B),file=f)
+        print(") = true := by decide +kernel\n#print axioms batchPowers",file=f)
