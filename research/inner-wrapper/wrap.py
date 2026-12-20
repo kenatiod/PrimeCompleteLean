@@ -65,3 +65,21 @@ with open('Join.lean','w') as f:
     print('  rcases hd with '+' | '.join(['rfl']*len(names)),file=f)
     for name in names:print('  · exact Wrap'+name+'.covered',file=f)
     print('#print axioms joined',file=f)
+if names==['Inner00000','Inner00551']:
+    with open('Lookup.lean','w') as f:
+        print("""import Join
+import PrimeComplete.Track2.TargetIndex
+open PrimeComplete.Track2.InnerCert
+open PrimeComplete.Track2.InnerCert.IndexTree
+set_option maxRecDepth 16000
+set_option maxHeartbeats 0
+def pilot : IndexTree := .fork 3486 (.leaf TargetsInner00000) (.leaf TargetsInner00551)
+theorem pilot_checked : IndexTree.checked pilot :=
+  by exact And.intro WrapInner00000.covered WrapInner00551.covered
+theorem pilot_hit : Bounded (initial 43) 25632980991 3486 :=
+  IndexTree.sound pilot_checked (by decide +kernel)
+theorem pilot_hit_large : Bounded (initial 43) 25632980991 1288433077 :=
+  IndexTree.sound pilot_checked (by decide +kernel)
+example : hit 1 pilot = false := by decide +kernel
+#print axioms pilot_hit
+#print axioms pilot_hit_large""",file=f)

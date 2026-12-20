@@ -1,5 +1,5 @@
 set -euo pipefail
-export LEAN_PATH=".:${LEAN_PATH}"
+export LEAN_PATH="${LEAN_PATH}:."
 run() {
   /usr/bin/time -f "$1 time=%e RSS_KiB=%M" lean -j1 -o "$1.olean" "$1.lean" >"$1.log" 2>&1 || { tail -c 3500 "$1.log"; exit 1; }
   tail -n 2 "$1.log"
@@ -14,3 +14,7 @@ for i in Inner00000 Inner00551; do
 done
 run Join
 grep -Fx "'joined' depends on axioms: [propext, Classical.choice, Quot.sound]" Join.log
+run Lookup
+for decl in pilot_hit pilot_hit_large; do
+  grep -Fx "'$decl' depends on axioms: [propext, Classical.choice, Quot.sound]" Lookup.log
+done
