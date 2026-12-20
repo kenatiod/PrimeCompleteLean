@@ -74,7 +74,7 @@ theorem ceiling (r : Row) (hr : check r = true) {S : Finset ℕ} (h2 : 2 ∈ S)
       nlinarith only [f.prop]
     exact_mod_cast H
   unfold powers at ht
-  rw [he,Nat.sqrt_sq] at ht
+  rw [he,Nat.sqrt_eq'] at ht
   have fx : f.x = (f.x.natAbs:ℤ) := (Int.natAbs_of_nonneg (by omega)).symm
   have fy : f.y = (f.y.natAbs:ℤ) := (Int.natAbs_of_nonneg fb.le).symm
   have hh := scan_sound fx fy fx fy (show n-1 < 96 by omega) ht

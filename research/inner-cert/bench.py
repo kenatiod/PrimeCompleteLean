@@ -42,7 +42,7 @@ set_option maxHeartbeats 0
         for i in range(0,len(rows),8):
             tag=name+str(i)
             print('def rows'+tag+' : List Row := ['+',\n'.join(r[0] for r in rows[i:i+8])+']',file=f)
-            print(f'theorem batch{tag} : ∀ d ∈ rows{tag}.map Row.d, Bounded support 25632980991 d := by\n  apply block_ceiling small2 primes cutoff\n  decide +kernel',file=f)
+            print(f'theorem batch{tag} : ∀ d ∈ rows{tag}.map Row.d, Bounded support 25632980991 d := by\n  refine block_ceiling small2 primes cutoff ?_\n  decide +kernel',file=f)
             print(f'#print axioms batch{tag}',file=f)
     print(name,len(rows),sum(r[1] for r in rows),sum(r[2] for r in rows))
 if __name__=='__main__':

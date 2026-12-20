@@ -27,7 +27,7 @@ theorem block_ceiling {S : Finset ℕ} (h2 : 2 ∈ S)
     have h := congrArg (fun a : ℕ => (a:ℤ)) he
     push_cast at h
     nlinarith only [h]
-  exact ceiling r ht.1 h2 hp hP ht.2 (u := Pell.Solution₁.mk _ _ he') hm rfl
+  exact ceiling r ht.1 h2 hp hP ht.2 (u := Pell.Solution₁.mk (2*(m:ℤ)+1) (2*(z:ℤ)) he') hm rfl
     (by change 0 < 2*(z:ℤ); omega) hs hw
 
 #print axioms block_ceiling
