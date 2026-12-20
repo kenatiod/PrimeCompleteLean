@@ -1,0 +1,36 @@
+name: Inner import pilot
+on:
+  push:
+    branches: [track2/cubic-squeeze]
+    paths: ['research/inner-wrapper/**', '.github/workflows/inner-wrapper.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  checker:
+    runs-on: ubuntu-22.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - name: Stage rank-set sources and checker
+        run: |
+          bash research/cubic/stage.sh standalone
+          cp research/inner-cert/*.lean research/squeeze/CubicSqueeze.lean research/inner-coverage/*.lean standalone/PrimeComplete/Track2/
+          mv lakefile.lean lakefile.lean.original
+          cp standalone/{lean-toolchain,lakefile.toml,lake-manifest.json} .
+      - uses: leanprover/lean-action@v1
+        with:
+          build: false
+          test: false
+          lint: false
+      - name: Rebuild the two pinned modules and prove their common interface
+        working-directory: standalone
+        run: |
+          mv ../.lake .lake
+          lake build PrimeComplete.Track2.SixSelection
+          test -e /usr/include/gmpxx.h || (sudo apt-get update -qq && sudo apt-get install -y libgmp-dev)
+          src=../research/inner-wrapper
+          g++ -O3 -fopenmp ../research/inner-cert/generate.cpp -lgmpxx -lgmp -o generate
+          ./generate < "$src/pilot.rows" >witnesses
+          PYTHONPATH=../research/inner-cert python3 "$src/wrap.py" ../research/census-replay 0 551
+          lake env bash "$src/run.sh"
