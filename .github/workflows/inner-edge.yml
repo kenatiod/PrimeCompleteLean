@@ -1,0 +1,34 @@
+name: Edge sign reduction
+on:
+  push:
+    branches: [track2/cubic-squeeze]
+    paths: ['research/inner-edge/**', '.github/workflows/inner-edge.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  checker:
+    runs-on: ubuntu-22.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - name: Stage rank-set sources and checker
+        run: |
+          bash research/cubic/stage.sh standalone
+          cp research/inner-cert/*.lean research/squeeze/CubicSqueeze.lean research/inner-coverage/*.lean research/inner-edge/*.lean standalone/PrimeComplete/Track2/
+          mv lakefile.lean lakefile.lean.original
+          cp standalone/{lean-toolchain,lakefile.toml,lake-manifest.json} .
+      - uses: leanprover/lean-action@v1
+        with:
+          build: false
+          test: false
+          lint: false
+      - name: Check signs and compare edge sets
+        working-directory: standalone
+        run: |
+          mv ../.lake .lake
+          lake build PrimeComplete.Track2.EdgeSplit
+          g++ -O3 ../research/cubic-cost/edge.cpp -o edge
+          ./edge >sets
+          grep '  sets$' ../research/cubic-cost/data.sha256 | sha256sum -c
+          python3 ../research/inner-edge/edges.py sets
