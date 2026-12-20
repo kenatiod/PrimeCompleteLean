@@ -38,7 +38,7 @@ theorem reduce_complete {tree : IndexTree} (small : SmallCheck tree) (edge : Edg
   · rw [h5] at len
     have hm : l ∈ pool.sublistsLen 5 := List.mem_sublistsLen.mpr ⟨hl,len⟩
     rcases l with _|⟨a,_|⟨b,_|⟨c,_|⟨r,_|⟨t,_|⟨x,xs⟩⟩⟩⟩⟩⟩ <;> simp at len
-    change ({a,b,c,r,t} : Finset ℕ) = E at eq
+    simp at eq
     subst E
     have H := support_sizes s hs ht
     have hp : ∀ p ∈ initial 43, Nat.Prime p := by decide +kernel

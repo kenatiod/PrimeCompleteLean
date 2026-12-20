@@ -27,12 +27,8 @@ jobs:
         working-directory: standalone
         run: |
           mv ../.lake .lake
-          lake build PrimeComplete.Track2.Reduction
+          lake build PrimeComplete.Track2.Scan
           g++ -O3 ../research/cubic-cost/edge.cpp -o edge
           ./edge >sets
-          python3 ../research/inner-complete/targets.py sets ../research/census-replay/manifest
-          cat >>TreeInner00000.lean <<'LEAN'
-          theorem first_tree : [2,3,5,6,7,3486].all (fun d => TreeInner00000.hit d) = true := by decide +kernel
-          #print axioms first_tree
-          LEAN
-          lake env lean TreeInner00000.lean
+          python3 ../research/inner-complete/bench.py sets ../research/census-replay/manifest
+          lake env /usr/bin/time -f 'scan seconds=%e RSS_KiB=%M' lean -j1 ScanPilot.lean
