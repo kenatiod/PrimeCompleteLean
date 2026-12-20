@@ -13,3 +13,7 @@ python3 pilot.py >Pilot.lean
 lean --version
 /usr/bin/time -v lean Pilot.lean | tee pilot.log
 test "$(grep -cE "^'CostPilot.chunk[0-9]+' (does not depend on any axioms|depends on axioms: \\[(propext|Quot.sound|Classical.choice)(, (propext|Quot.sound|Classical.choice))*\\])$" pilot.log)" = 16
+python3 from_caps.py
+sha256sum -c recovered.sha256
+python3 eligible.py
+python3 constants.py
