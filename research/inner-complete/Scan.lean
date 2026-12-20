@@ -25,7 +25,7 @@ theorem subsetScan_sound {tree : IndexTree} {l xs : List ℕ} (sub : l.Sublist x
     | succ j =>
       rw [subsetScan,Bool.and_eq_true] at ok
       exact ih h ok.2
-  | cons₂ x sub ih =>
+  | cons_cons x sub ih =>
     cases k with
     | zero => simp at h
     | succ j =>
