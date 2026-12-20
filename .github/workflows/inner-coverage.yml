@@ -27,4 +27,20 @@ jobs:
         working-directory: standalone
         run: |
           mv ../.lake .lake
-          lake build PrimeComplete.Track2.InnerCoverage
+          lake build PrimeComplete.Track2.SixSelection
+          cat >AuditFamily.lean <<'LEAN'
+          import PrimeComplete.Track2.SixSelection
+          open PrimeComplete.Track2.InnerCert
+          #print axioms mod_eight
+          #print axioms inner_parameter
+          #print axioms narrow_of_census
+          #print axioms support_sizes
+          #print axioms six_of_table
+          #print axioms selected_high
+          #print axioms table_of_rows
+          #print axioms six_of_rows
+          LEAN
+          lake env lean AuditFamily.lean | tee family.log
+          for decl in mod_eight inner_parameter narrow_of_census support_sizes six_of_table selected_high table_of_rows six_of_rows; do
+            grep -E "^'PrimeComplete.Track2.InnerCert.$decl' (does not depend on any axioms|depends on axioms: \\[(propext|Quot.sound|Classical.choice)(, (propext|Quot.sound|Classical.choice))*\\])$" family.log
+          done
