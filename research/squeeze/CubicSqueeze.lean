@@ -111,7 +111,7 @@ theorem smooth_iff_inner (hn : a^2 - D*b^2 = 4) (ha : Odd a)
 the product of the first |S|-j elements. T denotes this initial segment.
 The separating value c can be the largest prime of T. -/
 theorem initial_product_le {A T : Finset ℕ} {j c : ℕ}
-    (hA : A ⊆ S) (hT : T ⊆ S) (hmiss : (S \ A).card ≤ j)
+    (hA : A ⊆ S) (_hT : T ⊆ S) (hmiss : (S \ A).card ≤ j)
     (hsize : T.card + j ≤ S.card) (hc : 1 ≤ c)
     (hlo : ∀ p ∈ T, p ≤ c) (hhi : ∀ p ∈ S \ T, c ≤ p) :
     (∏ p ∈ T, p) ≤ ∏ p ∈ A, p := by
@@ -125,13 +125,13 @@ theorem initial_product_le {A T : Finset ℕ} {j c : ℕ}
   have hu : (∏ p ∈ T \ I, p) ≤ ∏ p ∈ A \ I, p := by
     calc
       _ ≤ ∏ _p ∈ T \ I, c := by
-        apply Finset.prod_le_prod (fun _ _ => Nat.zero_le _)
+        apply Finset.prod_le_prod
         exact fun p hp => hlo p (mem_sdiff.mp hp).1
       _ = c ^ (T \ I).card := by rw [prod_const]
       _ ≤ c ^ (A \ I).card := Nat.pow_le_pow_right hc hcard
       _ = ∏ _p ∈ A \ I, c := by rw [prod_const]
       _ ≤ _ := by
-        apply Finset.prod_le_prod (fun _ _ => Nat.zero_le _)
+        apply Finset.prod_le_prod
         intro p hp
         obtain ⟨ha,hi⟩ := mem_sdiff.mp hp
         exact hhi p (mem_sdiff.mpr ⟨hA ha,fun ht => hi (mem_inter.mpr ⟨ht,ha⟩)⟩)
@@ -152,7 +152,7 @@ theorem omission_squeeze {A T : Finset ℕ} {j c K : ℕ}
     (hgap : 4*(K+1)^2 ≤ ∏ p ∈ T, p) : ¬ branch D S := by
   have h := hgap.trans (initial_product_le hA hT hmiss hsize hc hlo hhi)
   have hd : 4*((K:ℤ)+1)^2 ≤ D := by rw [hprod]; exact_mod_cast h
-  exact exclude_of_size hn ha hx hy hK (by nlinarith)
+  exact exclude_of_size hn ha hx hy hK (by nlinarith only [hd, Int.natCast_nonneg K])
 
 /-- Numerical gap for the six-omission application, with the actual
 product of the first eighteen primes on the right. -/
