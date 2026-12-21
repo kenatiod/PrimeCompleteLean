@@ -21,8 +21,106 @@ theorem support51 : ∀ p ∈ primes51, p ∈ primeSupport 51 := by
 
 theorem valid51 : valid primes51 left51 right51 := by decide +kernel
 
-theorem scan51 : scan (modulus primes51) (2^183)
-    (events (modulus primes51) left51 right51) 0 0 = true := by decide +kernel
+set_option Elab.async false
+
+theorem case51_0_0 : Safe (modulus primes51) (2^183) (left51.drop 2) (right51.drop 2)
+    0 0 := by
+  apply of_scan
+  decide +kernel
+
+theorem case51_0_1 : Safe (modulus primes51) (2^183) (left51.drop 2) (right51.drop 2)
+    0 (0 + (right51[1]!).2) := by
+  apply of_scan
+  decide +kernel
+
+theorem case51_0_2 : Safe (modulus primes51) (2^183) (left51.drop 2) (right51.drop 2)
+    0 (0 + (right51[0]!).2) := by
+  apply of_scan
+  decide +kernel
+
+theorem case51_0_3 : Safe (modulus primes51) (2^183) (left51.drop 2) (right51.drop 2)
+    0 ((0 + (right51[0]!).2) + (right51[1]!).2) := by
+  apply of_scan
+  decide +kernel
+
+theorem case51_1_0 : Safe (modulus primes51) (2^183) (left51.drop 2) (right51.drop 2)
+    (0 + (left51[1]!).2) 0 := by
+  apply of_scan
+  decide +kernel
+
+theorem case51_1_1 : Safe (modulus primes51) (2^183) (left51.drop 2) (right51.drop 2)
+    (0 + (left51[1]!).2) (0 + (right51[1]!).2) := by
+  apply of_scan
+  decide +kernel
+
+theorem case51_1_2 : Safe (modulus primes51) (2^183) (left51.drop 2) (right51.drop 2)
+    (0 + (left51[1]!).2) (0 + (right51[0]!).2) := by
+  apply of_scan
+  decide +kernel
+
+theorem case51_1_3 : Safe (modulus primes51) (2^183) (left51.drop 2) (right51.drop 2)
+    (0 + (left51[1]!).2) ((0 + (right51[0]!).2) + (right51[1]!).2) := by
+  apply of_scan
+  decide +kernel
+
+theorem case51_2_0 : Safe (modulus primes51) (2^183) (left51.drop 2) (right51.drop 2)
+    (0 + (left51[0]!).2) 0 := by
+  apply of_scan
+  decide +kernel
+
+theorem case51_2_1 : Safe (modulus primes51) (2^183) (left51.drop 2) (right51.drop 2)
+    (0 + (left51[0]!).2) (0 + (right51[1]!).2) := by
+  apply of_scan
+  decide +kernel
+
+theorem case51_2_2 : Safe (modulus primes51) (2^183) (left51.drop 2) (right51.drop 2)
+    (0 + (left51[0]!).2) (0 + (right51[0]!).2) := by
+  apply of_scan
+  decide +kernel
+
+theorem case51_2_3 : Safe (modulus primes51) (2^183) (left51.drop 2) (right51.drop 2)
+    (0 + (left51[0]!).2) ((0 + (right51[0]!).2) + (right51[1]!).2) := by
+  apply of_scan
+  decide +kernel
+
+theorem case51_3_0 : Safe (modulus primes51) (2^183) (left51.drop 2) (right51.drop 2)
+    ((0 + (left51[0]!).2) + (left51[1]!).2) 0 := by
+  apply of_scan
+  decide +kernel
+
+theorem case51_3_1 : Safe (modulus primes51) (2^183) (left51.drop 2) (right51.drop 2)
+    ((0 + (left51[0]!).2) + (left51[1]!).2) (0 + (right51[1]!).2) := by
+  apply of_scan
+  decide +kernel
+
+theorem case51_3_2 : Safe (modulus primes51) (2^183) (left51.drop 2) (right51.drop 2)
+    ((0 + (left51[0]!).2) + (left51[1]!).2) (0 + (right51[0]!).2) := by
+  apply of_scan
+  decide +kernel
+
+theorem case51_3_3 : Safe (modulus primes51) (2^183) (left51.drop 2) (right51.drop 2)
+    ((0 + (left51[0]!).2) + (left51[1]!).2) ((0 + (right51[0]!).2) + (right51[1]!).2) := by
+  apply of_scan
+  decide +kernel
+
+theorem scan51 : Safe (modulus primes51) (2^183) left51 right51 0 0 := by
+  apply splitL <;> apply splitL <;> apply splitR <;> apply splitR
+  · exact case51_0_0
+  · exact case51_0_1
+  · exact case51_0_2
+  · exact case51_0_3
+  · exact case51_1_0
+  · exact case51_1_1
+  · exact case51_1_2
+  · exact case51_1_3
+  · exact case51_2_0
+  · exact case51_2_1
+  · exact case51_2_2
+  · exact case51_2_3
+  · exact case51_3_0
+  · exact case51_3_1
+  · exact case51_3_2
+  · exact case51_3_3
 
 theorem block51_indexed : (2 : ℕ)^183 < A118478 51 :=
   bound primes51 left51 right51 support51 valid51 scan51

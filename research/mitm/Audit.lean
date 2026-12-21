@@ -15,3 +15,6 @@ set_option pp.fullNames true
 #print axioms PrimeComplete.Mitm.valid51
 #print axioms PrimeComplete.Mitm.scan51
 #print axioms PrimeComplete.Mitm.block51_indexed
+#print axioms PrimeComplete.Mitm.splitL
+#print axioms PrimeComplete.Mitm.splitR
+#print axioms PrimeComplete.Mitm.of_scan

@@ -99,8 +99,8 @@ theorem runs_mem (M m : ℕ) (tag : Bool) (xs : Weights) (x : ℕ) :
       rw [← Nat.add_assoc]
       exact ih (x+w)
 
-def events (M : ℕ) (l r : Weights) : List Entry :=
-  weave (2^l.length + 2^r.length) (runs M true l 0) (runs M false r 0)
+def events (M : ℕ) (l r : Weights) (u v : ℕ) : List Entry :=
+  weave (2^l.length + 2^r.length) (runs M true l u) (runs M false r v)
 
 def scan (M T : ℕ) : List (ℕ × Bool) → ℕ → ℕ → Bool
   | [], _, _ => true
@@ -141,9 +141,53 @@ theorem scan_ok {M T : ℕ} (xs : List (ℕ × Bool)) (lower cut : ℕ)
         · exact Or.inl (hb b ib).1
         · exact hc a ia b ib
 
+def Safe (M T : ℕ) (l r : Weights) (u v : ℕ) : Prop :=
+  ∀ m : ℕ, 0 < m → m ≤ T → ¬ (m + (v + pick m r) ≡ u + pick m l [MOD M])
+
+theorem splitL {M T p w u v : ℕ} {l r : Weights}
+    (h0 : Safe M T l r u v) (h1 : Safe M T l r (u+w) v) :
+    Safe M T ((p,w)::l) r u v := by
+  intro m hm ht
+  rw [pick]
+  split
+  · rw [zero_add]
+    exact h0 m hm ht
+  · rw [← Nat.add_assoc u w]
+    exact h1 m hm ht
+
+theorem splitR {M T p w u v : ℕ} {l r : Weights}
+    (h0 : Safe M T l r u v) (h1 : Safe M T l r u (v+w)) :
+    Safe M T l ((p,w)::r) u v := by
+  intro m hm ht
+  rw [pick]
+  split
+  · rw [zero_add]
+    exact h0 m hm ht
+  · rw [← Nat.add_assoc v w]
+    exact h1 m hm ht
+
+theorem of_scan {M T u v : ℕ} {l r : Weights}
+    (check : scan M T (events M l r u v) 0 0 = true) : Safe M T l r u v := by
+  intro m hm hh he
+  let a := (u + pick m l) % M
+  let b := (v + pick m r) % M
+  have ha : (a,true) ∈ events M l r u v := by
+    unfold events
+    rw [mem_weave]
+    exact Or.inl (runs_mem M m true l u)
+  have hb : (b,false) ∈ events M l r u v := by
+    unfold events
+    rw [mem_weave]
+    exact Or.inr (runs_mem M m false r v)
+  obtain ⟨_,hb',hc⟩ := scan_ok _ _ _ check
+  have hx : m+b < M := by have := (hb' b hb).2; omega
+  have eq : m + b = a :=
+    (Nat.mod_eq_of_lt hx).symm.trans (((Nat.mod_modEq _ M).add_left m).trans he)
+  rcases hc a ha b hb with h|h <;> omega
+
 theorem bound {s T : ℕ} (ps : List ℕ) (l r : Weights)
     (hs : ∀ p ∈ ps, p ∈ primeSupport s) (hv : valid ps l r)
-    (check : scan (modulus ps) T (events (modulus ps) l r) 0 0 = true) :
+    (check : Safe (modulus ps) T l r 0 0) :
     T < A118478 s := by
   let m := A118478 s
   have hm : admissible s m := A118478_is_admissible s
@@ -166,23 +210,8 @@ theorem bound {s T : ℕ} (ps : List ℕ) (l r : Weights)
       refine (er.add_left m).trans ((ew.add_left m).trans ?_)
       rw [show m + (total l + 1) = (m+1) + total l by omega]
       exact (h1.add_right _).trans (by simpa using el.symm)
-  let a := pick m l % M
-  let b := pick m r % M
-  have ha : (a,true) ∈ events M l r := by
-    unfold events
-    rw [mem_weave]
-    exact Or.inl (by simpa only [zero_add] using runs_mem M m true l 0)
-  have hb : (b,false) ∈ events M l r := by
-    unfold events
-    rw [mem_weave]
-    exact Or.inr (by simpa only [zero_add] using runs_mem M m false r 0)
-  obtain ⟨_,hb',hc⟩ := scan_ok _ _ _ check
   by_contra! hh
-  change m ≤ T at hh
-  have hx : m+b < M := by have := (hb' b hb).2; omega
-  have eq : m + b = a :=
-    (Nat.mod_eq_of_lt hx).symm.trans (((Nat.mod_modEq _ M).add_left m).trans he)
-  have := hm.1
-  rcases hc a ha b hb with h|h <;> omega
+  apply check m hm.1 hh
+  simpa only [zero_add] using he
 
 end PrimeComplete.Mitm

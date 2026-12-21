@@ -19,7 +19,10 @@
       "PrimeComplete.Mitm.support51": [],
       "PrimeComplete.Mitm.valid51": [],
       "PrimeComplete.Mitm.scan51": [],
-      "PrimeComplete.Mitm.block51_indexed": []
+      "PrimeComplete.Mitm.block51_indexed": [],
+      "PrimeComplete.Mitm.splitL": [],
+      "PrimeComplete.Mitm.splitR": [],
+      "PrimeComplete.Mitm.of_scan": []
     }
   }
 }

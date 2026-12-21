@@ -8,7 +8,7 @@ permissions:
 jobs:
   verify:
     runs-on: ubuntu-latest
-    timeout-minutes: 35
+    timeout-minutes: 65
     steps:
       - uses: actions/checkout@v4
       - uses: leanprover/lean-action@v1
@@ -24,7 +24,7 @@ jobs:
         run: /usr/bin/time -v lake build +PrimeComplete.Mitm.Block35
       - name: Check Block 51
         run: /usr/bin/time -v lake build +PrimeComplete.Mitm.Block51
-      - name: Replay both modules
+      - name: Replay proof modules
         run: |
           set -eo pipefail
           for mod in Scan Block35 Block51; do
