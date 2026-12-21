@@ -1,0 +1,20 @@
+{
+  "standard_axioms": [
+    "propext",
+    "Classical.choice",
+    "Quot.sound"
+  ],
+  "packages": {
+    "root": {
+      "PrimeComplete.Mitm.project": [],
+      "PrimeComplete.Mitm.pick_mem": [],
+      "PrimeComplete.Mitm.combine": [],
+      "PrimeComplete.Mitm.scan_ok": [],
+      "PrimeComplete.Mitm.bound": [],
+      "PrimeComplete.Mitm.support35": [],
+      "PrimeComplete.Mitm.valid35": [],
+      "PrimeComplete.Mitm.scan35": [],
+      "PrimeComplete.Mitm.block35_indexed": []
+    }
+  }
+}
