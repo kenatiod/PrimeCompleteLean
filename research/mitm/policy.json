@@ -22,7 +22,16 @@
       "PrimeComplete.Mitm.block51_indexed": [],
       "PrimeComplete.Mitm.splitL": [],
       "PrimeComplete.Mitm.splitR": [],
-      "PrimeComplete.Mitm.of_scan": []
+      "PrimeComplete.Mitm.of_scan": [],
+      "PrimeComplete.Mitm.support39": [],
+      "PrimeComplete.Mitm.valid39": [],
+      "PrimeComplete.Mitm.scan39": [],
+      "PrimeComplete.Mitm.block39_indexed": [],
+      "PrimeComplete.Mitm.support45": [],
+      "PrimeComplete.Mitm.valid45": [],
+      "PrimeComplete.Mitm.scan45": [],
+      "PrimeComplete.Mitm.block45_indexed": [],
+      "PrimeComplete.Mitm.above13": []
     }
   }
 }

@@ -1,3 +1,6 @@
+import PrimeComplete.Mitm.Above13
+import PrimeComplete.Mitm.Block45
+import PrimeComplete.Mitm.Block39
 import PrimeComplete.Mitm.Block51
 import PrimeComplete.Mitm.Block35
 set_option pp.fullNames true
@@ -18,3 +21,12 @@ set_option pp.fullNames true
 #print axioms PrimeComplete.Mitm.splitL
 #print axioms PrimeComplete.Mitm.splitR
 #print axioms PrimeComplete.Mitm.of_scan
+#print axioms PrimeComplete.Mitm.support39
+#print axioms PrimeComplete.Mitm.valid39
+#print axioms PrimeComplete.Mitm.scan39
+#print axioms PrimeComplete.Mitm.block39_indexed
+#print axioms PrimeComplete.Mitm.support45
+#print axioms PrimeComplete.Mitm.valid45
+#print axioms PrimeComplete.Mitm.scan45
+#print axioms PrimeComplete.Mitm.block45_indexed
+#print axioms PrimeComplete.Mitm.above13

@@ -8,7 +8,7 @@ permissions:
 jobs:
   verify:
     runs-on: ubuntu-latest
-    timeout-minutes: 65
+    timeout-minutes: 110
     steps:
       - uses: actions/checkout@v4
       - uses: leanprover/lean-action@v1
@@ -24,12 +24,24 @@ jobs:
         run: /usr/bin/time -v lake build +PrimeComplete.Mitm.Block35
       - name: Check Block 51
         run: /usr/bin/time -v lake build +PrimeComplete.Mitm.Block51
+      - name: Check the two middle blocks
+        run: |
+          set -euo pipefail
+          for mod in Block39 Block45; do
+            /usr/bin/time -v lake build "+PrimeComplete.Mitm.$mod"
+          done
       - name: Replay proof modules
         run: |
           set -eo pipefail
-          for mod in Scan Block35 Block51; do
+          for mod in Scan Block35 Block51 Block39 Block45; do
             /usr/bin/time -v lake env leanchecker -v "PrimeComplete.Mitm.$mod"
           done
+      - name: Supply the four bounds to the existing R13 theorem
+        run: |
+          set -euo pipefail
+          lake build +PrimeComplete.Track1.R13ClosureCore
+          /usr/bin/time -v lake build +PrimeComplete.Mitm.Above13
+          /usr/bin/time -v lake env leanchecker -v PrimeComplete.Mitm.Above13
       - name: Audit
         run: |
           set -eo pipefail
