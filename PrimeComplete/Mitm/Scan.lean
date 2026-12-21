@@ -33,7 +33,7 @@ theorem project (m p : ℕ) (xs : Weights)
     (h : ∀ x ∈ xs, x.1 = p ∨ p ∣ x.2) :
     pick m xs ≡ (if p ∣ m then 0 else total xs) [MOD p] := by
   induction xs with
-  | nil => simp [pick,total]
+  | nil => simp [pick,total,Nat.ModEq]
   | cons x xs ih =>
     rcases x with ⟨q,w⟩
     have hi := ih (fun z hz => h z (List.mem_cons_of_mem _ hz))
@@ -46,7 +46,7 @@ theorem project (m p : ℕ) (xs : Weights)
         split_ifs <;> first | exact Nat.ModEq.refl _ | exact hz | exact hz.symm
     rw [pick]
     refine (hw.add hi).trans ?_
-    by_cases hp : p ∣ m <;> simp [hp,total]
+    by_cases hp : p ∣ m <;> simp [hp,total,Nat.ModEq]
 
 def valid (ps : List ℕ) (l r : Weights) : Prop :=
   ∀ p ∈ ps, (∀ x ∈ l, x.1 = p ∨ p ∣ x.2) ∧
@@ -78,17 +78,17 @@ def events (M : ℕ) (l r : Weights) : List (ℕ × Bool) :=
 
 def scan (M T : ℕ) : List (ℕ × Bool) → ℕ → ℕ → Bool
   | [], _, _ => true
-  | (a,true)::xs, lo, cut =>
-      decide (lo ≤ a) && decide (cut ≤ a) && scan M T xs a cut
-  | (b,false)::xs, lo, cut =>
-      decide (lo ≤ b) && decide (b + T < M) && scan M T xs b (max cut (b+T+1))
+  | (a,true)::xs, lower, cut =>
+      decide (lower ≤ a) && decide (cut ≤ a) && scan M T xs a cut
+  | (b,false)::xs, lower, cut =>
+      decide (lower ≤ b) && decide (b + T < M) && scan M T xs b (max cut (b+T+1))
 
-theorem scan_ok {M T : ℕ} (xs : List (ℕ × Bool)) (lo cut : ℕ)
-    (h : scan M T xs lo cut = true) :
-    (∀ a, (a,true) ∈ xs → lo ≤ a ∧ cut ≤ a) ∧
-    (∀ b, (b,false) ∈ xs → lo ≤ b ∧ b + T < M) ∧
+theorem scan_ok {M T : ℕ} (xs : List (ℕ × Bool)) (lower cut : ℕ)
+    (h : scan M T xs lower cut = true) :
+    (∀ a, (a,true) ∈ xs → lower ≤ a ∧ cut ≤ a) ∧
+    (∀ b, (b,false) ∈ xs → lower ≤ b ∧ b + T < M) ∧
     (∀ a, (a,true) ∈ xs → ∀ b, (b,false) ∈ xs → a ≤ b ∨ b+T < a) := by
-  induction xs generalizing lo cut with
+  induction xs generalizing lower cut with
   | nil => simp
   | cons x xs ih =>
     rcases x with ⟨x, _|_⟩
