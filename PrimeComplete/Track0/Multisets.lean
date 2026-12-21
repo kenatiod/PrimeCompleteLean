@@ -81,9 +81,8 @@ instance (n k : ℕ) (as : List ℕ) : Decidable (AllowedRepresentation n k as) 
   unfold AllowedRepresentation
   infer_instance
 
-set_option maxRecDepth 32768
-set_option maxHeartbeats 0
-
+set_option maxRecDepth 32768 in
+set_option maxHeartbeats 0 in
 theorem multiset_check :
     ∀ k : Fin 5, ∀ n ∈ shortStarts k.val,
       ∀ as ∈ factorialReps 84 (block n k.val) (min 24 (n-1)),

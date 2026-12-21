@@ -361,6 +361,7 @@ theorem two_step_implies_forced (h : TwoStepExclusion) : ForcedExclusion := by
   · exact ⟨1, by omega, h1⟩
   · exact ⟨2, by omega, h2⟩
 
+section
 set_option maxRecDepth 32768
 set_option maxHeartbeats 0
 
@@ -428,6 +429,8 @@ theorem not_universal_one_step :
     rw [g1334, r43]
     decide
   exact hbad (h 1330 1361 he)
+
+end
 
 #print axioms required_extension
 #print axioms forced_dichotomy

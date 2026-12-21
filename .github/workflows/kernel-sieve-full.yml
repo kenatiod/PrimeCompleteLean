@@ -1,8 +1,12 @@
 name: Kernel sieve full catalogue
 on:
   push:
-    branches: ["bootstrap/kernel-classification"]
+    branches: ["bootstrap/kernel-classification", "research/bank-track0-20261221"]
     paths:
+      - 'PrimeComplete/Track0/Catalogue*.lean'
+      - 'PrimeComplete/Track0/KernelPairCatalogue.lean'
+      - 'research/bank/KernelAudit.lean'
+      - 'research/bank/kernel-policy.json'
       - 'PrimeComplete/Track0/KernelSieveCatalogue.lean'
       - 'scripts/generate_kernel_sieve.py'
       - '.github/workflows/kernel-sieve-full.yml'
@@ -16,6 +20,12 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - uses: leanprover/lean-action@v1
+        with:
+          auto-config: false
+          use-mathlib-cache: true
+          build: false
+          test: false
+          lint: false
       - name: Generate full independent catalogue
         shell: bash
         run: |
@@ -42,6 +52,13 @@ jobs:
           lake env lean "$dir/Audit.lean" 2>&1 | tee sieve-evidence/axioms.log
           python3 scripts/check_axioms.py root sieve-evidence/axioms.log --policy "$dir/axiom_policy.json" --report sieve-evidence/axioms.json
           cp "$dir/axiom_policy.json" sieve-evidence/
+      - name: Certify Track 0 catalogue from the complete kernel range
+        shell: bash
+        run: |
+          set -euo pipefail
+          lake build +PrimeComplete.Track0.KernelPairCatalogue
+          lake env lean research/bank/KernelAudit.lean 2>&1 | tee sieve-evidence/track0.log
+          python3 scripts/check_axioms.py root sieve-evidence/track0.log --policy research/bank/kernel-policy.json --report sieve-evidence/track0.json
       - name: Verify source manifest after kernel checks
         shell: bash
         run: |

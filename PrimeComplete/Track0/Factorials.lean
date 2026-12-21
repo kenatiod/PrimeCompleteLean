@@ -111,9 +111,8 @@ theorem short_block_lt_factorial25 {n k : ℕ} (hn : n ≤ 633555)
       _ ≤ 633555 * (633555+1) * (633555+2) * (633555+3) := by gcongr
       _ < _ := by decide
 
-set_option maxRecDepth 32768
-set_option maxHeartbeats 0
-
+set_option maxRecDepth 32768 in
+set_option maxHeartbeats 0 in
 /-- Finite audit on the already-classified starting values. -/
 theorem short_single_audit :
     ∀ k : Fin 5, ∀ n ∈ shortStarts k.val, ∀ a : Fin 25,

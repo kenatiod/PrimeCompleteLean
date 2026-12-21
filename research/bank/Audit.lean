@@ -1,4 +1,4 @@
-import PrimeComplete.Track0.KernelSieveCatalogue
+import PrimeComplete.Track0.CatalogueBridge
 import PrimeComplete.Track1.EventualWall
 import PrimeComplete.PrimorialPairs
 import PrimeComplete.Track0.Multisets
@@ -134,17 +134,6 @@ set_option pp.fullNames true
 #print axioms PrimeComplete.Track0.sylvester_schur_iff_binomial
 #print axioms PrimeComplete.Track0.large_G_of_sylvester_schur
 #print axioms PrimeComplete.Track0.basic_composite_restrictions_of_sylvester_schur
-
-namespace PrimeComplete.Track0
-
-theorem catalogue_of_kernel_range (h : KernelSieve.RangeCatalogue 1 633556) :
-    PairCatalogueCertificate := by
-  intro n hn hb
-  have eq : KernelSieve.knownStarts.toFinset = pairStarts := by decide +kernel
-  rw [← eq, List.mem_toFinset]
-  exact h n hn (by omega)
-
-end PrimeComplete.Track0
 
 #print axioms PrimeComplete.Track0.catalogue_of_kernel_range
 #print axioms PrimeComplete.Track0.run_1330_one
