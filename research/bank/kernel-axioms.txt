@@ -1,0 +1,3 @@
+'PrimeComplete.Track0.catalogue_of_kernel_range' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PrimeComplete.Track0.KernelSieve.Generated.fullRange' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PrimeComplete.Track0.kernel_pair_catalogue' depends on axioms: [propext, Classical.choice, Quot.sound]
