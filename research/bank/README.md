@@ -20,7 +20,45 @@ by ChatGPT and Claude. P1 awaits a consolidated second review. Neither paper
 label implies external peer review. Labels describe specific revisions and
 declarations. A theorem with an explicit premise can pass every axiom check.
 Use the linked releases for their original trust records. Only the focused
-Track 0 audit and the orders script are reproduced in this directory.
+Track 0 and Track 1 audit and the orders script are reproduced in this directory.
+
+## Audit of 21 December
+
+[Source revision](https://github.com/kenatiod/PrimeCompleteLean/tree/65fe2eeeb632690acb7c3c52e27a3d582136b815) · [successful run 50847087854](https://github.com/kenatiod/PrimeCompleteLean/actions/runs/50847087854) · [declarations](Audit.lean) · [axiom reports](axioms.txt)
+
+Lean 4.33.0-rc1. **133 K, one N** in this focused audit. A10–A13, the
+four x1z/xyz implications in C1–C2, the C7 implication and the conditional
+C8–C10 declarations pass with standard axioms. The 795 and 1125 finite
+filters, both steps at 1330, the single-factorial audit and the multiset
+certificate now use kernel proofs. The one N is the legacy
+`PrimeComplete.Track0.finite_pair_catalogue` through 633555.
+`catalogue_of_kernel_range` in Audit.lean proves the same certificate from
+`KernelSieve.RangeCatalogue 1 633556`. That bridge has standard axioms.
+The earlier sieve assembly supplies the interval theorem separately.
+This job did not regenerate that assembly or run a second kernel.
+An implication checked here still requires the premises in its signature.
+
+To verify the retained reports, run from the repository root
+
+```sh
+python3 research/bank/check.py research/bank/axioms.txt
+```
+
+The retained text consists of the 134 printouts from the audit step with
+CI timestamps removed, in order. Its SHA-256 is
+`aebb69b32b5c4cdd0702cdf6516bec531a5b934b8f45de6268b4ef42d7ad8fc5`.
+The checker writes `bank.json`. It rejected test logs with a duplicate,
+a missing entry, sorryAx, an unexpected axiom or the recorded native
+dependency removed. For a fresh Linux build with elan and GNU time installed
+
+```sh
+lake exe cache get
+bash research/bank/run.sh
+```
+
+The build runs focused targets sequentially. The largest observed maximum
+resident set size was 11433200 KiB for the ForcedExtension build. No
+A118478 block or six-omission replay is part of this job.
 
 ## Unconditional results
 
@@ -37,7 +75,7 @@ Track 0 audit and the orders script are reproduced in this directory.
 | A12 | Factorial FEF property, composite-interval restrictions, factorial-block reduction. | [Structural](../../PrimeComplete/Track0/Structural.lean), [Factorials](../../PrimeComplete/Track0/Factorials.lean), [attribution](../../SYLVESTER_SCHUR.md) | I |
 | A13 | Finite short-block audits for single factorials and sorted multisets. | [Audit manifest](Audit.lean), [Multisets](../../PrimeComplete/Track0/Multisets.lean) | I |
 | B1 | No prime-complete pairs of orders 14–25. Any further start has P ≥ 101. | [External upper bound and CRT](Orders.md), CA, erratum text check pending | I |
-| B2 | No nontrivial D dividing 43# returns at any P ≥ 43. | P2 + CA. [Four supporting Lean lemmas](https://github.com/kenatiod/PrimeCompleteLean/tree/699ad63d15a1ff862d6aeb7370ca98b2388cb70f/research/propagation) do not certify the enumeration or analytic tail. | II |
+| B2 | No prime-complete pair with P ≥ 43 has squarefree part D dividing 43#. | P2 + CA. [Four supporting Lean lemmas](https://github.com/kenatiod/PrimeCompleteLean/tree/699ad63d15a1ff862d6aeb7370ca98b2388cb70f/research/propagation) do not certify the enumeration or analytic tail. | II |
 | B3 | For a prescribed prefix supporting D, take the least odd-coordinate base and L = lcm of missing odd primes' ranks (empty lcm 1). The branch has exact support iff the power at L is smooth. Coverage forces L to divide every candidate index and the ordinate at L divides each later candidate ordinate. | Paper corollary of A6, with D > 1 squarefree | II |
 | B4 | For every fixed ε > 0 sufficiently large prime-complete pairs have D > P^(2−ε). | P2, squarefree growth argument | II |
 | B7 | With a prime-power endpoint and Δ ≤ 10 the maximum start is 4879680, attained beside 47⁴. | CA, 88 starts independently reproduced. General argument to be reviewed separately. | II |
@@ -63,3 +101,4 @@ Track 0 audit and the orders script are reproduced in this directory.
 - **Spectral note.** The proposed consecutive height inequality and 465/196 limitation are paper calculations. The inactive-prime proof has no compiled project certificate. They are outside the Lean inventory.
 - **Archive evidence.** The 272,702 rows are height-capped. The ten-hole and one-fifth results require archive completeness in addition to the covering calculation. They give no universal law for dip depths.
 - **Corrections.** Both 633555 and 633556 are composite. 194480 cannot be the greatest such start. The 598 and 698 parameter families overlap and must not be added. Within the narrow tail the primitive non-cubic index-one case remains open, as does unconditional index two. Global finiteness, the terminal value, the Wall, R13 and the universal long-block exclusion remain open in this program.
+
