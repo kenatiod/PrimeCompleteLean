@@ -361,29 +361,76 @@ theorem two_step_implies_forced (h : TwoStepExclusion) : ForcedExclusion := by
   · exact ⟨1, by omega, h1⟩
   · exact ⟨2, by omega, h2⟩
 
-/-- Executable checks of the memo's one-step counterexample.
-The numerical statements do not assume the universal exclusion. -/
-example : G 1330 1334 = 43 := by native_decide
-example : R 1330 43 = 1353 := by native_decide
-example : G 1330 1353 = 673 := by native_decide
-example : R 1330 673 = 1983 := by native_decide
-example : run 1330 1361 1 = 1353 := by native_decide
-example : run 1330 1361 2 = 1983 := by native_decide
+section
+set_option maxRecDepth 32768
+set_option maxHeartbeats 0
+
+-- Evaluate the individual factorizations once and reuse the two steps.
+private theorem g1334 : G 1330 1334 = 43 := by
+  apply Nat.le_antisymm
+  · have h : ∀ i : Fin 5, ∀ p ∈ (1330 + i.val).primeFactors, p ≤ 43 := by decide +kernel
+    apply G_le
+    intro p hp hd
+    obtain ⟨j, hj, hx, hdj⟩ := (prime_dvd_through_iff hp).mp hd
+    have hmem : p ∈ j.primeFactors := Nat.mem_primeFactors.mpr ⟨hp, hdj, by omega⟩
+    have h' := h ⟨j - 1330, by omega⟩
+    apply h' p
+    change p ∈ (1330 + (j - 1330)).primeFactors
+    rw [Nat.add_sub_of_le hj]
+    exact hmem
+  · exact le_G_of_dvd (by decide) (by decide) ((prime_dvd_through_iff_landing
+      (by decide : Nat.Prime 43)).mpr (by decide +kernel))
+
+private theorem g1353 : G 1330 1353 = 673 := by
+  apply Nat.le_antisymm
+  · have h : ∀ i : Fin 24, ∀ p ∈ (1330 + i.val).primeFactors, p ≤ 673 := by decide +kernel
+    apply G_le
+    intro p hp hd
+    obtain ⟨j, hj, hx, hdj⟩ := (prime_dvd_through_iff hp).mp hd
+    have hmem : p ∈ j.primeFactors := Nat.mem_primeFactors.mpr ⟨hp, hdj, by omega⟩
+    have h' := h ⟨j - 1330, by omega⟩
+    apply h' p
+    change p ∈ (1330 + (j - 1330)).primeFactors
+    rw [Nat.add_sub_of_le hj]
+    exact hmem
+  · exact le_G_of_dvd (by decide) (by decide) ((prime_dvd_through_iff_landing
+      (by decide : Nat.Prime 673)).mpr (by decide +kernel))
+
+private theorem r43 : R 1330 43 = 1353 := by decide +kernel
+private theorem r673 : R 1330 673 = 1983 := by decide +kernel
+
+theorem run_1330_one : run 1330 1361 1 = 1353 := by
+  change advance 1330 1361 1334 = _
+  unfold advance
+  rw [g1334, r43]
+  decide
+
+theorem run_1330_two : run 1330 1361 2 = 1983 := by
+  change advance 1330 1361 (run 1330 1361 1) = _
+  rw [run_1330_one]
+  unfold advance
+  rw [g1353, r673]
+  decide
 
 /-- Full statement of the numerical counterexample to universal one-step exclusion. -/
 theorem nextPrime_1330 : NextPrime 1330 1361 := by
-  refine ⟨by native_decide, by decide, ?_⟩
+  refine ⟨by decide +kernel, by decide, ?_⟩
   intro p hp hnp
   by_contra h
-  have hc : ∀ k : Fin 1361, 1330 < k.val → ¬ k.val.Prime := by native_decide
-  exact hc ⟨p,by omega⟩ hnp hp
+  have hlt : p < 1361 := by omega
+  interval_cases p <;> revert hp <;> decide +kernel
 
 theorem not_universal_one_step :
     ¬ (∀ n q, Eligible n q → q ≤ R n (G n (n+4))) := by
   intro h
-  have he : Eligible 1330 1361 := ⟨⟨by decide,by native_decide⟩,nextPrime_1330,by decide⟩
-  have hbad : ¬ 1361 ≤ R 1330 (G 1330 (1330+4)) := by native_decide
+  have he : Eligible 1330 1361 := ⟨⟨by decide,by decide +kernel⟩,nextPrime_1330,by decide⟩
+  have hbad : ¬ 1361 ≤ R 1330 (G 1330 (1330+4)) := by
+    change ¬ 1361 ≤ R 1330 (G 1330 1334)
+    rw [g1334, r43]
+    decide
   exact hbad (h 1330 1361 he)
+
+end
 
 #print axioms required_extension
 #print axioms forced_dichotomy

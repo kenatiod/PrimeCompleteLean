@@ -61,60 +61,23 @@
       "PrimeComplete.Track0.pair_classification": [],
       "PrimeComplete.Track0.symmetric_classification": [],
       "PrimeComplete.Track0.factorialReps_complete": [],
-      "PrimeComplete.Track0.hickerson_of_exclusion": [
-        "PrimeComplete.Track0.triple_filter",
-        "PrimeComplete.Track0.quadruple_filter"
-      ],
+      "PrimeComplete.Track0.hickerson_of_exclusion": [],
       "PrimeComplete.Track0.finite_pair_catalogue": [
         "PrimeComplete.Track0.finite_pair_catalogue"
       ],
-      "PrimeComplete.Track0.triple_filter": [
-        "PrimeComplete.Track0.triple_filter"
-      ],
-      "PrimeComplete.Track0.quadruple_filter": [
-        "PrimeComplete.Track0.quadruple_filter"
-      ],
-      "PrimeComplete.Track0.triple_classification": [
-        "PrimeComplete.Track0.triple_filter"
-      ],
-      "PrimeComplete.Track0.quadruple_classification": [
-        "PrimeComplete.Track0.quadruple_filter"
-      ],
-      "PrimeComplete.Track0.short_single_audit": [
-        "PrimeComplete.Track0.short_single_audit"
-      ],
-      "PrimeComplete.Track0.short_start_mem": [
-        "PrimeComplete.Track0.triple_filter",
-        "PrimeComplete.Track0.quadruple_filter"
-      ],
-      "PrimeComplete.Track0.suranyi_of_exclusion": [
-        "PrimeComplete.Track0.triple_filter",
-        "PrimeComplete.Track0.quadruple_filter",
-        "PrimeComplete.Track0.short_single_audit"
-      ],
-      "PrimeComplete.Track0.suranyi_of_forced_exclusion": [
-        "PrimeComplete.Track0.triple_filter",
-        "PrimeComplete.Track0.quadruple_filter",
-        "PrimeComplete.Track0.short_single_audit"
-      ],
-      "PrimeComplete.Track0.multiset_check": [
-        "PrimeComplete.Track0.multiset_check"
-      ],
-      "PrimeComplete.Track0.finite_multiset_certificate": [
-        "PrimeComplete.Track0.multiset_check"
-      ],
-      "PrimeComplete.Track0.hickerson_of_forced_exclusion": [
-        "PrimeComplete.Track0.triple_filter",
-        "PrimeComplete.Track0.quadruple_filter",
-        "PrimeComplete.Track0.multiset_check"
-      ],
-      "PrimeComplete.Track0.nextPrime_1330": [
-        "PrimeComplete.Track0.nextPrime_1330"
-      ],
-      "PrimeComplete.Track0.not_universal_one_step": [
-        "PrimeComplete.Track0.nextPrime_1330",
-        "PrimeComplete.Track0.not_universal_one_step"
-      ],
+      "PrimeComplete.Track0.triple_filter": [],
+      "PrimeComplete.Track0.quadruple_filter": [],
+      "PrimeComplete.Track0.triple_classification": [],
+      "PrimeComplete.Track0.quadruple_classification": [],
+      "PrimeComplete.Track0.short_single_audit": [],
+      "PrimeComplete.Track0.short_start_mem": [],
+      "PrimeComplete.Track0.suranyi_of_exclusion": [],
+      "PrimeComplete.Track0.suranyi_of_forced_exclusion": [],
+      "PrimeComplete.Track0.multiset_check": [],
+      "PrimeComplete.Track0.finite_multiset_certificate": [],
+      "PrimeComplete.Track0.hickerson_of_forced_exclusion": [],
+      "PrimeComplete.Track0.nextPrime_1330": [],
+      "PrimeComplete.Track0.not_universal_one_step": [],
       "PrimeComplete.Track2.square_discriminant_iff": [],
       "PrimeComplete.Track2.sqrt_squeeze_iff": [],
       "PrimeComplete.Track2.log_sqrt_squeeze_iff": [],
