@@ -1,0 +1,55 @@
+	Command being timed: "lake build +PrimeComplete.Mitm.Block35"
+	User time (seconds): 19.05
+	System time (seconds): 4.73
+	Elapsed (wall clock) time (h:mm:ss or m:ss): 0:21.27
+	Maximum resident set size (kbytes): 8964312
+	Command being timed: "lake build +PrimeComplete.Mitm.Block51"
+	User time (seconds): 413.63
+	System time (seconds): 12.05
+	Elapsed (wall clock) time (h:mm:ss or m:ss): 7:05.08
+	Maximum resident set size (kbytes): 11797020
+	Command being timed: "lake build +PrimeComplete.Mitm.Block39"
+	User time (seconds): 54.27
+	System time (seconds): 4.13
+	Elapsed (wall clock) time (h:mm:ss or m:ss): 0:57.41
+	Maximum resident set size (kbytes): 11334148
+	Command being timed: "lake build +PrimeComplete.Mitm.Block45"
+	User time (seconds): 110.57
+	System time (seconds): 4.37
+	Elapsed (wall clock) time (h:mm:ss or m:ss): 1:52.43
+	Maximum resident set size (kbytes): 11700960
+	Command being timed: "lake env leanchecker -v PrimeComplete.Mitm.Scan"
+	User time (seconds): 2.03
+	System time (seconds): 5.96
+	Elapsed (wall clock) time (h:mm:ss or m:ss): 0:08.47
+	Maximum resident set size (kbytes): 6203860
+	Command being timed: "lake env leanchecker -v PrimeComplete.Mitm.Block35"
+	User time (seconds): 13.57
+	System time (seconds): 6.02
+	Elapsed (wall clock) time (h:mm:ss or m:ss): 0:19.69
+	Maximum resident set size (kbytes): 8299000
+	Command being timed: "lake env leanchecker -v PrimeComplete.Mitm.Block51"
+	User time (seconds): 415.02
+	System time (seconds): 12.18
+	Elapsed (wall clock) time (h:mm:ss or m:ss): 7:07.48
+	Maximum resident set size (kbytes): 11056652
+	Command being timed: "lake env leanchecker -v PrimeComplete.Mitm.Block39"
+	User time (seconds): 48.57
+	System time (seconds): 6.08
+	Elapsed (wall clock) time (h:mm:ss or m:ss): 0:54.84
+	Maximum resident set size (kbytes): 10733860
+	Command being timed: "lake env leanchecker -v PrimeComplete.Mitm.Block45"
+	User time (seconds): 102.38
+	System time (seconds): 6.74
+	Elapsed (wall clock) time (h:mm:ss or m:ss): 1:49.29
+	Maximum resident set size (kbytes): 10983608
+	Command being timed: "lake build +PrimeComplete.Mitm.Above13"
+	User time (seconds): 5.80
+	System time (seconds): 3.24
+	Elapsed (wall clock) time (h:mm:ss or m:ss): 0:06.57
+	Maximum resident set size (kbytes): 6745232
+	Command being timed: "lake env leanchecker -v PrimeComplete.Mitm.Above13"
+	User time (seconds): 1.90
+	System time (seconds): 5.61
+	Elapsed (wall clock) time (h:mm:ss or m:ss): 0:07.56
+	Maximum resident set size (kbytes): 6216504
