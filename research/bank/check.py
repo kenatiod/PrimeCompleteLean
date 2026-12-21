@@ -8,7 +8,7 @@ from check_axioms import check
 src = Path(__file__).with_name('Audit.lean').read_text()
 names = [l.split()[-1] for l in src.splitlines() if l.startswith('#print axioms ')]
 legacy = 'PrimeComplete.Track0.finite_pair_catalogue'
-if len(set(names)) != 127 or len(names) != 127 or legacy not in names:
+if len(set(names)) != 134 or len(names) != 134 or legacy not in names:
     sys.exit('Audit manifest mismatch')
 policy = {k: [] for k in names}
 policy[legacy] = [legacy]
