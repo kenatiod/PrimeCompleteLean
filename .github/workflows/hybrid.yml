@@ -1,0 +1,25 @@
+name: Hybrid CRT bounds
+on:
+  push:
+    branches: [research/r13-hybrid]
+    paths: ['PrimeComplete/Mitm/**', 'research/mitm/compare35.sh', '.github/workflows/hybrid.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  compare:
+    runs-on: ubuntu-latest
+    timeout-minutes: 110
+    steps:
+      - uses: actions/checkout@v4
+      - uses: leanprover/lean-action@v1
+        with:
+          auto-config: false
+          use-mathlib-cache: true
+          build: false
+          test: false
+          lint: false
+      - name: Hybrid proof
+        run: lake build +PrimeComplete.Mitm.Hybrid
+      - name: Build and replay
+        run: bash research/mitm/hybrid.sh

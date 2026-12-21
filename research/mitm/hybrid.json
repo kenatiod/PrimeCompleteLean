@@ -1,0 +1,27 @@
+{
+  "standard_axioms": [
+    "propext",
+    "Classical.choice",
+    "Quot.sound"
+  ],
+  "packages": {
+    "root": {
+      "PrimeComplete.Mitm.Hybrid.look_ok": [],
+      "PrimeComplete.Mitm.Hybrid.sweep_ok": [],
+      "PrimeComplete.Mitm.Hybrid.bound": [],
+      "PrimeComplete.Mitm.Hybrid.valid35": [],
+      "PrimeComplete.Mitm.Hybrid.scan35": [],
+      "PrimeComplete.Mitm.Hybrid.block35_indexed": [],
+      "PrimeComplete.Mitm.Hybrid.valid39": [],
+      "PrimeComplete.Mitm.Hybrid.scan39": [],
+      "PrimeComplete.Mitm.Hybrid.block39_indexed": [],
+      "PrimeComplete.Mitm.Hybrid.valid45": [],
+      "PrimeComplete.Mitm.Hybrid.scan45": [],
+      "PrimeComplete.Mitm.Hybrid.block45_indexed": [],
+      "PrimeComplete.Mitm.Hybrid.valid51": [],
+      "PrimeComplete.Mitm.Hybrid.scan51": [],
+      "PrimeComplete.Mitm.Hybrid.block51_indexed": [],
+      "PrimeComplete.Mitm.Hybrid.above13": []
+    }
+  }
+}
