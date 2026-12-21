@@ -1,0 +1,20 @@
+name: Preserve reviewed Suranyi commit
+on:
+  push:
+    branches: [archive/pin-suranyi-9310788]
+permissions:
+  contents: write
+jobs:
+  pin:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Create immutable-by-convention lightweight reference without force
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -eu
+          test "$GITHUB_REPOSITORY" = kenatiod/PrimeCompleteLean
+          sha=9310788b86192e4963bbfd421eb8027356f284ce
+          test "$(gh api repos/$GITHUB_REPOSITORY/pulls/55 --jq .head.sha)" = "$sha"
+          gh api --method POST repos/$GITHUB_REPOSITORY/git/refs -f ref=refs/tags/suranyi-R13-v1 -f sha="$sha"
+          test "$(gh api repos/$GITHUB_REPOSITORY/git/ref/tags/suranyi-R13-v1 --jq .object.sha)" = "$sha"
