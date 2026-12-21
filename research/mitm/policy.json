@@ -15,7 +15,11 @@
       "PrimeComplete.Mitm.support35": [],
       "PrimeComplete.Mitm.valid35": [],
       "PrimeComplete.Mitm.scan35": [],
-      "PrimeComplete.Mitm.block35_indexed": []
+      "PrimeComplete.Mitm.block35_indexed": [],
+      "PrimeComplete.Mitm.support51": [],
+      "PrimeComplete.Mitm.valid51": [],
+      "PrimeComplete.Mitm.scan51": [],
+      "PrimeComplete.Mitm.block51_indexed": []
     }
   }
 }

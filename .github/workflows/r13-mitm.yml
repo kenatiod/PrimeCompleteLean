@@ -22,10 +22,12 @@ jobs:
         run: lake build +PrimeComplete.Mitm.Scan
       - name: Check Block 35
         run: /usr/bin/time -v lake build +PrimeComplete.Mitm.Block35
+      - name: Check Block 51
+        run: /usr/bin/time -v lake build +PrimeComplete.Mitm.Block51
       - name: Replay both modules
         run: |
           set -eo pipefail
-          for mod in Scan Block35; do
+          for mod in Scan Block35 Block51; do
             /usr/bin/time -v lake env leanchecker -v "PrimeComplete.Mitm.$mod"
           done
       - name: Audit

@@ -1,3 +1,4 @@
+import PrimeComplete.Mitm.Block51
 import PrimeComplete.Mitm.Block35
 set_option pp.fullNames true
 #print axioms PrimeComplete.Mitm.project
@@ -10,3 +11,7 @@ set_option pp.fullNames true
 #print axioms PrimeComplete.Mitm.valid35
 #print axioms PrimeComplete.Mitm.scan35
 #print axioms PrimeComplete.Mitm.block35_indexed
+#print axioms PrimeComplete.Mitm.support51
+#print axioms PrimeComplete.Mitm.valid51
+#print axioms PrimeComplete.Mitm.scan51
+#print axioms PrimeComplete.Mitm.block51_indexed
