@@ -123,7 +123,7 @@ theorem of_scan {M T u v : ℕ} {l r : Weights} {qs : List ℕ}
     unfold events
     rw [mem_weave]
     exact Or.inr (runs_mem M m false r v)
-  obtain ⟨hb',hc⟩ := sweep_ok _ _ _ check
+  obtain ⟨hb',hc⟩ := sweep_ok _ _ check
   have hx : m+b < M := by have := hb' b hb; omega
   have eq : m + b = a :=
     (Nat.mod_eq_of_lt hx).symm.trans (((Nat.mod_modEq _ M).add_left m).trans he)

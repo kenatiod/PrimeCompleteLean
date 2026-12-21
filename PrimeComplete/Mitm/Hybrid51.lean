@@ -33,9 +33,19 @@ theorem extras51 : ∀ p ∈ extra51, p ∈ primeSupport 51 := by
 
 theorem valid51 : valid primes51 left51 right51 := by decide +kernel
 
-theorem scan51 : Safe extra51 (modulus primes51) (2^183) left51 right51 0 0 := by
+theorem case51a : Safe extra51 (modulus primes51) (2^183) (left51.drop 1) right51 0 0 := by
   apply of_scan
   decide +kernel
+
+theorem case51b : Safe extra51 (modulus primes51) (2^183) (left51.drop 1) right51
+    (0 + (left51[0]!).2) 0 := by
+  apply of_scan
+  decide +kernel
+
+theorem scan51 : Safe extra51 (modulus primes51) (2^183) left51 right51 0 0 := by
+  apply splitL
+  · exact case51a
+  · exact case51b
 
 theorem block51_indexed : (2 : ℕ)^183 < A118478 51 :=
   bound primes51 extra51 left51 right51 extras51 support51 valid51 scan51
