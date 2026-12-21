@@ -111,12 +111,15 @@ theorem short_block_lt_factorial25 {n k : ℕ} (hn : n ≤ 633555)
       _ ≤ 633555 * (633555+1) * (633555+2) * (633555+3) := by gcongr
       _ < _ := by decide
 
+set_option maxRecDepth 32768
+set_option maxHeartbeats 0
+
 /-- Finite audit on the already-classified starting values. -/
 theorem short_single_audit :
     ∀ k : Fin 5, ∀ n ∈ shortStarts k.val, ∀ a : Fin 25,
       2 ≤ k.val → 2 ≤ a.val → a.val < n →
       block n k.val = a.val.factorial →
-      a.val = 6 ∧ n = 8 ∧ k.val = 3 := by native_decide
+      a.val = 6 ∧ n = 8 ∧ k.val = 3 := by decide +kernel
 
 theorem suranyi_of_exclusion (terminal : Brocard.TerminalPairBound)
     (cert : PairCatalogueCertificate) (exclude : SingleFactorialExclusion)

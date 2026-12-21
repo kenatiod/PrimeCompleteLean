@@ -361,28 +361,31 @@ theorem two_step_implies_forced (h : TwoStepExclusion) : ForcedExclusion := by
   · exact ⟨1, by omega, h1⟩
   · exact ⟨2, by omega, h2⟩
 
+set_option maxRecDepth 32768
+set_option maxHeartbeats 0
+
 /-- Executable checks of the memo's one-step counterexample.
 The numerical statements do not assume the universal exclusion. -/
-example : G 1330 1334 = 43 := by native_decide
-example : R 1330 43 = 1353 := by native_decide
-example : G 1330 1353 = 673 := by native_decide
-example : R 1330 673 = 1983 := by native_decide
-example : run 1330 1361 1 = 1353 := by native_decide
-example : run 1330 1361 2 = 1983 := by native_decide
+example : G 1330 1334 = 43 := by decide +kernel
+example : R 1330 43 = 1353 := by decide +kernel
+example : G 1330 1353 = 673 := by decide +kernel
+example : R 1330 673 = 1983 := by decide +kernel
+example : run 1330 1361 1 = 1353 := by decide +kernel
+example : run 1330 1361 2 = 1983 := by decide +kernel
 
 /-- Full statement of the numerical counterexample to universal one-step exclusion. -/
 theorem nextPrime_1330 : NextPrime 1330 1361 := by
-  refine ⟨by native_decide, by decide, ?_⟩
+  refine ⟨by decide +kernel, by decide, ?_⟩
   intro p hp hnp
   by_contra h
-  have hc : ∀ k : Fin 1361, 1330 < k.val → ¬ k.val.Prime := by native_decide
+  have hc : ∀ k : Fin 1361, 1330 < k.val → ¬ k.val.Prime := by decide +kernel
   exact hc ⟨p,by omega⟩ hnp hp
 
 theorem not_universal_one_step :
     ¬ (∀ n q, Eligible n q → q ≤ R n (G n (n+4))) := by
   intro h
-  have he : Eligible 1330 1361 := ⟨⟨by decide,by native_decide⟩,nextPrime_1330,by decide⟩
-  have hbad : ¬ 1361 ≤ R 1330 (G 1330 (1330+4)) := by native_decide
+  have he : Eligible 1330 1361 := ⟨⟨by decide,by decide +kernel⟩,nextPrime_1330,by decide⟩
+  have hbad : ¬ 1361 ≤ R 1330 (G 1330 (1330+4)) := by decide +kernel
   exact hbad (h 1330 1361 he)
 
 #print axioms required_extension

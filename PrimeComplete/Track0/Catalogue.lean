@@ -150,11 +150,14 @@ theorem finite_pair_catalogue : PairCatalogueCertificate := by
   rw [he] at hc
   exact (pairCheck_spec hn).symm.trans (hc hn hb)
 
+set_option maxRecDepth 32768
+set_option maxHeartbeats 0
+
 theorem triple_filter :
-    ∀ n : Fin 795, (W n.val ∈ pairStarts ↔ n.val ∈ tripleStarts) := by native_decide
+    ∀ n : Fin 795, (W n.val ∈ pairStarts ↔ n.val ∈ tripleStarts) := by decide +kernel
 
 theorem quadruple_filter :
-    ∀ n : Fin 1125, (V n.val ∈ pairStarts ↔ n.val ∈ quadrupleStarts) := by native_decide
+    ∀ n : Fin 1125, (V n.val ∈ pairStarts ↔ n.val ∈ quadrupleStarts) := by decide +kernel
 
 theorem triple_classification (terminal : Brocard.TerminalPairBound)
     (cert : PairCatalogueCertificate) {n : ℕ} (hn : 0 < n) :

@@ -5,7 +5,7 @@ import PrimeComplete.Track0.Factorials
 
 Search sorted lists of factorial arguments, dividing the remaining
 target by a factorial at each step. Completeness is proved separately
-from the finite native computation.
+from the finite kernel computation.
 -/
 namespace PrimeComplete.Track0
 
@@ -81,12 +81,13 @@ instance (n k : ℕ) (as : List ℕ) : Decidable (AllowedRepresentation n k as) 
   unfold AllowedRepresentation
   infer_instance
 
-set_option maxRecDepth 4096 in
-set_option maxHeartbeats 0 in
+set_option maxRecDepth 32768
+set_option maxHeartbeats 0
+
 theorem multiset_check :
     ∀ k : Fin 5, ∀ n ∈ shortStarts k.val,
       ∀ as ∈ factorialReps 84 (block n k.val) (min 24 (n-1)),
-        2 ≤ k.val → AllowedRepresentation n k.val as := by native_decide
+        2 ≤ k.val → AllowedRepresentation n k.val as := by decide +kernel
 
 theorem finite_multiset_certificate : ShortMultisetCertificate := by
   intro k n hk hk4 hm as hsort hentries he
