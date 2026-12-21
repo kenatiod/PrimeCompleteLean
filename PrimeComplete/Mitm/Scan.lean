@@ -13,22 +13,6 @@ def pick (m : ℕ) : Weights → ℕ
 
 def total (xs : Weights) := (xs.map Prod.snd).sum
 
-def sums : Weights → List ℕ
-  | [] => [0]
-  | (_,w)::xs => let l := sums xs; l ++ l.map (w + ·)
-
-theorem pick_mem (m : ℕ) (xs : Weights) : pick m xs ∈ sums xs := by
-  induction xs with
-  | nil => simp [pick, sums]
-  | cons x xs ih =>
-    rcases x with ⟨p,w⟩
-    rw [pick, sums]
-    by_cases h : p ∣ m
-    · simpa only [if_pos h, zero_add] using
-        (List.mem_append_left ((sums xs).map (w + ·)) ih)
-    · rw [if_neg h]
-      exact List.mem_append_right _ (List.mem_map.mpr ⟨_,ih,rfl⟩)
-
 theorem project (m p : ℕ) (xs : Weights)
     (h : ∀ x ∈ xs, x.1 = p ∨ p ∣ x.2) :
     pick m xs ≡ (if p ∣ m then 0 else total xs) [MOD p] := by
@@ -71,10 +55,52 @@ theorem combine {ps : List ℕ} {a b : ℕ} (hp : ∀ p ∈ ps, Nat.Prime p)
   · exact (Nat.modEq_iff_dvd' hab).mpr (all _ fun p hx => (Nat.modEq_iff_dvd' hab).mp (h p hx))
   · exact ((Nat.modEq_iff_dvd' hab).mpr (all _ fun p hx => (Nat.modEq_iff_dvd' hab).mp (h p hx).symm)).symm
 
-def events (M : ℕ) (l r : Weights) : List (ℕ × Bool) :=
-  (((sums l).map (fun a => (a % M,true))) ++
-    ((sums r).map (fun b => (b % M,false)))).mergeSort
-      (fun x y => decide (x.1 ≤ y.1))
+abbrev Entry := ℕ × Bool
+
+-- Fuel makes reduction structural. Even an underestimate preserves membership.
+def weave : ℕ → List Entry → List Entry → List Entry
+  | 0, xs, ys => xs ++ ys
+  | _+1, [], ys => ys
+  | _+1, x::xs, [] => x::xs
+  | n+1, x::xs, y::ys =>
+    if x.1 ≤ y.1 then x :: weave n xs (y::ys) else y :: weave n (x::xs) ys
+
+theorem mem_weave (z : Entry) (n : ℕ) (xs ys : List Entry) :
+    z ∈ weave n xs ys ↔ z ∈ xs ∨ z ∈ ys := by
+  induction n generalizing xs ys with
+  | zero => simp [weave]
+  | succ n ih =>
+    cases xs with
+    | nil => simp [weave]
+    | cons x xs =>
+      cases ys with
+      | nil => simp [weave]
+      | cons y ys =>
+        rw [weave]
+        split <;> simp only [List.mem_cons, ih] <;> tauto
+
+def runs (M : ℕ) (tag : Bool) : Weights → ℕ → List Entry
+  | [], x => [(x % M,tag)]
+  | (_,w)::xs, x =>
+    weave (2^(xs.length+1)) (runs M tag xs x) (runs M tag xs (x+w))
+
+theorem runs_mem (M m : ℕ) (tag : Bool) (xs : Weights) (x : ℕ) :
+    ((x + pick m xs) % M,tag) ∈ runs M tag xs x := by
+  induction xs generalizing x with
+  | nil => simp [runs,pick]
+  | cons y ys ih =>
+    rcases y with ⟨p,w⟩
+    rw [runs, mem_weave, pick]
+    split
+    · left
+      rw [zero_add]
+      exact ih x
+    · right
+      rw [← Nat.add_assoc]
+      exact ih (x+w)
+
+def events (M : ℕ) (l r : Weights) : List Entry :=
+  weave (2^l.length + 2^r.length) (runs M true l 0) (runs M false r 0)
 
 def scan (M T : ℕ) : List (ℕ × Bool) → ℕ → ℕ → Bool
   | [], _, _ => true
@@ -94,7 +120,7 @@ theorem scan_ok {M T : ℕ} (xs : List (ℕ × Bool)) (lower cut : ℕ)
     rcases x with ⟨x, _|_⟩
     · simp only [scan, Bool.and_eq_true, decide_eq_true_eq] at h
       obtain ⟨ha,hb,hc⟩ := ih _ _ h.2
-      simp only [List.mem_cons, Prod.mk.injEq, Bool.true_eq_false, Bool.false_eq_true,
+      simp only [List.mem_cons, Prod.mk.injEq, Bool.true_eq_false,
         and_false, and_true, false_or]
       refine ⟨fun a ia => ⟨h.1.1.trans (ha a ia).1, le_trans (le_max_left _ _) (ha a ia).2⟩, ?_, ?_⟩
       · rintro b (rfl|ib)
@@ -105,7 +131,7 @@ theorem scan_ok {M T : ℕ} (xs : List (ℕ × Bool)) (lower cut : ℕ)
         · exact hc a ia b ib
     · simp only [scan, Bool.and_eq_true, decide_eq_true_eq] at h
       obtain ⟨ha,hb,hc⟩ := ih _ _ h.2
-      simp only [List.mem_cons, Prod.mk.injEq, Bool.true_eq_false, Bool.false_eq_true,
+      simp only [List.mem_cons, Prod.mk.injEq, Bool.false_eq_true,
         and_false, and_true, false_or]
       refine ⟨?_, fun b ib => ⟨h.1.1.trans (hb b ib).1, (hb b ib).2⟩, ?_⟩
       · rintro a (rfl|ia)
@@ -144,12 +170,12 @@ theorem bound {s T : ℕ} (ps : List ℕ) (l r : Weights)
   let b := pick m r % M
   have ha : (a,true) ∈ events M l r := by
     unfold events
-    rw [List.mem_mergeSort]
-    exact List.mem_append_left _ (List.mem_map.mpr ⟨_,pick_mem m l,rfl⟩)
+    rw [mem_weave]
+    exact Or.inl (by simpa only [zero_add] using runs_mem M m true l 0)
   have hb : (b,false) ∈ events M l r := by
     unfold events
-    rw [List.mem_mergeSort]
-    exact List.mem_append_right _ (List.mem_map.mpr ⟨_,pick_mem m r,rfl⟩)
+    rw [mem_weave]
+    exact Or.inr (by simpa only [zero_add] using runs_mem M m false r 0)
   obtain ⟨_,hb',hc⟩ := scan_ok _ _ _ check
   by_contra! hh
   change m ≤ T at hh

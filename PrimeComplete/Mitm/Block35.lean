@@ -21,6 +21,8 @@ theorem support35 : ∀ p ∈ primes35, p ∈ primeSupport 35 := by
 
 theorem valid35 : valid primes35 left35 right35 := by decide +kernel
 
+example : modulus primes35 = 7440061349930244708556226226329680681996366157 := by decide +kernel
+
 theorem scan35 : scan (modulus primes35) (2^125)
     (events (modulus primes35) left35 right35) 0 0 = true := by decide +kernel
 

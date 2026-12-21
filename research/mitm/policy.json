@@ -7,7 +7,8 @@
   "packages": {
     "root": {
       "PrimeComplete.Mitm.project": [],
-      "PrimeComplete.Mitm.pick_mem": [],
+      "PrimeComplete.Mitm.runs_mem": [],
+      "PrimeComplete.Mitm.mem_weave": [],
       "PrimeComplete.Mitm.combine": [],
       "PrimeComplete.Mitm.scan_ok": [],
       "PrimeComplete.Mitm.bound": [],
