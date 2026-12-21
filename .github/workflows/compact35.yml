@@ -1,0 +1,31 @@
+name: CRT certificate cost comparison
+on:
+  push:
+    branches: [research/r13-compact-35]
+    paths: ['PrimeComplete/Mitm/**', 'research/mitm/compare35.sh', '.github/workflows/compact35.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  compare:
+    runs-on: ubuntu-latest
+    timeout-minutes: 110
+    steps:
+      - uses: actions/checkout@v4
+      - uses: leanprover/lean-action@v1
+        with:
+          auto-config: false
+          use-mathlib-cache: true
+          build: false
+          test: false
+          lint: false
+      - name: Common imports
+        run: lake build +PrimeComplete.Spine
+      - name: Compare Block 35 certificates
+        run: bash research/mitm/compare35.sh
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: comparison
+          path: .lake/compare35/*.tsv
+          include-hidden-files: true
