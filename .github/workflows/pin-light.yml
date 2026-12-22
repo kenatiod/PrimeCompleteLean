@@ -1,0 +1,19 @@
+name: Pin verified lightweight benchmark
+on:
+  push:
+    branches: [maintenance/r13-light-benchmark-v1]
+permissions:
+  contents: write
+jobs:
+  pin:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Preserve the tested source without replacing any tag
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -eu
+          sha=f9597991a8bdbc7b36aa0edefb585c72bf488142
+          test "$GITHUB_REPOSITORY" = kenatiod/PrimeCompleteLean
+          gh api --method POST "repos/$GITHUB_REPOSITORY/git/refs" -f ref=refs/tags/r13-light-benchmark-v1 -f sha="$sha"
+          test "$(gh api "repos/$GITHUB_REPOSITORY/git/ref/tags/r13-light-benchmark-v1" --jq .object.sha)" = "$sha"
