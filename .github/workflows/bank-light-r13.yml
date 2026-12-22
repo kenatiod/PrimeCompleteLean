@@ -1,0 +1,67 @@
+name: Bank verified lightweight R13
+on:
+  push:
+    branches: [maintenance/bank-light-r13-v1]
+permissions:
+  actions: read
+  contents: write
+jobs:
+  preserve:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: d16e99ee7906358b2600e4dca5ad39c31d2550ab
+          fetch-depth: 2
+      - name: Verify archive and pin both snapshots
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          test "$GITHUB_REPOSITORY" = "kenatiod/PrimeCompleteLean"
+          test "$(git rev-parse HEAD^)" = "779f69e6323870c22306bb23769afb017db30f67"
+          dir=research/mitm/verified-v1
+          mkdir "$dir"
+          cd "$dir"
+          gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/17544398649/zip" > complete-report.zip
+          echo '2cb458a178ce53d69abb4b5b71c4c1ab4cb44cebc3dacd906b295e3fffbcb76d  complete-report.zip' > SHA256SUMS
+          sha256sum -c SHA256SUMS
+          python3 - <<'PY'
+          import json, re, zipfile, pathlib
+          z = zipfile.ZipFile('complete-report.zip')
+          assert z.testzip() is None
+          names = z.namelist()
+          assert len(names) == len(set(names))
+          for n in names:
+              assert not n.startswith('/') and '..' not in pathlib.PurePosixPath(n).parts
+              assert not re.search(rb'(?:gh[pousr]_[a-zA-Z0-9]{32,}|github_pat_|-----BEGIN [A-Z ]*PRIVATE KEY-----|AUTHORIZATION: (?:basic|bearer) )',z.read(n),re.I)
+          def item(suffix):
+              match, = [n for n in names if n.endswith(suffix)]
+              return json.loads(z.read(match))
+          receipt = item('results/join/receipt.json')
+          assert receipt['revision'] == '779f69e6323870c22306bb23769afb017db30f67'
+          assert len(receipt['oleans']) == 433
+          for name,count in [('core/factorial',31),('join/pell',810),('join/sieve',137),('join/classification',20),('join/complete',4)]:
+              report=item('results/'+name+'.json')
+              assert not report['errors'] and len(report['theorems'])==count
+              assert all(set(a['axioms']) <= {'propext','Classical.choice','Quot.sound'} for a in report['theorems'].values())
+              print(name,count)
+          assert len(item('light-evidence/audit.json')['theorems'])==40
+          print(len(names),'entries, 433 modules')
+          PY
+          cat > README.md <<'EOF'
+          # Complete lightweight R13 verification
+
+          The source tag [A141399-R13-light-complete-v1](https://github.com/kenatiod/PrimeCompleteLean/tree/A141399-R13-light-complete-v1) points to the exact [tested revision](https://github.com/kenatiod/PrimeCompleteLean/commit/779f69e6323870c22306bb23769afb017db30f67). This evidence snapshot adds the [instructions](../COMPLETE.md), [timings](../COMPLETE-RUN.md) and the original report ZIP from [run 51035196795](https://github.com/kenatiod/PrimeCompleteLean/actions/runs/51035196795), artifact 17544398649. Check the ZIP in this directory with `shasum -a 256 -c SHA256SUMS`.
+
+          The order 1–13 classification is unconditional. The full 28-term catalogue, greatest start 633555 and Surányi theorem require R13. The workflow built and replayed 433 project modules across GitHub runners with Lean's own checker. The archive contains evidence, not all compiled proofs. It does not establish single-host reproduction or independent-kernel verification.
+
+          For a stable checkout use `git clone --branch A141399-R13-light-complete-v1 --depth 1 https://github.com/kenatiod/PrimeCompleteLean.git PrimeCompleteLean-R13-Full` in place of the branch clone in the instructions.
+          EOF
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add -f README.md SHA256SUMS complete-report.zip
+          git commit -m 'Preserve verified complete-report ZIP and checksum for R13 lightweight v1'
+          git tag A141399-R13-light-complete-v1 779f69e6323870c22306bb23769afb017db30f67
+          git tag A141399-R13-light-complete-v1-evidence HEAD
+          git push --atomic origin refs/tags/A141399-R13-light-complete-v1 refs/tags/A141399-R13-light-complete-v1-evidence
