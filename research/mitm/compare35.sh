@@ -20,6 +20,8 @@ check() {
 check Mitm.Scan
 check Mitm.Block35
 check Mitm.Compact35
+check Mitm.Hybrid
+check Mitm.Hybrid35
 check A118478Certificate.ThresholdUniform
 check A118478Certificate.Block35Data
 for i in {00..31}; do check "A118478Certificate.Block35Chunk$i"; done
@@ -28,10 +30,13 @@ cat > "$out/Compare.lean" <<'EOF'
 import PrimeComplete.A118478Certificate.Block35Assembly
 import PrimeComplete.Mitm.Block35
 import PrimeComplete.Mitm.Compact35
+import PrimeComplete.Mitm.Hybrid35
 open PrimeComplete
 example : (2 : ℕ)^125 < A118478 35 := A118478Certificate.ThresholdTree.block35_indexed
 example : (2 : ℕ)^125 < A118478 35 := Mitm.block35_indexed
 example : (2 : ℕ)^125 < A118478 35 := Mitm.Compact.block35_indexed
+example : (2 : ℕ)^125 < A118478 35 := Mitm.Hybrid.block35_indexed
+#print axioms PrimeComplete.Mitm.Hybrid.block35_indexed
 #print axioms PrimeComplete.Mitm.Compact.block35_indexed
 #print axioms PrimeComplete.Mitm.block35_indexed
 #print axioms PrimeComplete.A118478Certificate.ThresholdTree.block35_indexed
@@ -40,5 +45,5 @@ lake env lean "$out/Compare.lean" | tee "$out/axioms.log"
 python3 - "$out/axioms.log" <<'PY'
 import re,sys
 lines=re.findall(r"^'([^']+)' depends on axioms: \[([^\]]+)\]",open(sys.argv[1]).read(),re.M)
-if len(lines)!=3 or any(set(a.split(', '))-{'propext','Classical.choice','Quot.sound'} for _,a in lines): sys.exit('axiom check failed')
+if len(lines)!=4 or any({v.strip() for v in a.split(',')}-{'propext','Classical.choice','Quot.sound'} for _,a in lines): sys.exit('axiom check failed')
 PY
