@@ -1,0 +1,51 @@
+{
+  "standard_axioms": [
+    "propext",
+    "Classical.choice",
+    "Quot.sound"
+  ],
+  "packages": {
+    "root": {
+      "PrimeComplete.Mitm.Hybrid.look_ok": [],
+      "PrimeComplete.Mitm.Hybrid.sweep_ok": [],
+      "PrimeComplete.Mitm.Hybrid.bound": [],
+      "PrimeComplete.Mitm.Hybrid.valid35": [],
+      "PrimeComplete.Mitm.Hybrid.scan35": [],
+      "PrimeComplete.Mitm.Hybrid.block35_indexed": [],
+      "PrimeComplete.Mitm.Hybrid.valid39": [],
+      "PrimeComplete.Mitm.Hybrid.scan39": [],
+      "PrimeComplete.Mitm.Hybrid.block39_indexed": [],
+      "PrimeComplete.Mitm.Hybrid.valid45": [],
+      "PrimeComplete.Mitm.Hybrid.scan45": [],
+      "PrimeComplete.Mitm.Hybrid.block45_indexed": [],
+      "PrimeComplete.Mitm.Hybrid.valid51": [],
+      "PrimeComplete.Mitm.Hybrid.scan51": [],
+      "PrimeComplete.Mitm.Hybrid.block51_indexed": [],
+      "PrimeComplete.Mitm.bound": [],
+      "PrimeComplete.Mitm.of_scan": [],
+      "PrimeComplete.Mitm.Light.support20": [],
+      "PrimeComplete.Mitm.Light.valid20": [],
+      "PrimeComplete.Mitm.Light.scan20": [],
+      "PrimeComplete.Mitm.Light.block20_indexed": [],
+      "PrimeComplete.Mitm.Light.support22": [],
+      "PrimeComplete.Mitm.Light.valid22": [],
+      "PrimeComplete.Mitm.Light.scan22": [],
+      "PrimeComplete.Mitm.Light.block22_indexed": [],
+      "PrimeComplete.Mitm.Light.support24": [],
+      "PrimeComplete.Mitm.Light.valid24": [],
+      "PrimeComplete.Mitm.Light.scan24": [],
+      "PrimeComplete.Mitm.Light.block24_indexed": [],
+      "PrimeComplete.Mitm.Light.support27": [],
+      "PrimeComplete.Mitm.Light.valid27": [],
+      "PrimeComplete.Mitm.Light.scan27": [],
+      "PrimeComplete.Mitm.Light.block27_indexed": [],
+      "PrimeComplete.Mitm.Light.support30": [],
+      "PrimeComplete.Mitm.Light.valid30": [],
+      "PrimeComplete.Mitm.Light.scan30": [],
+      "PrimeComplete.Mitm.Light.block30_indexed": [],
+      "PrimeComplete.R13.Bounds.separation_20_58": [],
+      "PrimeComplete.R13.Bounds.exclude_above13": [],
+      "PrimeComplete.Mitm.Light.above13": []
+    }
+  }
+}

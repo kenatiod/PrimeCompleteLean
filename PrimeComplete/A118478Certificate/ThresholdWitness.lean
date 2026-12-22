@@ -1,4 +1,4 @@
-import PrimeComplete.A118478Certificate.ThresholdCut
+import PrimeComplete.A118478Certificate.ThresholdCutCore
 
 /-! Pure arithmetic witness exclusion. The CRT frontier is generated from
 validated steps. A terminal representative may be eliminated by an
