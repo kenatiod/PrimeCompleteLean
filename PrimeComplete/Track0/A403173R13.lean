@@ -170,16 +170,16 @@ theorem start_bound (cov : Covers 1 8192) {n : ℕ}
     intro p hp
     have hl : e p < 3 := reducedExponent_lt_three _
     have cases_e : e p = 0 ∨ e p = 1 ∨ e p = 2 := by omega
-    rcases cases_e with h0|h1|h2' <;> simp [O,hp,*]
+    rcases cases_e with he0 | he0 | he0 <;> simp [O, hp, he0]
   · rw [← primorial_eq]
     change parameterFor s O = (∏ p ∈ s, p) * (T*M)
-    unfold T M
+    unfold T M parameterFor
     rw [← Finset.prod_mul_distrib, ← Finset.prod_mul_distrib]
     apply Finset.prod_congr rfl
     intro p hp
     have hl : e p < 3 := reducedExponent_lt_three _
     have cases_e : e p = 0 ∨ e p = 1 ∨ e p = 2 := by omega
-    rcases cases_e with h0|h1|h2' <;> simp [O,hp,*,pow_two]
+    rcases cases_e with he0 | he0 | he0 <;> simp [O, hp, he0,pow_two]
 
 theorem small : ∀ i : Fin 1518, 2 ≤ i.val →
     test 64 i.val = true → test 64 (i.val+1) = true → tailOK i.val = true →
