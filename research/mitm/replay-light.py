@@ -28,6 +28,8 @@ def visit(name):
     order.append(name)
 
 visit(target)
+if len(order) != 61:
+    sys.exit('Unexpected lightweight dependency count. Review imports before updating the pin.')
 (out/'imports.txt').write_text('\n'.join(order)+'\n')
 print('Serial project modules:',len(order),flush=True)
 src = subprocess.check_output(['python3','research/mitm/small.py'])
@@ -61,10 +63,7 @@ run('version','toolchain',['lake','env','lean','--version'])
 for module in order:
     run('build',module,['lake','build','+'+module])
 for module in order:
-    if module.startswith('PrimeComplete.Mitm.') or module in (
-      'PrimeComplete.Track1.R13Bounds','PrimeComplete.A118478Certificate.ThresholdCutCore',
-      'PrimeComplete.A118478Certificate.ThresholdWitness'):
-        run('replay',module,['lake','env','leanchecker','-v',module])
+    run('replay',module,['lake','env','leanchecker','-v',module])
 run('audit','Light',['lake','env','lean','research/mitm/LightAudit.lean'])
 subprocess.run(['python3','scripts/check_axioms.py','root',str(out/'Light-audit.log'),
     '--policy','research/mitm/light.json','--report',str(out/'audit.json')],check=True)
