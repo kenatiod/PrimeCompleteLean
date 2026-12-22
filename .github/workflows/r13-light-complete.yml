@@ -19,10 +19,12 @@ jobs:
       - uses: leanprover/lean-action@v1
         with:
           auto-config: false
-          use-mathlib-cache: true
+          use-mathlib-cache: false
           build: false
           test: false
           lint: false
+      - name: Fetch pinned Mathlib cache with retries
+        run: lake exe cache get || (sleep 10 && lake exe cache get) || (sleep 30 && lake exe cache get)
       - run: test ! -d .lake/build/lib/lean/PrimeComplete
       - name: Build and replay 61 lightweight modules
         run: python3 research/mitm/replay-light.py
@@ -60,10 +62,12 @@ jobs:
       - uses: leanprover/lean-action@v1
         with:
           auto-config: false
-          use-mathlib-cache: true
+          use-mathlib-cache: false
           build: false
           test: false
           lint: false
+      - name: Fetch pinned Mathlib cache with retries
+        run: lake exe cache get || (sleep 10 && lake exe cache get) || (sleep 30 && lake exe cache get)
       - run: test ! -d .lake/build/lib/lean/PrimeComplete
       - name: Prepare the two arithmetic libraries
         run: lake build +PrimeComplete.MaskCoverage +PrimeComplete.Track0.KernelSieveCatalogue
@@ -96,10 +100,12 @@ jobs:
       - uses: leanprover/lean-action@v1
         with:
           auto-config: false
-          use-mathlib-cache: true
+          use-mathlib-cache: false
           build: false
           test: false
           lint: false
+      - name: Fetch pinned Mathlib cache with retries
+        run: lake exe cache get || (sleep 10 && lake exe cache get) || (sleep 30 && lake exe cache get)
       - run: test ! -d .lake/build/lib/lean/PrimeComplete
       - uses: actions/download-artifact@v4
         with:

@@ -1,6 +1,8 @@
 """Run under lake env python3. One Lean process at a time per worker."""
 import sys, os, time, hashlib, json, subprocess, re
 from pathlib import Path
+sys.path.insert(0, str(Path('scripts').resolve()))
+from check_certificate_layers import imports
 
 os.environ['LEAN_NUM_THREADS']='1'
 role = sys.argv[1]
@@ -47,11 +49,15 @@ def audit(label,source,policy):
     check(not report['errors'] and all(not t['native_axioms'] for t in report['theorems'].values()),label)
     print(label,len(report['theorems']),'standard only',flush=True)
 
+active=set()
 def visit(p):
     if p in done: return
     check('A118478Certificate/Block' not in str(p) and p.stem not in ('ThresholdCut','R13Closure','R13ClosureCore'),str(p))
-    for d in re.findall(r'(?m)^\s*(?:public\s+)?import\s+(PrimeComplete[\w.]*)',p.read_text()):
-        visit(Path(d.replace('.','/')+'.lean'))
+    check(p not in active,'import cycle: '+str(p))
+    active.add(p)
+    for dep in imports(p):
+        visit(dep)
+    active.remove(p)
     prove(p)
     done.add(p)
 
