@@ -1,0 +1,29 @@
+name: A403173 R13
+on:
+  push:
+    branches: [proof/a403173-r13]
+    paths:
+      - 'PrimeComplete/Track0/A403173R13.lean'
+      - 'scripts/a403173_r13.py'
+      - '.github/workflows/a403173-r13.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 180
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          curl -fsSL https://elan.lean-lang.org/elan-init.sh | sh -s -- -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+      - run: lake exe cache get
+      - run: lake build +PrimeComplete.Track0.A403173R13
+      - run: |
+          git clone --filter=blob:none --no-checkout https://github.com/kenatiod/LC_Solver.git ../lc
+          git -C ../lc sparse-checkout set Certificates_v7/order_13
+          git -C ../lc checkout 0999c433fbb2649b2b499dc25279eb69cbe5a2f3
+          python3 scripts/a403173_r13.py ../lc/Certificates_v7
+          lake build +PrimeComplete.A403173Data.All
+          lake env lean PrimeComplete/A403173Data/All.lean
