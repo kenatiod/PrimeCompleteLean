@@ -1,0 +1,30 @@
+Scan build 3.78 966284
+Scan replay 8.66 6238544
+Hybrid build 4.09 965220
+Hybrid replay 8.61 6238996
+Hybrid35 build 16.17 7534268
+Hybrid35 replay 14.41 6963096
+Hybrid39 build 23.19 8385528
+Hybrid39 replay 20.03 7838136
+Hybrid45 build 37.02 10123916
+Hybrid45 replay 31.77 9573176
+Hybrid51 build 84.35 11707480
+Hybrid51 replay 75.97 11149744
+HybridAbove13 build 8.09 6785676
+HybridAbove13 replay 8.84 6250976
+'PrimeComplete.Mitm.Hybrid.look_ok' depends on axioms: [propext, Quot.sound]
+'PrimeComplete.Mitm.Hybrid.sweep_ok' depends on axioms: [propext, Quot.sound]
+'PrimeComplete.Mitm.Hybrid.bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PrimeComplete.Mitm.Hybrid.valid35' depends on axioms: [propext]
+'PrimeComplete.Mitm.Hybrid.scan35' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PrimeComplete.Mitm.Hybrid.block35_indexed' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PrimeComplete.Mitm.Hybrid.valid39' depends on axioms: [propext]
+'PrimeComplete.Mitm.Hybrid.scan39' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PrimeComplete.Mitm.Hybrid.block39_indexed' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PrimeComplete.Mitm.Hybrid.valid45' depends on axioms: [propext]
+'PrimeComplete.Mitm.Hybrid.scan45' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PrimeComplete.Mitm.Hybrid.block45_indexed' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PrimeComplete.Mitm.Hybrid.valid51' depends on axioms: [propext]
+'PrimeComplete.Mitm.Hybrid.scan51' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PrimeComplete.Mitm.Hybrid.block51_indexed' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PrimeComplete.Mitm.Hybrid.above13' depends on axioms: [propext, Classical.choice, Quot.sound]
