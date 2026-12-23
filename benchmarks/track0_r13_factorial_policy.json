@@ -1,0 +1,42 @@
+{
+  "standard_axioms": [
+    "propext",
+    "Classical.choice",
+    "Quot.sound"
+  ],
+  "packages": {
+    "root": {
+      "PrimeComplete.Track0.factorial_v2_lower": [],
+      "PrimeComplete.Track0.through_v2_upper": [],
+      "PrimeComplete.Track0.factorial_length_valuation": [],
+      "PrimeComplete.Track0.nat_log_two_mul_le_log": [],
+      "PrimeComplete.Track0.log_factorial_upper": [],
+      "PrimeComplete.Track0.start_pow_le_through": [],
+      "PrimeComplete.Track0.factorial_length_lt_arg": [],
+      "PrimeComplete.Track0.factorial_endpoint_log_bound_of_R13": [],
+      "PrimeComplete.Track0.tail_log_cube_root_bound": [],
+      "PrimeComplete.Track0.single_factorial_arg_lt_16384_of_R13": [],
+      "PrimeComplete.Track0.factorial_tail_log_bound": [],
+      "PrimeComplete.Track0.single_factorial_arg_lt_216_of_R13": [],
+      "PrimeComplete.Track0.factorialV2_eq": [],
+      "PrimeComplete.Track0.factorial_quadratic_bit_constraint": [],
+      "PrimeComplete.Track0.factorial_R13_bit_constraints": [],
+      "PrimeComplete.Track0.block_mono_start_for_factorial": [],
+      "PrimeComplete.Track0.factorial_row_excludes": [],
+      "PrimeComplete.Track0.factorial_rows_complete": [],
+      "PrimeComplete.Track0.single_factorial_exclusion_of_R13": [],
+      "PrimeComplete.Track0.triple_filter_kernel": [],
+      "PrimeComplete.Track0.quadruple_filter_kernel": [],
+      "PrimeComplete.Track0.triple_classification_kernel": [],
+      "PrimeComplete.Track0.quadruple_classification_kernel": [],
+      "PrimeComplete.Track0.short_start_mem_kernel": [],
+      "PrimeComplete.Track0.short_single_audit_kernel": [],
+      "PrimeComplete.Track0.suranyi_of_exclusion_kernel": [],
+      "PrimeComplete.Track0.pairStarts_eq_kernelCatalogue": [],
+      "PrimeComplete.Track0.pair_catalogue_of_kernel_closure": [],
+      "PrimeComplete.Track0.terminal_of_kernel_closure": [],
+      "PrimeComplete.Track0.suranyi_of_R13_and_kernel_catalogue": [],
+      "PrimeComplete.Track0.suranyi_of_R13_and_kernel_catalogue_iff": []
+    }
+  }
+}
