@@ -1,0 +1,50 @@
+name: Large Pell row kernel pilot
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - 'scripts/pell_large_row_pilot.py'
+      - '.github/workflows/pell-large-row-pilot.yml'
+  workflow_dispatch:
+jobs:
+  pilot:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+        with:
+          repository: kenatiod/LC_Solver
+          ref: cde67be694799e1129cf2d48ca5c9905a85656e7
+          path: lc-pilot
+          sparse-checkout: Certificates_v7
+          persist-credentials: false
+      - name: Inventory and select largest order-14 unit
+        run: python3 scripts/pell_large_row_pilot.py --archive lc-pilot/Certificates_v7 --out pell-pilot
+      - name: Set up pinned Lean and Mathlib
+        shell: bash
+        run: |
+          set -euo pipefail
+          curl -sSf https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh | sh -s -- -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+          export PATH="$HOME/.elan/bin:$PATH"
+          lake exe cache get
+          lake build +PrimeComplete.CompactPellCertificate
+      - name: Time kernel compilation and replay of real certificate
+        shell: bash
+        run: |
+          set -euo pipefail
+          /usr/bin/time -v -o pell-pilot/build.time lake build +PrimeComplete.Certificates.LargeRowPilot
+          /usr/bin/time -v -o pell-pilot/replay.time lake env leanchecker -v PrimeComplete.Certificates.LargeRowPilot
+          cat pell-pilot/*.time
+      - name: Strict standard-only axiom audit
+        shell: bash
+        run: |
+          set -euo pipefail
+          lake env lean pell-pilot/Audit.lean 2>&1 | tee pell-pilot/axioms.log
+          python3 scripts/check_axioms.py root pell-pilot/axioms.log --policy pell-pilot/policy.json --report pell-pilot/axioms.json
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: pell-large-row-pilot
+          path: pell-pilot/
