@@ -56,6 +56,12 @@ See the [eventual-Wall proof](docs/EVENTUAL_WALL.md), the earlier
 
 ## Track 2 structural milestone — December 18, 2026
 
+The Palomar companion project [Pell indices, smooth neighbors and prime coverage](https://github.com/kenatiod/PellPrimeCoverage)
+uses required prime divisors to restrict possible Pell indices. Its Lean
+proofs illustrate the method on 598 order-13 parameters. See the
+[year-end proof status](PROOF_STATUS.md) for how these tests relate to
+the independent classification through order 13.
+
 **Specialized unconditional Carmichael–Lehmer theorem.** For every positive
 Pell unit f with f.x > 1, f.y > 0 and f.x odd, every index n > 1 has an
 odd unramified primitive divisor of the y-coordinate. This removes the
