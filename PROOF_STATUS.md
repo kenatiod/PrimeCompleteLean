@@ -48,7 +48,7 @@ $n \le \lfloor(P+1)/2\rfloor$. Index one requires separate arguments.
 The Palomar companion project [Pell indices, smooth neighbors and prime coverage](https://github.com/kenatiod/PellPrimeCoverage)
 also asks which primes **must** divide $y_n$. Its [Lean statements](https://github.com/kenatiod/PellPrimeCoverage/blob/main/Challenge.lean)
 cover 14 general results, one enumeration and five family theorems.
-The enumeration covers all 598 divisors $D$ of the primorial $41\#$
+The enumeration covers all 598 divisors $D$ of the primorial 41#
 that omit at most three odd primes up to 41.
 
 The tests exclude **325 parameters at index one**. For **61 of those 325**,
