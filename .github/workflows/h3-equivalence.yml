@@ -1,0 +1,26 @@
+name: H3 equivalence
+on:
+  push:
+    branches: ['proof/h3-a402105']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: leanprover/lean-action@v1
+        with:
+          auto-config: false
+          use-mathlib-cache: true
+          build: false
+          test: false
+          lint: false
+      - name: Check Pell descent and interval theorems
+        run: |
+          set -o pipefail
+          lake build PrimeComplete.OEIS.H3Equivalence
+          lake env lean PrimeComplete/OEIS/H3Equivalence.lean | tee axioms.txt
+          grep -F 'depends on axioms: [propext, Classical.choice, Quot.sound]' axioms.txt
