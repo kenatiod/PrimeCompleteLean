@@ -90,13 +90,13 @@ theorem product_iff_interval : ProductBound ↔ IntervalBound := by
   · intro bound n hn
     obtain ⟨w,lo,hi⟩ := interval_witness n hn
     have pos := primorial_order_pos n
-    have hw : 0 < w := by by_contra! h; have : w = 0 := by omega; simp [this] at lo; omega
+    have hw : 0 < w := Nat.pos_of_mul_pos_right (pos.trans_le lo)
     obtain ⟨k,hk,he⟩ := index_spec hw
     have ne : (indices n).Nonempty := ⟨k,hk,w,lo,hi,he⟩
     have mem : A402105 n ∈ indices n := Nat.sInf_mem ne
     obtain ⟨_,m,ml,_,e⟩ := mem
     by_contra! small
-    have hm : 0 < m := by by_contra! h; have : m = 0 := by omega; simp [this] at ml; omega
+    have hm : 0 < m := Nat.pos_of_mul_pos_right (pos.trans_le ml)
     have hs := smooth_of_gpf hm (show 0 < n by omega) (e.le.trans (orderPrime_mono small))
     have hle := le_A002072_of_smooth hs
     exact (not_lt_of_ge (ml.trans (Nat.mul_le_mul hle (Nat.succ_le_succ hle)))) (bound n hn)
