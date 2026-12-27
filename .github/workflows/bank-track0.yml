@@ -1,0 +1,27 @@
+name: Track 0 declaration audit
+on:
+  push:
+    branches: [research/bank-track0-20261221]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v4
+      - uses: leanprover/lean-action@v1
+        with:
+          auto-config: false
+          use-mathlib-cache: true
+          build: false
+          test: false
+          lint: false
+      - run: bash research/bank/run.sh
+      - uses: actions/upload-artifact@v4
+        with:
+          name: bank-audit
+          path: |
+            bank.json
+            bank.log

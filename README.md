@@ -49,10 +49,75 @@ precisely identified hypotheses, verified consequences, and remaining open
 problems.
 
 Neither track currently provides an unconditional proof of termination.
-See the [eventual-Wall proof](docs/EVENTUAL_WALL.md) and
-[exact conditional closure](docs/A141399.md).
+The integrated R13 milestone below now replaces the open Wall premise
+by a single explicit effective x1z envelope above greatest prime 41.
+See the [eventual-Wall proof](docs/EVENTUAL_WALL.md), the earlier
+[Wall-conditional closure](docs/A141399.md) and the [R13 closure](docs/R13_CLOSURE.md).
 
-## Latest verified milestone — December 10, 2026
+## Track 2 structural milestone — December 18, 2026
+
+The Palomar companion project [Pell indices, smooth neighbors and prime coverage](https://github.com/kenatiod/PellPrimeCoverage)
+uses required prime divisors to restrict possible Pell indices. Its Lean
+proofs illustrate the method on 598 order-13 parameters. See the
+[year-end proof status](PROOF_STATUS.md) for how these tests relate to
+the independent classification through order 13.
+
+**Specialized unconditional Carmichael–Lehmer theorem.** For every positive
+Pell unit f with f.x > 1, f.y > 0 and f.x odd, every index n > 1 has an
+odd unramified primitive divisor of the y-coordinate. This removes the
+primitive-existence hypothesis in the divisor matching and gives, for
+any smooth Pell power with external odd-prime support Q,
+
+- an injective assignment of every divisor d > 1 of n to a prime q in Q
+  with d dividing (q - (D/q))/2;
+- τ(n) - 1 ≤ |Q|;
+- n ≤ floor((P+1)/2) for n > 1 if all q in Q are at most P.
+
+The upper bounds require smoothness, not complete prime coverage.
+They do not bound fundamental units at index 1, and do not give
+unconditional finiteness or closure of A141399. The earlier
+character-matrix branch exclusion uses the separate required-prime
+coverage hypothesis.
+
+See the [Pell index bounds and milestone record](docs/TRACK2_PELL_INDEX_BOUNDS.md)
+for the proof structure, precise hypotheses, and local verification instructions,
+and [CarmichaelPell.lean](PrimeComplete/Track2/CarmichaelPell.lean) for the
+formal statements. The [focused check at 86e7bcc](https://github.com/kenatiod/PrimeCompleteLean/actions/runs/50416920649)
+passed with 102 audited declarations and no `sorryAx`. Claude independently
+reviewed the mathematics and source diff; this is not a full production
+certificate replay.
+
+## Latest production-closure milestone — December 17, 2026 (R13)
+
+**Kernel-verified conditional closure under a single explicit effective x1z
+hypothesis.** For every positive integer m with P equal to the greatest
+prime factor of m(m+1) and P > 41, assume
+
+    log m <= (67/20) P^(2/3) - 27/2.
+
+Under this hypothesis, A141399 consists of exactly the 28 known starts,
+has cardinality 28, and has greatest element 633555.
+The Wall is no longer an additional hypothesis. This is not an
+unconditional proof. Exhaustive external Pell evidence supports the
+envelope for greatest primes 43, 47, 53 and 59 (not Lean verification
+of the premise); the envelope above 59 remains conjectural.
+
+All nine CI workflows passed at
+[cf9d1b3](https://github.com/kenatiod/PrimeCompleteLean/commit/cf9d1b3191575f6a3a87239075821649b052d41f);
+the [complete assembly run 49971859839](https://github.com/kenatiod/PrimeCompleteLean/actions/runs/49971859839)
+compiled and independently replayed the three headline theorems with only
+the three standard Lean axioms. The large CRT leaf files had already passed
+independent replay in the pinned distributed runs; the milestone reused
+those exact files and checked the upper assemblies and final closure.
+Claude Opus 5.5 independently reviewed the closure and confirmed the
+unchanged proof-source dependencies of all four historical block runs.
+
+- [Mathematical statement and order coverage](docs/R13_CLOSURE.md)
+- [Independent R13 reproduction instructions (macOS, Linux, Windows)](reproduce/r13/README.md)
+- [Fixed milestone release and evidence archive](https://github.com/kenatiod/PrimeCompleteLean/releases/tag/A141399-R13-closure-v1)
+- [Detailed verification record](docs/evidence/r13-closure-2026-12-17.md)
+
+## Earlier verified milestone — December 10, 2026
 
 **Unconditional classification through order 13.** The starts in OEIS A141399 whose products have at most 13 distinct prime factors are exactly the 28 known starts. This is a kernel-only theorem, not an assumption or an extrapolation from a finite search.
 
@@ -64,7 +129,7 @@ The principal declarations are [A141399_order_le_13_eq_catalogue and A141399_ker
 
 [Full verification run 48686817372](https://github.com/kenatiod/PrimeCompleteLean/actions/runs/48686817372) passed on [dc3a3de](https://github.com/kenatiod/PrimeCompleteLean/tree/dc3a3de29b826b01f998be9872cbaa4d4fe48b23), merged in [PR #23](https://github.com/kenatiod/PrimeCompleteLean/pull/23). The audit checked 810 Pell and 14 assembly declarations, with zero native-computation dependencies in those audits. The headline declarations use only `propext`, `Classical.choice` and `Quot.sound`. The [December 11 full kernel verification](https://github.com/kenatiod/PrimeCompleteLean/actions/runs/48838592589) subsequently checked 810 Pell and 20 assembly declarations with zero native-computation dependencies, including the new order-gap corollaries. Other library theorems still use `native_decide`; kernel-only status applies to the audited dependency chain, not the entire repository.
 
-See [the mathematical note](docs/A141399.md), [kernel reproduction](KERNEL_PELL.md) and [verification evidence](docs/evidence/README.md). Independent review by Claude Opus 5.5 found no mathematical gap in the headline results. Independent kernel replay, generated-source hashes and further source hardening remain outstanding; unconditional global termination remains open.
+See [the mathematical note](docs/A141399.md), [kernel reproduction](KERNEL_PELL.md) and [verification evidence](docs/evidence/README.md). Independent review by Claude Opus 5.5 found no mathematical gap in the headline results. At that earlier milestone further independent kernel replay and source hardening remained outstanding; subsequent verification is reported above. Unconditional global termination remains open.
 
 ## Earlier verified milestones — December 6–7, 2026
 

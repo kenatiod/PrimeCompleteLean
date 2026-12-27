@@ -1,5 +1,7 @@
 # Independently verify the conditional closure of A141399
 
+**New milestone:** for the December 17, 2026 cutoff-41 effective x1z conditional closure, see the separate [R13 reproduction guide](r13/README.md). The launchers documented below preserve their original independently reproduced Wall-based proof pin.
+
 The verified theorem is **conditional**: if A118478(r) > A002072(r) for
 every r > 13, A141399 contains exactly 28 terms and its greatest term is
 633555. These launchers reproduce the Lean proof and audit; they do not

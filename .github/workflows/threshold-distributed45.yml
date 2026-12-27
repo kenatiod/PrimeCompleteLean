@@ -3,14 +3,17 @@ name: Distributed block 45 certificates
 on:
   workflow_dispatch:
   schedule:
-    - cron: '37 10 * * 1'
+    - cron: '37 10 15 * *'
   push:
     branches: [main]
     paths:
       - 'lean-toolchain'
       - 'lake-manifest.json'
       - 'lakefile.lean'
-      - 'PrimeComplete/A118478Certificate/Threshold*.lean'
+      - 'PrimeComplete/A118478Certificate/ThresholdTree.lean'
+      - 'PrimeComplete/A118478Certificate/ThresholdCut.lean'
+      - 'PrimeComplete/A118478Certificate/ThresholdIndexed.lean'
+      - 'PrimeComplete/A118478Certificate/ThresholdUniform.lean'
       - 'PrimeComplete/A118478Certificate/Foundations.lean'
       - 'PrimeComplete/A118478Certificate/Block45*.lean'
       - 'PrimeComplete/Spine.lean'
@@ -25,7 +28,6 @@ on:
       - 'PrimeComplete/Track0/Support.lean'
       - 'scripts/check_axioms.py'
       - 'scripts/check_production_headlines.py'
-      - 'scripts/production_headlines.json'
       - '.github/workflows/threshold-distributed45.yml'
       - 'scripts/threshold_shard45.py'
       - 'benchmarks/Block45Audit.lean'
@@ -36,7 +38,10 @@ on:
       - 'lean-toolchain'
       - 'lake-manifest.json'
       - 'lakefile.lean'
-      - 'PrimeComplete/A118478Certificate/Threshold*.lean'
+      - 'PrimeComplete/A118478Certificate/ThresholdTree.lean'
+      - 'PrimeComplete/A118478Certificate/ThresholdCut.lean'
+      - 'PrimeComplete/A118478Certificate/ThresholdIndexed.lean'
+      - 'PrimeComplete/A118478Certificate/ThresholdUniform.lean'
       - 'PrimeComplete/A118478Certificate/Foundations.lean'
       - 'PrimeComplete/A118478Certificate/Block45*.lean'
       - 'PrimeComplete/Spine.lean'
@@ -51,7 +56,6 @@ on:
       - 'PrimeComplete/Track0/Support.lean'
       - 'scripts/check_axioms.py'
       - 'scripts/check_production_headlines.py'
-      - 'scripts/production_headlines.json'
       - '.github/workflows/threshold-distributed45.yml'
       - 'scripts/threshold_shard45.py'
       - 'benchmarks/Block45Audit.lean'

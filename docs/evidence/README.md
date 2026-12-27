@@ -24,3 +24,5 @@ credentials or private log content.
 - [Successful 10,000-start kernel sieve benchmark](kernel-sieve-pilot-10k.md)
 - [Complete independent kernel sieve catalogue](kernel-sieve-full-catalogue.md)
 - [First integrated kernel assembly attempt: both certificate audits passed; cardinality bridge failed](kernel-assembly-attempt1.md)
+
+- [Successful R13 cutoff-41 conditional closure (December 17, 2026)](r13-closure-2026-12-17.md)

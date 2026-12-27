@@ -1,0 +1,75 @@
+name: R17 finite Chebyshev pilot
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'PrimeComplete/Track1/**'
+      - 'PrimeComplete/Definitions.lean'
+      - 'PrimeComplete/Spine.lean'
+      - 'PrimeComplete/PrimorialPairs.lean'
+      - 'PrimeComplete/OEIS/**'
+      - 'benchmarks/ChebyshevPilotAudit.lean'
+      - 'benchmarks/chebyshev_pilot_policy.json'
+      - 'scripts/check_axioms.py'
+      - '.github/workflows/r17-chebyshev.yml'
+      - 'lean-toolchain'
+      - 'lake-manifest.json'
+  pull_request:
+    branches: [main]
+    paths:
+      - 'PrimeComplete/Track1/**'
+      - 'PrimeComplete/Definitions.lean'
+      - 'PrimeComplete/Spine.lean'
+      - 'PrimeComplete/PrimorialPairs.lean'
+      - 'PrimeComplete/OEIS/**'
+      - 'scripts/check_axioms.py'
+      - 'benchmarks/ChebyshevPilotAudit.lean'
+      - 'benchmarks/chebyshev_pilot_policy.json'
+      - '.github/workflows/r17-chebyshev.yml'
+      - 'PrimeComplete/Track1/ExactThreshold.lean'
+      - 'lean-toolchain'
+      - 'lake-manifest.json'
+  workflow_dispatch:
+jobs:
+  pilot:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - name: Set up pinned Lean and Mathlib
+        shell: bash
+        run: |
+          set -euo pipefail
+          curl -sSf https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh | sh -s -- -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+          export PATH="$HOME/.elan/bin:$PATH"
+          lake exe cache get
+          lake build +PrimeComplete.Track1.ExactThreshold
+      - name: Build and replay each finite-region and tail module
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p chebyshev-pilot
+          for name in ChebyshevPrimeTable ChebyshevPrimeTablePilot ChebyshevTable00 ChebyshevTable01 ChebyshevTable02 ChebyshevTable03 ChebyshevTable04 ChebyshevTable05 ChebyshevTable06 ChebyshevTable07 ChebyshevTable08 ChebyshevTable09 ChebyshevTable10 ChebyshevTable11 ChebyshevEndpoints ChebyshevIntervals R17Tail3907 R17AnalyticRegion; do
+            module="PrimeComplete.Track1.$name"
+            echo "::group::$name"
+            rc=0
+            /usr/bin/time -v -o "chebyshev-pilot/$name-build.time" timeout -k 15s 120s lake build "+$module" || rc=$?
+            cat "chebyshev-pilot/$name-build.time"
+            test "$rc" -eq 0
+            /usr/bin/time -v -o "chebyshev-pilot/$name-replay.time" timeout -k 15s 120s lake env leanchecker -v "$module" || rc=$?
+            cat "chebyshev-pilot/$name-replay.time"
+            test "$rc" -eq 0
+            echo "::endgroup::"
+          done
+      - name: Strict axiom audit
+        shell: bash
+        run: |
+          set -euo pipefail
+          lake env lean benchmarks/ChebyshevPilotAudit.lean 2>&1 | tee chebyshev-pilot/axioms.log
+          python3 scripts/check_axioms.py root chebyshev-pilot/axioms.log --policy benchmarks/chebyshev_pilot_policy.json --report chebyshev-pilot/axioms.json
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: chebyshev-pilot
+          path: chebyshev-pilot/

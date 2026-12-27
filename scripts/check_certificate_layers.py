@@ -84,7 +84,7 @@ def main():
             raise ValueError(f"conditional dependency: {path}: {bad}")
     # Earlier assemblies are explicitly registered in the ordinary root build.
     root_blocks = {22, 24, 27, 30}
-    distributed = {35: "threshold-distributed.yml", 39: "threshold-distributed39.yml", 45: "threshold-distributed45.yml"}
+    distributed = {35: "threshold-distributed.yml", 39: "threshold-distributed39.yml", 45: "threshold-distributed45.yml", 51: "threshold-distributed51.yml"}
     actual = {int(p.stem.removeprefix("Block").removesuffix("Assembly"))
               for p in ROOT.rglob("Block*Assembly.lean")}
     if actual != root_blocks | distributed.keys():

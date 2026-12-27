@@ -1,0 +1,14 @@
+{
+  "standard_axioms": [
+    "propext",
+    "Classical.choice",
+    "Quot.sound"
+  ],
+  "packages": {
+    "root": {
+      "PrimeComplete.Track0.catalogue_of_kernel_range": [],
+      "PrimeComplete.Track0.KernelSieve.Generated.fullRange": [],
+      "PrimeComplete.Track0.kernel_pair_catalogue": []
+    }
+  }
+}
