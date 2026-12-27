@@ -21,7 +21,7 @@ jobs:
       - name: Check Pell descent and interval theorems
         run: |
           set -o pipefail
-          lake build PrimeComplete.External.LeftToSolveH3 PrimeComplete.OEIS.A402105 2>&1 | tee build.log | grep -Ev 'Replayed|Built |Downloaded' || exit 1
+          lake build PrimeComplete.External.LeftToSolveH3 PrimeComplete.OEIS.A402105 2>&1 | tee build.log | sed -E '/Replayed|Built |Downloaded/d'
           if test -f PrimeComplete/OEIS/H3Equivalence.lean; then
             lake env lean PrimeComplete/OEIS/H3Equivalence.lean
           fi
