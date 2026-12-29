@@ -70,7 +70,7 @@ if __name__ == '__main__':
         rows = [m for m,s in starts.items() if s <= r]
         print('level, count, bounded maximum, CRT floor',r,len(rows),max(rows),floors[r])
         assert max(rows) < floors[r]
-    for left,right,c in [(14,14,500000000000),(15,16,2000000000000),(17,21,3000000000000000)]:
+    for left,right,c in [(14,14,500000000000),(15,16,2000000000000),(17,19,3000000000000000),(20,21,600000000000000000000)]:
         top = max(m for m,s in starts.items() if s <= right)
         assert top < c <= floors[left]
         print('block',left,right,top,'<',c,'<=',floors[left])
