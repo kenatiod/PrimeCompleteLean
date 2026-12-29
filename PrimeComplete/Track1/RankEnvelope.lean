@@ -84,7 +84,7 @@ theorem full_part {r j p h : ℕ} (hp : p.Prime) (hr : r ∣ j)
 theorem square_absorb {L E A : ℝ} (h : L ≤ E + A) (hA : A^2 ≤ E*L)
     (hE : 0 ≤ E) : L ≤ 3*E := by
   by_contra! bad
-  have aux := mul_pos (show 0 < A-(L-E) by linarith) (show 0 < A+(L-E) by linarith)
+  have aux := mul_nonneg (show 0 ≤ A-(L-E) by linarith) (show 0 ≤ A+(L-E) by linarith)
   nlinarith [mul_pos (show 0 < L by linarith) (show 0 < L-3*E by linarith),
     sq_nonneg E]
 
@@ -115,5 +115,26 @@ theorem residual_indices (j : ℕ) (hj : 0 < j)
       (fun g => a (dvd_trans g hk)) (fun g => b (dvd_trans g hk))
       (fun g => c (dvd_trans g hk)) (fun g => d (dvd_trans g hk))
     rcases (show p = 2 ∨ p = 3 by omega) with rfl | rfl <;> omega
+
+
+theorem successor_exponents (j : ℕ) (hj : 0 < j)
+    (small : ∀ p : ℕ, p.Prime → p ∣ j → p < 5)
+    (a : ¬16 ∣ j) (b : ¬9 ∣ j) (c : ¬24 ∣ j) :
+    j = 1 ∨ j = 2 ∨ j = 3 ∨ j = 4 ∨ j = 6 ∨ j = 8 ∨ j = 12 := by
+  have h := residual_indices j hj small a (by omega) c (by omega)
+  omega
+
+theorem predecessor_exponents (j : ℕ) (hj : 0 < j)
+    (small : ∀ p : ℕ, p.Prime → p ∣ j → p < 5)
+    (a : ¬4 ∣ j) (b : ¬9 ∣ j) :
+    j = 1 ∨ j = 2 ∨ j = 3 ∨ j = 6 := by
+  have h := successor_exponents j hj small (by omega) b (by omega)
+  omega
+
+theorem cyclotomic_margin {d f : ℝ} (hf : 1 < f) (hd : 0 < d)
+    (h : 2*d < f*(f-1)) : 2*(1/f) < 1 - (d-f+1)/d := by
+  have hf0 : 0 < f := by linarith
+  field_simp
+  nlinarith
 
 end PrimeComplete.RankEnvelope
