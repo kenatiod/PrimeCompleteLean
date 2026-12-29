@@ -71,7 +71,8 @@ def RootFloor (r c : ℕ) : Prop := ∀ a, Small a → Root r a → c ≤ a
 def BlockInputs : Prop :=
   (SmoothCap 14 500000000000 ∧ RootFloor 14 500000000000) ∧
   (SmoothCap 16 2000000000000 ∧ RootFloor 15 2000000000000) ∧
-  (SmoothCap 21 3000000000000000 ∧ RootFloor 17 3000000000000000) ∧
+  (SmoothCap 19 3000000000000000 ∧ RootFloor 17 3000000000000000) ∧
+  (SmoothCap 21 600000000000000000000 ∧ RootFloor 20 600000000000000000000) ∧
   (∀ a, Small a → Root 22 a → False)
 
 theorem prefix_of_blocks (h : BlockInputs) : Prefix := by
