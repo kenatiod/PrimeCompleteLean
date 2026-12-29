@@ -1,0 +1,34 @@
+name: Pell bridge proof
+on:
+  push:
+    branches: [publication/r13-wall-chain]
+    paths:
+      - 'publication/Mask.lean'
+      - 'publication/Bridge.lean'
+      - '.github/workflows/bridge-pell.yml'
+concurrency:
+  group: bridge-pell-${{ github.ref }}
+  cancel-in-progress: true
+permissions:
+  contents: read
+jobs:
+  scale:
+    runs-on: ubuntu-latest
+    timeout-minutes: 75
+    steps:
+      - uses: actions/checkout@v4
+      - uses: leanprover/lean-action@v1
+        with:
+          lake-package-directory: publication/R13Wall
+          build: false
+          test: false
+          lint: false
+      - working-directory: publication/R13Wall
+        shell: bash
+        run: |
+          set -euo pipefail
+          lake build Solution
+          cp ../Mask.lean .
+          lake env lean -o .lake/build/lib/lean/Mask.olean Mask.lean
+          cp ../Bridge.lean .
+          lake env lean -o .lake/build/lib/lean/Bridge.olean Bridge.lean
