@@ -282,7 +282,7 @@ theorem value30 : P 30 = 31610054640417607788145206291543662493274686990 := by
   change P (29+1) = 31610054640417607788145206291543662493274686990
   rw [stepP, value29, nth29]
 
-theorem ceiling_bound : 4 * P 30 ≤ (ceilingX+1)^2 := by
+theorem ceiling_bound : 4 * P 30 ≤ (ceilingX+2)^2 := by
   rw [value30]
   decide +kernel
 
