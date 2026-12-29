@@ -82,4 +82,45 @@ theorem oeis_of_blocks (h : ∀ n : ℕ, 30 ≤ n → n < A402105 n)
     (blocks : BlockInputs) (cert : R13) : Wall ∧ starts = catalogue := by
   sorry
 
+
+
+/-- The positive primorial roots. -/
+def wallRoots (r : ℕ) : Set ℕ := {a | Root r a}
+
+/-- Cutoffs after which no consecutive smooth pair starts. -/
+def wallCutoffs (r : ℕ) : Set ℕ :=
+  {b | ∀ k : ℕ, b < k → ¬ Smooth r k}
+
+noncomputable def A118478 (r : ℕ) : ℕ := sInf (wallRoots r)
+
+/-- Use only with a nonempty cutoff set. The graph theorem below
+    includes an IsLeast certificate so the empty-set default cannot pass. -/
+noncomputable def A002072 (r : ℕ) : ℕ := sInf (wallCutoffs r)
+
+theorem wallRoots_nonempty (r : ℕ) : (wallRoots r).Nonempty := by
+  sorry
+
+theorem least_wallRoot (r : ℕ) : IsLeast (wallRoots r) (A118478 r) := by
+  sorry
+
+theorem least_wallCutoff (r : ℕ) (h : (wallCutoffs r).Nonempty) :
+    IsLeast (wallCutoffs r) (A002072 r) := by
+  sorry
+
+/-- The Wall itself supplies a cutoff, even without invoking Størmer. -/
+theorem wallAt_iff_least_comparison (r : ℕ) :
+    WallAt r ↔ IsLeast (wallCutoffs r) (A002072 r) ∧ A002072 r < A118478 r := by
+  sorry
+
+theorem wallAt_iff_oeis_comparison (r : ℕ) (h : (wallCutoffs r).Nonempty) :
+    WallAt r ↔ A118478 r > A002072 r := by
+  sorry
+
+theorem oeis_extrema_of_blocks (h : ∀ n : ℕ, 30 ≤ n → n < A402105 n)
+    (blocks : BlockInputs) (cert : R13) :
+    (∀ r : ℕ, 14 ≤ r →
+      IsLeast (wallCutoffs r) (A002072 r) ∧ A118478 r > A002072 r) ∧
+    starts = catalogue := by
+  sorry
+
 end R13Wall
