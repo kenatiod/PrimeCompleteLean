@@ -5,6 +5,8 @@ on:
     paths:
       - 'publication/Mask.lean'
       - 'publication/Bridge.lean'
+      - 'publication/Constants.lean'
+      - 'publication/full.py'
       - '.github/workflows/bridge-pell.yml'
 concurrency:
   group: bridge-pell-${{ github.ref }}
@@ -32,3 +34,11 @@ jobs:
           lake env lean -o .lake/build/lib/lean/Mask.olean Mask.lean
           cp ../Bridge.lean .
           lake env lean -o .lake/build/lib/lean/Bridge.olean Bridge.lean
+          cp ../Constants.lean .
+          lake env lean -o .lake/build/lib/lean/Constants.olean Constants.lean
+          python3 ../full.py 14 4096 32
+          for m in B14_*.lean Cap14.lean; do
+            /usr/bin/time -f "$m elapsed=%e user=%U rss=%M" lake env lean -o ".lake/build/lib/lean/${m%.lean}.olean" "$m" 2>&1 | tee "$m.log"
+            grep 'depends on axioms' "$m.log"
+            ! grep -E 'sorryAx|ofReduceBool|ofReduceNat' "$m.log"
+          done
