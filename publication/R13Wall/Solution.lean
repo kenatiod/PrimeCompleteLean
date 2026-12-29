@@ -194,4 +194,90 @@ theorem oeis_of_blocks (h : ∀ n : ℕ, 30 ≤ n → n < A402105 n)
     (blocks : BlockInputs) (cert : R13) : Wall ∧ starts = catalogue := by
   exact oeis_chain h (prefix_of_blocks blocks) cert
 
+
+
+/-- Integer squares on either side of u² differ from it by at least u. -/
+theorem squares_gap {u v : ℕ} (lo : u*u < v*v + u) (hi : v*v < u*u + u) :
+    u = v := by
+  rcases lt_trichotomy u v with h | h | h
+  · have := Nat.mul_le_mul (Nat.succ_le_of_lt h) (Nat.succ_le_of_lt h)
+    nlinarith
+  · exact h
+  · have := Nat.mul_le_mul (Nat.succ_le_of_lt h) (Nat.succ_le_of_lt h)
+    nlinarith
+
+/-- One reduced rational a/b excludes every positive Pell point in a band.
+No continued-fraction theorem or floating-point estimate is a premise. -/
+theorem pell_band {D a b N H X Y : ℕ}
+    (hd : 0 < D) (hb : 0 < b) (cop : Nat.Coprime b a)
+    (lower : D*b*b ≤ a*a + N) (upper : a*a ≤ D*b*b + N)
+    (nonunit : a*a ≠ D*b*b + 1)
+    (err : 2*N*H < b*D)
+    (left : 2*b < X) (right : X ≤ H)
+    (pell : X*X = D*Y*Y + 1) : False := by
+  have xp : 0 < X := by omega
+  have e₁ : 2*(b*b) < b*X := by
+    nlinarith [Nat.mul_lt_mul_of_pos_left left hb]
+  have e₂ : 2*(N*(Y*Y)) < b*X := by
+    by_contra hn
+    have hm := Nat.mul_le_mul_right D (Nat.le_of_not_gt hn)
+    apply (not_lt_of_ge hm)
+    calc
+      _ = 2*N*(D*Y*Y) := by ring
+      _ ≤ 2*N*(H*X) := Nat.mul_le_mul_left _ (by
+        have := Nat.mul_le_mul_right X right
+        omega)
+      _ = 2*N*H*X := by ring
+      _ < b*D*X := Nat.mul_lt_mul_of_pos_right err xp
+      _ = _ := by ring
+  have eq : b*X = a*Y := by
+    apply squares_gap
+    · nlinarith only [e₁, e₂, Nat.mul_le_mul_right (Y*Y) lower,
+        congrArg (fun z => b*b*z) pell]
+    · nlinarith only [e₁, e₂, Nat.mul_le_mul_right (Y*Y) upper,
+        congrArg (fun z => b*b*z) pell, Nat.zero_le (b*b)]
+  have hy : 0 < Y := by
+    by_contra! h
+    have hz : Y = 0 := by omega
+    rw [hz, mul_zero] at eq
+    exact (Nat.ne_of_gt (Nat.mul_pos hb xp)) eq
+  have dv : b ∣ Y := cop.dvd_of_dvd_mul_left ⟨X, eq.symm⟩
+  have le := Nat.le_of_dvd hy dv
+  have iden : a*a*(Y*Y) = D*b*b*(Y*Y) + b*b := by
+    calc
+      _ = (a*Y)*(a*Y) := by ring
+      _ = b*b*(X*X) := by rw [← eq]; ring
+      _ = _ := by rw [pell]; ring
+  apply nonunit
+  rcases lt_trichotomy (a*a) (D*b*b+1) with h|h|h
+  · have hh : a*a ≤ D*b*b := by omega
+    nlinarith only [iden, Nat.mul_le_mul_right (Y*Y) hh, Nat.mul_pos hb hb]
+  · exact h
+  · nlinarith only [iden, Nat.mul_le_mul le le,
+      Nat.mul_lt_mul_of_pos_right h (Nat.mul_pos hy hy)]
+
+
+/-- The higher floor at 20 permits a much shorter search band. -/
+theorem prefix_four_blocks
+    (b₁ : SmoothCap 14 500000000000 ∧ RootFloor 14 500000000000)
+    (b₂ : SmoothCap 16 2000000000000 ∧ RootFloor 15 2000000000000)
+    (b₃ : SmoothCap 19 3000000000000000 ∧ RootFloor 17 3000000000000000)
+    (b₄ : SmoothCap 21 600000000000000000000 ∧ RootFloor 20 600000000000000000000)
+    (stop : ∀ a, Small a → Root 22 a → False) : Prefix := by
+  intro r m a hr _ hm ha sm
+  by_contra hn
+  have he := Nat.le_of_not_gt hn
+  have sa : Small a := lt_of_le_of_lt (Nat.mul_le_mul he (Nat.succ_le_succ he)) sm
+  by_cases h14 : r ≤ 14
+  · exact hn (cap_block (by omega) h14 b₁.1 b₁.2 hm ha sm sa)
+  by_cases h16 : r ≤ 16
+  · exact hn (cap_block (by omega) h16 b₂.1 b₂.2 hm ha sm sa)
+  by_cases h19 : r ≤ 19
+  · exact hn (cap_block (by omega) h19 b₃.1 b₃.2 hm ha sm sa)
+  by_cases h21 : r ≤ 21
+  · exact hn (cap_block (by omega) h21 b₄.1 b₄.2 hm ha sm sa)
+  exact stop a sa (root_down (by omega) ha)
+
+#print axioms pell_band
+#print axioms prefix_four_blocks
 end R13Wall
