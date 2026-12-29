@@ -28,13 +28,12 @@ theorem interior {d q r a b c z : ℕ} (hc : Nat.Coprime q r)
 theorem cubic {d q r a b c z : ℕ} (hc : Nat.Coprime q r)
     (hq : d ∣ q) (hz : z = a*q^2+b*q*r+c*r^2) (hd : d ∣ z)
     (hp : 0 < q) (hr : 0 < r) (hi : 0 < c)
-    (ha : c ≤ a) (hb : 2*c ≤ b) : d*(d+1)^2 ≤ z := by
+    (ha : c+1 ≤ a) (hb : 2*c+1 ≤ b) : d*(d+1)*(d+2) ≤ z := by
   have dc := Nat.le_of_dvd hi (interior hc hq hz hd)
   have dq := Nat.le_of_dvd hp hq
   calc
-    d*(d+1)^2 ≤ c*(q+r)^2 := by gcongr <;> omega
-    _ = c*q^2+(2*c)*q*r+c*r^2 := by ring
-    _ ≤ a*q^2+b*q*r+c*r^2 := by gcongr
+    d*(d+1)*(d+2) = (d+1)*d^2+(2*d+1)*d*1+d*1^2 := by ring
+    _ ≤ a*q^2+b*q*r+c*r^2 := by gcongr <;> omega
     _ = z := hz.symm
 
 /-- The two central factors are coprime. -/
@@ -50,7 +49,7 @@ theorem central {w r : ℕ} (h : Nat.Coprime w r) (c : ℕ) :
   exact Nat.eq_one_of_dvd_one gg
 
 /-- A prime power cannot be split between the central factors. -/
-theorem concentration {d w r c z : ℕ} 
+theorem concentration {d w r c z : ℕ}
     (he : z = w*(c*w+r)) (hd : d ∣ z)
     (h : Nat.Coprime d w) : d ∣ c*w+r := by
   rw [he] at hd
