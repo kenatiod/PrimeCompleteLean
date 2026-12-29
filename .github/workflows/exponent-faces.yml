@@ -20,6 +20,6 @@ jobs:
           lint: false
       - name: Check local gap and extension theorems
         run: |
-          lake build PrimeComplete.Track1.ExponentFaces
-          printf '%s\n' 'import PrimeComplete.Track1.ExponentFaces' 'open PrimeComplete.ExponentFaces' '#print axioms resolved' '#print axioms extend_list' '#print axioms descend' > /tmp/CheckFaces.lean
+          lake build PrimeComplete.Track1.ExponentFaces PrimeComplete.Track1.ForcedSuccessor
+          printf '%s\n' 'import PrimeComplete.Track1.ExponentFaces' 'import PrimeComplete.Track1.ForcedSuccessor' 'open PrimeComplete.ExponentFaces' '#print axioms forces_dvd' '#print axioms force_37_11_41' '#print axioms resolved' '#print axioms extend_list' '#print axioms descend' > /tmp/CheckFaces.lean
           lake env lean /tmp/CheckFaces.lean
