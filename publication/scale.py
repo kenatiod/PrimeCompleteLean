@@ -9,7 +9,7 @@ def emit(b,start,n,chunk=128):
     stats=Counter()
     with open(target+'.lean','w') as f:
         def line(s):print(s,file=f)
-        line('import Mask\nopen R13Wall\nset_option maxRecDepth 8192\nset_option maxHeartbeats 0')
+        line('import Mask\nopen R13Wall\nset_option maxRecDepth 16384\nset_option maxHeartbeats 0')
         line(f'def primes : List ℕ := {ps}')
         line(f'def power : ℕ := {q}^160')
         line(f'theorem product_check : primes.prod = {q} := by decide +kernel')
@@ -31,7 +31,11 @@ def emit(b,start,n,chunk=128):
                 if not c:tag='farey'; c=farey(d,b)
                 stats[tag]+=1
                 stats['steps']+=len(c)
-                entries.append('.'+tag+' ['+','.join('⟨%d,%d,%d,%d⟩'%s for s in c)+']')
+                literal='.'+tag+' ['+','.join('⟨%d,%d,%d,%d⟩'%s for s in c)+']'
+                if tag=='farey':
+                    line(f'def fallback{mask} : Evidence := '+literal)
+                    literal=f'fallback{mask}'
+                entries.append(literal)
             line(f'def data{i} : List Evidence := ['+',\n'.join(entries)+']')
             line(f'theorem {name} : {region(i,j)} := scan_sound data{i} (by decide +kernel)')
             return name
