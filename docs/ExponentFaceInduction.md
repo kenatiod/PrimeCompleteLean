@@ -75,3 +75,9 @@ The following table lists one witness per prime and order. Each entry has the fo
 | 29 |  | 11 → 31 | 13 → 67 | 37 → 61 |
 | 31 |  |  | 13 → 37 | 7 → 331 |
 | 37 |  |  |  | 11 → 41 |
+
+## A common row-span criterion across orders 9–12
+
+The companion module `PrimeComplete/Track1/ExponentRows.lean` proves `row_span`, `order12_mask1882` and `order12_mask3508`. If every auxiliary projection annihilates the same exponent vector over a field, every row in their span also annihilates it. This can force the multiplier opposite a missing prime to be trivial there. Full rank is unnecessary. Orders 9–11 used the field of 11 elements at the missing prime 23. At order 12 the prime 19 supplies the contradiction over the field of three elements.
+
+The following figures are computational context. At period 48 the complete order-12 search leaves exactly two classes. For mask 1882 the left-side row at 19 is the row at 577 minus those at 73 and 397 modulo 3. For mask 3508 the right-side row at 19 equals that at 1153. This forces the wrong residue in both cases. The separate period-144 search eliminates all 413,343 children. The Lean implications assume the auxiliary equations. Obtaining the rows, proving that these two classes exhaust the search and deriving the arithmetic contradictions are outside the formal modules.
