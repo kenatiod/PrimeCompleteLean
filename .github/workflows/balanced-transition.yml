@@ -1,0 +1,25 @@
+name: Balanced transition
+on:
+  push:
+    branches: ['proof/balanced-transition']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: leanprover/lean-action@v1
+        with:
+          auto-config: false
+          use-mathlib-cache: true
+          build: false
+          test: false
+          lint: false
+      - name: Build and print axiom dependencies
+        run: |
+          lake build PrimeComplete.Track1.BalancedTransition
+          printf '%s\n' 'import PrimeComplete.Track1.BalancedTransition' 'open PrimeComplete.BalancedTransition' '#print axioms floor13' '#print axioms floor14' '#print axioms no_small_14' > /tmp/TwoChecks.lean
+          lake env lean /tmp/TwoChecks.lean
