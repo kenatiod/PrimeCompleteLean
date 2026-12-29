@@ -58,4 +58,62 @@ theorem prime_margin {p : ℝ} (hp : 5 ≤ p) :
     of combined upper density 1/8, with positive slack. -/
 theorem mixed_margin : (2:ℝ) * (1/8) < 1 - 2*(1/4 + 1/9) := by norm_num
 
+
+/-- Log of D Y_a Y_b / Y_g. Write u for log epsilon and H for
+    half log D. E bounds the loss in the lower estimate for log Y_g. -/
+theorem overlap_cost {u H A B G a b g E : ℝ}
+    (small : H ≤ u) (ha : A ≤ a*u - H) (hb : B ≤ b*u - H)
+    (hg : g*u - H - E ≤ G) :
+    2*H + A + B - G ≤ (a+b-g+1)*u + E := by
+  linarith
+
+/-- If a divisor misses the index after division by p, it contains
+    every power of p present in the index. -/
+theorem full_part {r j p h : ℕ} (hp : p.Prime) (hr : r ∣ j)
+    (miss : ¬ r ∣ j/p) (power : h ∣ j)
+    (pure : ∀ k : ℕ, ¬ p ∣ k → Nat.Coprime h k) : h ∣ r := by
+  obtain ⟨k,rfl⟩ := hr
+  have hn : ¬ p ∣ k := by
+    rintro ⟨v,rfl⟩
+    apply miss
+    rw [show r * (p*v) = r*v*p by ring, Nat.mul_div_cancel _ hp.pos]
+    exact dvd_mul_right _ _
+  exact (pure k hn).dvd_of_dvd_mul_right power
+
+/-- Combining the rank-by-rank geometric mean estimate with abc. -/
+theorem square_absorb {L E A : ℝ} (h : L ≤ E + A) (hA : A^2 ≤ E*L)
+    (hE : 0 ≤ E) : L ≤ 3*E := by
+  by_contra! bad
+  have aux := mul_pos (show 0 < A-(L-E) by linarith) (show 0 < A+(L-E) by linarith)
+  nlinarith [mul_pos (show 0 < L by linarith) (show 0 < L-3*E by linarith),
+    sq_nonneg E]
+
+theorem mixed_constants :
+    (1/8 : ℝ) = (3/7)*(1-17/24) ∧
+    (1/12 : ℝ) = (3/11)*(1-25/36) := by norm_num
+
+theorem residual_indices (j : ℕ) (hj : 0 < j)
+    (small : ∀ p : ℕ, p.Prime → p ∣ j → p < 5)
+    (a : ¬16 ∣ j) (b : ¬27 ∣ j) (c : ¬24 ∣ j) (d : ¬36 ∣ j) :
+    j = 1 ∨ j = 2 ∨ j = 3 ∨ j = 4 ∨ j = 6 ∨ j = 8 ∨ j = 9 ∨ j = 12 ∨ j = 18 := by
+  induction j using Nat.strong_induction_on with
+  | h j ih =>
+    by_cases he : j = 1
+    · exact Or.inl he
+    obtain ⟨p,hp,hdiv⟩ := Nat.exists_prime_and_dvd he
+    have hlt := small p hp hdiv
+    have hp2 := hp.two_le
+    have hp4 : p ≠ 4 := by
+      intro h
+      subst p
+      exact (by decide : ¬ Nat.Prime 4) hp
+    obtain ⟨k,rfl⟩ := hdiv
+    have hk : k ∣ p*k := dvd_mul_left _ _
+    have pk : 0 < k := Nat.pos_of_ne_zero (by intro e; simp [e] at hj)
+    have kl : k < p*k := by nlinarith
+    have h := ih k kl pk (fun q hq hd => small q hq (dvd_trans hd hk))
+      (fun g => a (dvd_trans g hk)) (fun g => b (dvd_trans g hk))
+      (fun g => c (dvd_trans g hk)) (fun g => d (dvd_trans g hk))
+    rcases (show p = 2 ∨ p = 3 by omega) with rfl | rfl <;> omega
+
 end PrimeComplete.RankEnvelope
