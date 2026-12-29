@@ -5,6 +5,9 @@ on:
     paths:
       - 'publication/R13Wall/**'
       - '.github/workflows/check-r13-wall-surface.yml'
+concurrency:
+  group: isolated-r13-wall-${{ github.ref }}
+  cancel-in-progress: true
 permissions:
   contents: read
 jobs:
@@ -24,7 +27,7 @@ jobs:
         run: |
           set -euo pipefail
           lake build Challenge Solution
-          printf 'import Solution\n#print axioms R13Wall.diagonal_catalogue\n' > Audit.lean
+          printf 'import Solution\n#print axioms R13Wall.oeis_of_blocks\n' > Audit.lean
           lake env lean Audit.lean | tee audit.log
           grep -F 'depends on axioms' audit.log
           ! grep -E 'sorryAx|ofReduceBool|ofReduceNat' audit.log
