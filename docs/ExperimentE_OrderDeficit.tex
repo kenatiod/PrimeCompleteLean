@@ -1,0 +1,142 @@
+\documentclass[11pt,letterpaper]{article}
+\usepackage[margin=.94in,headheight=16pt]{geometry}
+\usepackage{amsmath,amssymb,booktabs,fancyhdr,xcolor,lmodern}
+\definecolor{sea}{HTML}{006B64}
+\pagestyle{fancy}\fancyhf{}\fancyhead[L]{\small\sffamily TRACK 1\quad / \quad A141399}
+\fancyhead[R]{\small\sffamily\color{sea}Experiment E\quad 28 December 2026}
+\fancyfoot[L]{\small\sffamily Order deficits\quad / \quad Research memorandum for review}
+\fancyfoot[R]{\thepage}
+\setlength{\parindent}{0pt}\setlength{\parskip}{6pt}\raggedbottom
+\newcommand{\subh}[1]{\par\medskip{\large\sffamily\bfseries\color{sea}#1}\par}
+\newcommand{\rad}{\operatorname{rad}}
+\newcommand{\lcm}{\operatorname{lcm}}
+\begin{document}
+{\LARGE\bfseries\sffamily When can a missing order be repaired?\par}
+{\large Experiment E \quad / \quad The transition after order 13\par}
+For Ken Clements and reviewers
+
+\subh{1. Findings}
+For the 78 two-prime successor supports through 41, the last zero minimum deficit in the computation occurs at order 13. At order 14 every two-prime support fails, including all thirteen new ones containing 43. For wider successors the transition spreads across many orders. I find no general discontinuity at 13.
+
+Two different mathematical regimes explain why the width matters. Write $y=p_s$, and $n$ for the number of successor primes.
+\begin{itemize}
+\item Under GRH for the Dedekind zeta functions specified in Section 6, the minimum deficit outgrows every fixed power of $s$, uniformly for $1\le n\le y^{1/2-\epsilon}$ and any fixed $0<\epsilon<1/2$.
+\item Unconditionally, for all sufficiently large $s$, if $3n\ge s+4$ then the minimum deficit is zero. The test eventually permits every such partition, including the balanced ones.
+\end{itemize}
+The first statement concerns growth in magnitude. It does not assert that each step increases the deficit. Neither statement settles the Wall or A402105.
+
+\subh{2. What is minimized}
+Partition the first $s$ primes into successor support $S$ and predecessor support $R$. Write $S^e=\prod_{i=1}^n S_i^{e_i}$ and
+\[
+ \Lambda=\{e\in\mathbb Z^n:S^e=1\bmod z\text{ for all }z\in R\}.
+\]
+All powers are taken in unit groups. Let $L$ be any row basis of $\Lambda$ and $d$ the gcd of its entries. This is the greatest integer dividing all coordinates of every lattice vector. Set $U_t=S^{tL/d}$ and $K(d)=\{k\ge3:k\mid d\}$. Define
+\[
+ \Delta=\min_{t\in(\mathbb Z/d)^n}
+ \left|K(d)\setminus\{\operatorname{ord}_z(U_t): z\in R\}\right|.
+\]
+Changing a representative of $t$ multiplies the root by row products, which are 1 on $R$. Every class can be realized by strictly positive exponents by adding $d$ times suitable positive coordinate multiples in $\Lambda$.
+
+For an actual prime-complete pair with $m+1=U^d$, Zsigmondy's theorem requires a witness in $R$ for every $k\in K(d)$ when $U>2$. This holds for every tested width. Thus a positive deficit excludes the partition. A zero is only a pass of one necessary test.
+
+\newpage
+\subh{3. What changes at order 13?}
+I computed exact minima for all 126,896 partitions of widths $2$ through $s-1$ at orders 12--16. Each entry counts positive deficits over all supports of that width. All widths at least five had zero deficit.
+\begin{center}\begin{tabular}{rrrrr}
+\toprule Order & Cutoff & Two primes & Three primes & Four primes\\\midrule
+12 &37&56/66&14/220&0/495\\
+13 &41&76/78&132/286&2/715\\
+14 &43&91/91&194/364&15/1001\\
+15 &47&105/105&249/455&17/1365\\
+16 &53&120/120&320/560&38/1820\\\bottomrule
+\end{tabular}\end{center}
+Both width-two passes at 13, $\{11,41\}$ and $\{19,41\}$, involve the newly introduced prime. Of the 1,716 six-prime supports at 13, five have $d=4$, 982 have $d=2$ and 729 have $d=1$. The five nonempty tests all pass. All 1,716 seven-prime supports have $d=1$.
+
+\subh{4. Holding the successor fixed}
+I followed every pair, triple and quadruple drawn from the first 13 primes from its first eligible level at or above 9 through level 60. From 13 onward the same 1,079 supports occur at every level. The following counts give positive deficits. The last three columns give the minimum across supports of the exact value where available and otherwise the certified lower bound from Section 5.
+\begin{center}\begin{tabular}{rrrrrrr}
+\toprule
+&\multicolumn{3}{c}{Positive deficit}&\multicolumn{3}{c}{Minimum certified deficit}\\
+$s$&of 78&of 286&of 715&pairs&triples&quadruples\\\midrule
+13&76&132&2&0&0&0\\
+14&78&144&14&1&0&0\\
+18&78&235&158&1&0&0\\
+20&78&281&469&11&0&0\\
+25&78&285&500&16&0&0\\
+30&78&286&705&14&1&0\\
+35&78&286&715&210&20&1\\
+43&78&286&715&347&16&2\\
+60&78&286&715&6860&382&6\\\bottomrule
+\end{tabular}\end{center}
+The last passes in the window are at 13, 29 and 30 respectively. The only triple passing at 29 is $\{2,11,23\}$. Expanding the pool through 53 adds three quadruples still passing at 31, all containing 43. None of those added triples or quadruples passes from 32 through 40. The location depends on the chosen pool.
+
+The earlier data do contain 16 repairs at 11 and 12 (six pairs and ten triples). Among the fixed quadruples there are 17 repairs at 18 alone. The deficit can shrink repeatedly even during a period of overall growth.
+
+\newpage
+\subh{5. A finite bound and an unconditional limitation}
+Write $m_0=|R|=s-n$. Adding $T$ to $R$ replaces $d$ by $hd$ for an integer $h\ge1$. A root $u$ in the new lattice projects to $u^h$ in the old one. Each missed old order $k$ maps injectively to $hk$. If $hk$ is realized in $R$, the projected root has order $k$ there, a contradiction. Thus $hk$ is missing or supplied by $T$. Taking minima gives
+\[
+ \Delta(S,R\cup T)\ge\Delta(S,R)-|T|.
+\]
+Also $\Delta\ge |K(d)|-m_0$. The computation strengthens this by replacing $m_0$ by the smaller of the number of $z$ with $\gcd(d,z-1)\ge3$ and the size of $\bigcup_{z\in R} K(\gcd(d,z-1))$.
+
+\textbf{Local coordinates lemma.} If $f=\ell^a\parallel d$, there are $n$ primes in $R$ at which the $f$-parts of the root residues can be prescribed independently. All satisfy $z\equiv1\bmod f$.
+
+\textit{Proof.} Map $t\bmod f$ to the tuple $S^{tL/f}\bmod z$ on $R$. This map is injective. If the tuple is trivial then $tL/f\in\Lambda$, hence $tL/f=bL$ with $b$ integral and $t=fb$. At each $z$ represent the cyclic group of $f$-th roots by a subgroup of $\mathbb Z/f$, using additive coordinates. The resulting matrix has column rank $n$ modulo $\ell$, since a nonzero kernel vector modulo $\ell$ would give a nonzero kernel vector modulo $f$ after multiplication by $f/\ell$. Choose $n$ rows with determinant a unit. Their coordinate map is surjective modulo $f$, proving both claims. \hfill$\square$
+
+\textbf{Theorem.} For sufficiently large $s$, $3n\ge s+4$ implies $\Delta=0$.
+
+\textit{Proof.} The lemma requires $\pi(y;f,1)\ge n$ for each such $f$. Uniformly, no prime power $f\ge5$ can do this for large $y$. For $5\le f<64$ the prime number theorem in fixed progressions gives limiting proportion $1/\varphi(f)\le1/4$. For $64\le f\le\sqrt y$, Brun--Titchmarsh gives at most $4y/(\varphi(f)\log y)$, with $\varphi(f)\ge32$. For $f>\sqrt y$ use $\sqrt y$ possible positive multiples of $f$ below $y$. Hence $d\mid12$.
+
+If $d=1$ the claim is immediate. For a single primary factor use its independent rows twice. Otherwise select independent row sets for the 2- and 3-parts. They overlap in at least $2n-m_0=3n-s\ge4$ rows. Since $|K(d)|\le4$, assign one common row per order. On that row prescribe each primary part of the desired order, using the lemma. The parameter vectors combine by CRT, realizing every required order at once. \hfill$\square$
+
+\newpage
+\subh{6. Conditional growth for thin successor supports}
+\textbf{Theorem.} Assume GRH for the Dedekind zeta functions of the Galois fields below. For fixed $0<\epsilon<1/2$, uniformly over supports with $1\le n\le y^{1/2-\epsilon}$, $\Delta/s^A\to\infty$ for every fixed $A>0$.
+
+\textit{Proof.} Take any odd prime $\ell\le(\log y)^2$. If $\ell\nmid d$, reduce a lattice vector having some coordinate nonzero modulo $\ell$ to coordinates $0\le b_i<\ell$. Put
+\[
+ B=\prod_{p\in S}p,\qquad a=S^b,\qquad
+ F=\mathbb Q(\zeta_\ell,a^{1/\ell},\sqrt B).
+\]
+At every $z\in R$ the integer $a$ is an $\ell$-th power modulo $z$, since the original row product is 1. But $a$ is not an $\ell$-th power in $\mathbb Q(\zeta_\ell)$, by taking norms and using $\gcd(\ell,\ell-1)=1$. Thus the splitting field of $X^\ell-a$ has an automorphism fixing $\zeta_\ell$ and translating its roots by a nontrivial $\ell$-th root of unity. Extend it to $F$. Every conjugate still has no fixed root. The quadratic field ensures that every prime in $S$ ramifies, including 2 if present.
+
+The degree $D$ is at most $2\ell(\ell-1)$. Only primes dividing $2\ell B$ can ramify. The standard discriminant bound for a Galois extension gives
+\[
+ \log|\operatorname{disc} F|\le D(\log D+\log(2\ell B)).
+\]
+Under GRH, effective Chebotarev in the Bach--Sorenson form supplies an unramified rational prime $z$ in the indicated class with
+\[
+ z\le(4\log|\operatorname{disc}F|+2.5D+5)^2
+ \ll \ell^4(n\log y+\log(2\ell))^2=o(y).
+\]
+This $z$ lies outside $S$, and $z\ne\ell$ since the cyclotomic field ramifies there. Thus $z\in R$, yet Frobenius fixes no root modulo $z$, contradicting the local power condition. Consequently every such $\ell$ divides $d$. Counting squarefree divisors gives
+\[
+ \Delta\ \ge\ 2^{\pi((\log y)^2)-1}-2-s.
+\]
+The prime number theorem proves the claim. \hfill$\square$
+
+\textbf{Scope.} This is a conditional asymptotic theorem with no useful onset claimed at 13. The unconditional least-prime bound by a power of the field discriminant does not give $z\le y$ in this argument. The intermediate range and a general no-reentry theorem remain open here.
+\newpage
+\subh{7. Computation and replication}
+The generator intersects the exponent lattice with one congruence at a time. The fixed-support verifier checks inclusion in the previous lattice, the new congruence and the index. For a new prime $z$ the index is the order of the subgroup generated by the old row residues in the cyclic unit group modulo $z$, hence the lcm of their orders. The determinant ratio must agree.
+
+For each $f=\ell^a\parallel d$, the local order of $U^{d/f}$ is exactly the $\ell$-part of the order of $U$. The Python implementation generates the joint subgroup of row residues on those primes where this part can be nontrivial. It keeps the distinct order tuples and combines them coordinatewise across $\ell$. CRT ensures every resulting tuple is attainable. The maximum number of distinct entries above 2, subtracted from $|K(d)|$, is the exact deficit.
+
+The fixed-support panel contains 53,744 records. The Python implementation computes every minimum through 20. Beyond 20 it computes a rigorous lower bound. The C++ implementation enumerates local profiles independently using the individual generator periods, reproduces the exact values through 20 and resolves every later zero lower bound. Thus 16,002 minima are exact, and every remaining record has a strictly positive lower bound. All pass or fail classifications are exact. The supplementary support expansion through 53 uses ordinary matching to skip impossible cases before the exact test.
+
+\subh{8. Formal scope}
+The PrimeCompleteLean module OrderDeficit proves projection, the multi-prime repair inequality in its pointwise and lower-bound forms, the capacity inequality and its surplus corollary. It also proves the common-row count and the abstract coverage implication assuming simultaneous prescription. The local coordinates lemma, asymptotic arguments, analytic inputs, lattice computations and finite tables are outside Lean.
+
+\subh{9. References and inputs}
+\small
+K. Zsigmondy, Zur Theorie der Potenzreste, Monatsh. Math. Phys. 3 (1892), 265--284.
+
+H. L. Montgomery and R. C. Vaughan, The large sieve, Mathematika 20 (1973), 119--134. The Brun--Titchmarsh estimate is used with interval length $y$.
+
+J.-P. Serre, Quelques applications du th\'eor\`eme de densit\'e de Chebotarev, Publ. Math. IHES 54 (1981), 123--201. The discriminant estimate above is the rational base-field case.
+
+E. Bach and J. Sorenson, Explicit bounds for primes in residue classes, Math. Comp. 65 (1996), 1717--1735, Theorem 5.1.
+
+Experiment D, coverage ledger, 28 December 2026. The earlier pass and fail statuses and divisors were compared against the new trajectories.
+\end{document}
