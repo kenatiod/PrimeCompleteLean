@@ -5,11 +5,11 @@ theorem cap14_explicit :
     ∀ m : ℕ, m*(m+1) < 31610054640417607788145206291543662493274686990 →
     (0 < m ∧ ∀ p : ℕ, p.Prime → p ∣ m*(m+1) → p < 47) → m < 500000000000 := by
   have h := cap14
-  unfold SmoothCap Small Smooth at h
+  unfold SmoothCap R13Wall.Small Smooth at h
   rw [value30, nth14] at h
   exact h
 
-set_option pp.width 110
+set_option format.width 110
 set_option pp.fullNames true
 #eval IO.println "BEGIN_REVIEW"
 #print R13Wall.P
