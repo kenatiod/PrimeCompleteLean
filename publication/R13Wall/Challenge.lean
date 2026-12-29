@@ -45,4 +45,21 @@ theorem wall_catalogue (cert : R13) (hw : Wall) : starts = catalogue := by
 theorem diagonal_catalogue (cert : R13) (h : Diagonal) (pre : Prefix) : starts = catalogue := by
   sorry
 
+
+/-- Indices of smoothness cutoffs attained in the half-open interval. -/
+def levels (n : ℕ) : Set ℕ :=
+  {k | 0 < k ∧ ∃ m, Smooth k m ∧ P n ≤ m*(m+1) ∧ m*(m+1) < P (n+1)}
+
+noncomputable def A402105 (n : ℕ) : ℕ := sInf (levels n)
+
+theorem levels_nonempty (n : ℕ) (hn : 30 ≤ n) : (levels n).Nonempty := by
+  sorry
+
+theorem diagonal_iff : Diagonal ↔ ∀ n : ℕ, 30 ≤ n → n < A402105 n := by
+  sorry
+
+theorem oeis_chain (h : ∀ n : ℕ, 30 ≤ n → n < A402105 n) (pre : Prefix) (cert : R13) :
+    Wall ∧ starts = catalogue := by
+  sorry
+
 end R13Wall
