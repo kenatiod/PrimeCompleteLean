@@ -1,0 +1,31 @@
+name: Check isolated conditional statements
+on:
+  push:
+    branches: [publication/r13-wall-chain]
+    paths:
+      - 'publication/R13Wall/*.lean'
+      - '.github/workflows/check-r13-wall-surface.yml'
+permissions:
+  contents: read
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: leanprover/lean-action@v1
+        with:
+          lake-package-directory: publication/R13Wall
+          build: false
+          test: false
+          lint: false
+      - working-directory: publication/R13Wall
+        shell: bash
+        run: |
+          set -euo pipefail
+          lake build Challenge Solution
+          printf 'import Solution\n#print axioms R13Wall.diagonal_catalogue\n' > Audit.lean
+          lake env lean Audit.lean | tee audit.log
+          grep -F 'depends on axioms' audit.log
+          ! grep -E 'sorryAx|ofReduceBool|ofReduceNat' audit.log
+          python3 verify_prefix.py
