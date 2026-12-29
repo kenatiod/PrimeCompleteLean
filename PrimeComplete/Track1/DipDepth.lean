@@ -5,7 +5,7 @@ interval. Finite prefix coverage and separation are explicit hypotheses. -/
 
 namespace PrimeComplete.DipDepth
 
-def boundary (n : ℕ) : ℕ := ∏ i ∈ Finset.range n, Nat.nth Nat.Prime i
+noncomputable def boundary (n : ℕ) : ℕ := ∏ i ∈ Finset.range n, Nat.nth Nat.Prime i
 
 def level (m : ℕ) : ℕ :=
   Nat.count Nat.Prime (_root_.Track1.greatestPrimeFactor (m*(m+1))) + 1
@@ -34,7 +34,7 @@ theorem log_product {m : ℕ} (hm : 0 < m) :
 theorem interval_floor {R n k m : ℕ} {κ C H : ℝ}
     (hκ : 0 < κ) (hC : 0 ≤ C) (hx : TailEffectiveX1Z R κ C H)
     (hp : 0 < boundary n)
-    (prefix : ∀ x : ℕ, 0 < x →
+    (hpre : ∀ x : ℕ, 0 < x →
       _root_.Track1.greatestPrimeFactor (x*(x+1)) ≤ orderPrime R →
       x*(x+1) < boundary n)
     (sep : 2*(C*(orderPrime k : ℝ)^(1/κ)+H) + Real.log 2 <
@@ -47,7 +47,7 @@ theorem interval_floor {R n k m : ℕ} {κ C H : ℝ}
     exact (Nat.nth_strictMono Nat.infinite_setOfPred_prime).monotone (by omega)
   have ht : orderPrime R < _root_.Track1.greatestPrimeFactor (m*(m+1)) := by
     by_contra! he
-    exact (not_lt_of_ge lo) (prefix m hm he)
+    exact (not_lt_of_ge lo) (hpre m hm he)
   have hu := (hx m hm ht).trans (effectiveX1Z_envelope_mono (B := H)
     hκ hC _ (orderPrime k : ℝ) (by positivity) (by exact_mod_cast hg))
   have hl := Real.log_le_log (show 0 < (boundary n : ℝ) by exact_mod_cast hp)
@@ -57,7 +57,7 @@ theorem interval_floor {R n k m : ℕ} {κ C H : ℝ}
 theorem diagonal_from_30
     {κ C H : ℝ} (hκ : 0 < κ) (hC : 0 ≤ C)
     (hx : TailEffectiveX1Z 36 κ C H)
-    (prefix : ∀ x : ℕ, 0 < x →
+    (hpre : ∀ x : ℕ, 0 < x →
       _root_.Track1.greatestPrimeFactor (x*(x+1)) ≤ orderPrime 36 →
       x*(x+1) < boundary 30)
     (sep : ∀ k : ℕ, 36 < k →
@@ -77,7 +77,7 @@ theorem diagonal_from_30
   have cover : ∀ x : ℕ, 0 < x →
       _root_.Track1.greatestPrimeFactor (x*(x+1)) ≤ orderPrime 36 →
       x*(x+1) < boundary n :=
-    fun x h g => lt_of_lt_of_le (prefix x h g) (hmono hn)
+    fun x h g => lt_of_lt_of_le (hpre x h g) (hmono hn)
   have hp : 0 < boundary n := by
     unfold boundary
     apply Finset.prod_pos
