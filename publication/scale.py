@@ -1,0 +1,45 @@
+"""Generate contiguous Lean kernel checks. Run in R13Wall via python3 ../scale.py"""
+from bands import *
+from pathlib import Path
+def emit(b,start,n,chunk=128):
+    ps=P[b-1::-1]
+    q=prod(ps)
+    assert 1<=start<start+n<=2**b and n%chunk==0
+    target=f"B{b}_{start}_{n}"
+    stats=Counter()
+    with open(target+'.lean','w') as f:
+        def line(s):print(s,file=f)
+        line('import Mask\nopen R13Wall\nset_option maxRecDepth 8192\nset_option maxHeartbeats 0')
+        line(f'def primes : List ℕ := {ps}')
+        line(f'def power : ℕ := {q}^160')
+        line(f'theorem product_check : primes.prod = {q} := by decide +kernel')
+        def region(i,j):return f'Region primes power {2*L[b]} {H} {i} {j}'
+        def emit_range(i,length):
+            j=i+length
+            name=f'check_{i}_{j}'
+            if length>chunk:
+                k=length//chunk//2*chunk
+                x=emit_range(i,k)
+                y=emit_range(i+k,length-k)
+                line(f'theorem {name} : {region(i,j)} := joinRegions {x} {y}')
+                return name
+            entries=[]
+            for mask in range(i,j):
+                d=prod(p for k,p in enumerate(ps) if mask>>k&1)
+                kind,c,_=make(d,b,list(cf(d)))
+                tag='band'
+                if not c:tag='farey'; c=farey(d,b)
+                stats[tag]+=1
+                stats['steps']+=len(c)
+                entries.append('.'+tag+' ['+','.join('⟨%d,%d,%d,%d⟩'%s for s in c)+']')
+            line(f'def data{i} : List Evidence := ['+',\n'.join(entries)+']')
+            line(f'theorem {name} : {region(i,j)} := scan_sound data{i} (by decide +kernel)')
+            return name
+        root=emit_range(start,n)
+        line('#print axioms '+root)
+    print(target,stats,flush=True)
+if __name__=='__main__':
+    if len(sys.argv)>1:emit(*map(int,sys.argv[1:]))
+    else:
+        for n in [256,1024,4096,16384]:emit(21,1,n)
+        emit(14,1,256,32)
