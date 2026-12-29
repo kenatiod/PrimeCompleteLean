@@ -1,0 +1,25 @@
+name: Dip depth
+on:
+  push:
+    branches: ['proof/dip-depth']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: leanprover/lean-action@v1
+        with:
+          auto-config: false
+          use-mathlib-cache: true
+          build: false
+          test: false
+          lint: false
+      - name: Build and print axiom dependencies
+        run: |
+          lake build PrimeComplete.Track1.DipDepth
+          printf '%s\n' 'import PrimeComplete.Track1.DipDepth' 'open PrimeComplete.DipDepth' '#print axioms level_prime' '#print axioms log_product' '#print axioms interval_floor' '#print axioms diagonal_from_30' > /tmp/TwoChecks.lean
+          lake env lean /tmp/TwoChecks.lean
