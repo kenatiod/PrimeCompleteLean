@@ -24,6 +24,15 @@ def cert(D,L):
  assert old*old!=D*prev*prev+1
  return True
 if __name__=='__main__':
- for i,lo in [(14,500000000000),(15,2000000000000),(16,2000000000000),(17,3000000000000000),(18,3000000000000000),(19,3000000000000000),(20,600000000000000000000),(21,600000000000000000000)]:
+ import sys
+ rows = [(14,500000000000),(15,2000000000000),(16,2000000000000),(17,3000000000000000),(18,3000000000000000),(19,3000000000000000),(20,600000000000000000000),(21,600000000000000000000)]
+ if '--high' in sys.argv:
+  rows = [(i,600000000000000000000) for i in range(1,22)]
+ total=0
+ for i,lo in rows:
   count=sum(cert(d*ps[i-1],lo) for d in kernel(i-1))
   print(i,count,(1<<(i-1))-count,flush=True)
+  total += count
+ if '--high' in sys.argv:
+  print("covered, remaining",total,2**21-1-total)
+  assert total == 2075214
