@@ -10,6 +10,9 @@ on:
       - 'PrimeComplete/*.lean'
       - 'PrimeComplete/**/*.lean'
       - 'scripts/**'
+      - 'benchmarks/Track0R13Factorial*Audit.lean'
+      - 'benchmarks/track0_r13_factorial*policy.json'
+      - 'benchmarks/track0_r13_factorial_certificate_audit.py'
       - '.github/workflows/kernel-a141399-assembly.yml'
   pull_request:
     branches: [main]
@@ -21,6 +24,9 @@ on:
       - 'PrimeComplete/*.lean'
       - 'PrimeComplete/**/*.lean'
       - 'scripts/**'
+      - 'benchmarks/Track0R13Factorial*Audit.lean'
+      - 'benchmarks/track0_r13_factorial*policy.json'
+      - 'benchmarks/track0_r13_factorial_certificate_audit.py'
       - '.github/workflows/kernel-a141399-assembly.yml'
   schedule:
     - cron: '17 7 * * 1'
@@ -59,13 +65,18 @@ jobs:
           set -euo pipefail
           enabled=false
           if [[ "$EVENT" == pull_request ]]; then
-            if ! git diff --quiet "$BASE" HEAD -- PrimeComplete/OEIS/R13Closure.lean PrimeComplete/OEIS/R13ClosureAudit.lean PrimeComplete/Track1/R13ClosureCore.lean scripts/reuse_r13_blocks.py scripts/download_r13_block51.py scripts/r13_closure_runs.json scripts/r13_closure_policy.json .github/workflows/kernel-a141399-assembly.yml; then
+            if ! git diff --quiet "$BASE" HEAD -- PrimeComplete/OEIS/R13Closure.lean PrimeComplete/OEIS/R13ClosureAudit.lean PrimeComplete/Track1/R13ClosureCore.lean scripts/reuse_r13_blocks.py scripts/download_r13_block51.py scripts/r13_closure_runs.json scripts/r13_closure_policy.json .github/workflows/kernel-a141399-assembly.yml PrimeComplete/OEIS/R13FactorialClosure.lean ':(glob)PrimeComplete/Track0/R13Factorial*.lean' ':(glob)benchmarks/Track0R13Factorial*Audit.lean' ':(glob)benchmarks/track0_r13_factorial*policy.json' benchmarks/track0_r13_factorial_certificate_audit.py; then
               enabled=true
             fi
           elif [[ "$EVENT" == workflow_dispatch && "$MANUAL" == true ]]; then
             enabled=true
           fi
           echo "enabled=$enabled" >> "$GITHUB_OUTPUT"
+          factorial=false
+          if [[ "$enabled" == true && -f PrimeComplete/OEIS/R13FactorialClosure.lean ]]; then
+            factorial=true
+          fi
+          echo "factorial=$factorial" >> "$GITHUB_OUTPUT"
       - uses: actions/checkout@v4
         with:
           repository: kenatiod/LC_Solver
@@ -135,6 +146,19 @@ jobs:
           python3 scripts/check_axioms.py root assembly-evidence/headline-axioms.log --policy scripts/a141399_kernel_policy.json --report assembly-evidence/headline-axioms.json
           python3 scripts/check_production_headlines.py classification assembly-evidence/headline-axioms.json
           cp scripts/a141399_kernel_policy.json assembly-evidence/
+      - name: Build and replay the factorial-specific dependency layer
+        if: steps.r13.outputs.factorial == 'true'
+        shell: bash
+        run: |
+          set -euo pipefail
+          dir=assembly-evidence/suranyi
+          mkdir -p "$dir"
+          /usr/bin/time -v lake build +PrimeComplete.Track0.R13FactorialConsequences 2>&1 | tee "$dir/dependency-build.log"
+          /usr/bin/time -v lake env leanchecker -v PrimeComplete.Track0.R13FactorialConsequences 2>&1 | tee "$dir/dependency-replay.log"
+          python3 benchmarks/track0_r13_factorial_certificate_audit.py 2>&1 | tee "$dir/witness-audit.log"
+          lake env lean benchmarks/Track0R13FactorialAudit.lean 2>&1 | tee "$dir/dependency-axioms.log"
+          python3 scripts/check_axioms.py root "$dir/dependency-axioms.log" --policy benchmarks/track0_r13_factorial_policy.json --report "$dir/dependency-axioms.json"
+          cp benchmarks/track0_r13_factorial_policy.json "$dir/"
       - name: R13 closure preflight and build local dependencies
         if: steps.r13.outputs.enabled == 'true'
         env:
@@ -213,6 +237,22 @@ jobs:
           cp scripts/r13_closure_runs.json scripts/r13_closure_policy.json assembly-evidence/r13/
           for b in 35 39 45 51; do cp "block$b-axioms.json" "assembly-evidence/r13/"; done
           cp block51-assembly-receipts.json assembly-evidence/r13/
+      - name: Compile and independently replay the Suranyi R13 production closure
+        if: steps.r13.outputs.factorial == 'true'
+        shell: bash
+        run: |
+          set -euo pipefail
+          dir=assembly-evidence/suranyi
+          git rev-parse HEAD > "$dir/checkout.txt"
+          git rev-parse 'HEAD^{tree}' > "$dir/tree.txt"
+          # The R13 closure and all pinned CRT/Pell dependencies have just
+          # been built, replayed and audited above. No simulated catalogue.
+          /usr/bin/time -v lake env lean -o .lake/build/lib/lean/PrimeComplete/OEIS/R13FactorialClosure.olean PrimeComplete/OEIS/R13FactorialClosure.lean 2>&1 | tee "$dir/headline-build.log"
+          /usr/bin/time -v lake env leanchecker -v PrimeComplete.OEIS.R13FactorialClosure 2>&1 | tee "$dir/headline-replay.log"
+          lake env lean benchmarks/Track0R13FactorialClosureAudit.lean 2>&1 | tee "$dir/headline-axioms.log"
+          python3 scripts/check_axioms.py root "$dir/headline-axioms.log" --policy benchmarks/track0_r13_factorial_closure_policy.json --report "$dir/headline-axioms.json"
+          python3 scripts/check_production_headlines.py suranyi_r13 "$dir/headline-axioms.json"
+          cp benchmarks/track0_r13_factorial_closure_policy.json scripts/production_headlines.json "$dir/"
       - name: Verify source manifest after kernel checks
         shell: bash
         run: |

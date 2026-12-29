@@ -1,0 +1,33 @@
+import PrimeComplete.Track0.R13FactorialConsequences
+
+#print axioms PrimeComplete.Track0.factorial_v2_lower
+#print axioms PrimeComplete.Track0.through_v2_upper
+#print axioms PrimeComplete.Track0.factorial_length_valuation
+#print axioms PrimeComplete.Track0.nat_log_two_mul_le_log
+#print axioms PrimeComplete.Track0.log_factorial_upper
+#print axioms PrimeComplete.Track0.start_pow_le_through
+#print axioms PrimeComplete.Track0.factorial_length_lt_arg
+#print axioms PrimeComplete.Track0.factorial_endpoint_log_bound_of_R13
+#print axioms PrimeComplete.Track0.tail_log_cube_root_bound
+#print axioms PrimeComplete.Track0.single_factorial_arg_lt_16384_of_R13
+#print axioms PrimeComplete.Track0.factorial_tail_log_bound
+#print axioms PrimeComplete.Track0.single_factorial_arg_lt_216_of_R13
+#print axioms PrimeComplete.Track0.factorialV2_eq
+#print axioms PrimeComplete.Track0.factorial_quadratic_bit_constraint
+#print axioms PrimeComplete.Track0.factorial_R13_bit_constraints
+#print axioms PrimeComplete.Track0.block_mono_start_for_factorial
+#print axioms PrimeComplete.Track0.factorial_row_excludes
+#print axioms PrimeComplete.Track0.factorial_rows_complete
+#print axioms PrimeComplete.Track0.single_factorial_exclusion_of_R13
+#print axioms PrimeComplete.Track0.triple_filter_kernel
+#print axioms PrimeComplete.Track0.quadruple_filter_kernel
+#print axioms PrimeComplete.Track0.triple_classification_kernel
+#print axioms PrimeComplete.Track0.quadruple_classification_kernel
+#print axioms PrimeComplete.Track0.short_start_mem_kernel
+#print axioms PrimeComplete.Track0.short_single_audit_kernel
+#print axioms PrimeComplete.Track0.suranyi_of_exclusion_kernel
+#print axioms PrimeComplete.Track0.pairStarts_eq_kernelCatalogue
+#print axioms PrimeComplete.Track0.pair_catalogue_of_kernel_closure
+#print axioms PrimeComplete.Track0.terminal_of_kernel_closure
+#print axioms PrimeComplete.Track0.suranyi_of_R13_and_kernel_catalogue
+#print axioms PrimeComplete.Track0.suranyi_of_R13_and_kernel_catalogue_iff

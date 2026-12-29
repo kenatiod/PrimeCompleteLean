@@ -1,0 +1,12 @@
+{
+  "standard_axioms": [
+    "propext",
+    "Classical.choice",
+    "Quot.sound"
+  ],
+  "packages": {
+    "root": {
+      "PrimeComplete.OEIS.suranyi_kernel_of_R13": []
+    }
+  }
+}
