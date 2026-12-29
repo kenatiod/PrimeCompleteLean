@@ -1,0 +1,25 @@
+name: Rank envelope
+on:
+  push:
+    branches: ['proof/pell-rank-envelope']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: leanprover/lean-action@v1
+        with:
+          auto-config: false
+          use-mathlib-cache: true
+          build: false
+          test: false
+          lint: false
+      - name: Build and print axiom dependencies
+        run: |
+          lake build PrimeComplete.Track1.RankEnvelope
+          printf '%s\n' 'import PrimeComplete.Track1.RankEnvelope' 'open PrimeComplete.RankEnvelope' '#print axioms rank_progression' '#print axioms new_rank_prime' '#print axioms cover_cost' '#print axioms absorb' '#print axioms below_boundary' '#print axioms prime_margin' '#print axioms mixed_margin' > /tmp/TwoChecks.lean
+          lake env lean /tmp/TwoChecks.lean
