@@ -60,11 +60,11 @@ set_option maxRecDepth 16384
 
 theorem floor13 {m : ℕ} (pos : 0 < m) (h : 304250263527210 ∣ m*(m+1)) :
     11182598504 ≤ m := by
-  exact sound pos h first13 1 0 m (by simp) (by decide) (by decide +kernel)
+  exact sound pos h first13 1 0 m (by simp) (by simp only [first13, Valid] <;> decide) (by decide +kernel)
 
 theorem floor14 {m : ℕ} (pos : 0 < m) (h : 13082761331670030 ∣ m*(m+1)) :
     715041747420 ≤ m := by
-  exact sound pos h first14 1 0 m (by simp) (by decide) (by decide +kernel)
+  exact sound pos h first14 1 0 m (by simp) (by simp only [first14, first13, List.cons_append, List.nil_append, Valid] <;> decide) (by decide +kernel)
 
 theorem attained :
     304250263527210 ∣ 11182598504*(11182598504+1) ∧
@@ -75,5 +75,98 @@ theorem no_small_14 {m : ℕ} (pos : 0 < m) (hi : m ≤ 421138799639) :
   intro h
   have := floor14 pos h
   omega
+
+end PrimeComplete.BalancedTransition
+namespace PrimeComplete.BalancedTransition
+
+/-- Inconsistent cubic character rows for mask 1882 at order 13. -/
+theorem incompatible_1882 (x3 x7 x11 x17 x23 x29 x31 : ZMod 3)
+    (h19 : 2*x3 + 2*x17 + x23 + x29 = 1)
+    (h73 : 2*x11 + 2*x23 + x29 + x31 = 1)
+    (h397 : x3 + x7 + x11 + x23 + x29 = 2)
+    (h577 : x7 + 2*x17 + x23 + x31 = 2)
+    : False := by
+  have h3 : (3 : ZMod 3) = 0 := by decide
+  have bad : (0 : ZMod 3) = 1 := by
+    linear_combination 2*h19 + 2*h73 + 2*h397 + 1*h577 - 2*x3*h3 - 1*x7*h3 - 2*x11*h3 - 2*x17*h3 - 3*x23*h3 - 2*x29*h3 - 1*x31*h3 + 3*h3
+  exact zero_ne_one bad
+
+/-- Inconsistent cubic character rows for mask 5788 at order 14. -/
+theorem incompatible_5788 (x5 x11 x19 x29 x31 x41 : ZMod 3)
+    (h73 : 2*x5 + 2*x11 + x19 + x29 + x31 + 2*x41 = 2)
+    (h181 : 2*x11 + 2*x41 = 2)
+    (h1153 : 2*x5 + x11 + x19 + x29 + x31 + x41 = 0)
+    : False := by
+  have h3 : (3 : ZMod 3) = 0 := by decide
+  have bad : (0 : ZMod 3) = 1 := by
+    linear_combination 1*h73 + 1*h181 + 2*h1153 - 2*x5*h3 - 2*x11*h3 - 1*x19*h3 - 1*x29*h3 - 1*x31*h3 - 2*x41*h3 + 1*h3
+  exact zero_ne_one bad
+
+/-- Inconsistent cubic character rows for mask 10915 at order 14. -/
+theorem incompatible_10915 (x5 x7 x11 x17 x23 x31 x41 : ZMod 3)
+    (h577 : 2*x5 + x7 + 2*x17 + x23 + x31 = 1)
+    (h1009 : x5 + 2*x7 + x11 + x17 + 2*x31 + 2*x41 = 2)
+    (h1153 : 2*x5 + x11 + 2*x17 + 2*x23 + x31 + x41 = 1)
+    (h1873 : 2*x7 + 2*x41 = 2)
+    : False := by
+  have h3 : (3 : ZMod 3) = 0 := by decide
+  have bad : (0 : ZMod 3) = 1 := by
+    linear_combination 1*h577 + 2*h1009 + 1*h1153 + 2*h1873 - 2*x5*h3 - 3*x7*h3 - 1*x11*h3 - 2*x17*h3 - 1*x23*h3 - 2*x31*h3 - 3*x41*h3 + 3*h3
+  exact zero_ne_one bad
+
+/-- Inconsistent cubic character rows for mask 13540 at order 14. -/
+theorem incompatible_13540 (x2 x3 x11 x23 x29 x37 : ZMod 3)
+    (h19 : 2*x2 + 2*x3 + x23 + x29 = 0)
+    (h73 : x2 + 2*x11 + 2*x23 + x29 + 2*x37 = 1)
+    (h541 : x2 + 2*x3 + x11 + 2*x23 + x37 = 1)
+    : False := by
+  have h3 : (3 : ZMod 3) = 0 := by decide
+  have bad : (0 : ZMod 3) = 1 := by
+    linear_combination 1*h19 + 2*h73 + 2*h541 - 2*x2*h3 - 2*x3*h3 - 2*x11*h3 - 3*x23*h3 - 1*x29*h3 - 2*x37*h3 + 1*h3
+  exact zero_ne_one bad
+
+/-- Inconsistent cubic character rows for mask 13540_35 at order 14. -/
+theorem incompatible_13540_35 (x2 x3 x11 x23 x29 x37 : ZMod 3)
+    (h19 : 2*x2 + 2*x3 + x23 + x29 = 2)
+    (h73 : x2 + 2*x11 + 2*x23 + x29 + 2*x37 = 2)
+    (h541 : x2 + 2*x3 + x11 + 2*x23 + x37 = 2)
+    : False := by
+  have h3 : (3 : ZMod 3) = 0 := by decide
+  have bad : (0 : ZMod 3) = 1 := by
+    linear_combination 1*h19 + 2*h73 + 2*h541 - 2*x2*h3 - 2*x3*h3 - 2*x11*h3 - 3*x23*h3 - 1*x29*h3 - 2*x37*h3 + 3*h3
+  exact zero_ne_one bad
+
+/-- Inconsistent cubic character rows for mask 13764 at order 14. -/
+theorem incompatible_13764 (x5 x17 x19 x23 x31 x41 x43 : ZMod 3)
+    (h37 : x5 + 2*x17 + x19 + x41 = 1)
+    (h541 : x5 + 2*x19 + 2*x23 + x31 + 2*x41 + x43 = 0)
+    (h1657 : 2*x17 + 2*x19 + x23 + 2*x31 + 2*x41 + 2*x43 = 0)
+    : False := by
+  have h3 : (3 : ZMod 3) = 0 := by decide
+  have bad : (0 : ZMod 3) = 1 := by
+    linear_combination 1*h37 + 2*h541 + 2*h1657 - 1*x5*h3 - 2*x17*h3 - 3*x19*h3 - 2*x23*h3 - 2*x31*h3 - 3*x41*h3 - 2*x43*h3
+  exact zero_ne_one bad
+
+/-- Inconsistent cubic character rows for mask 15184 at order 14. -/
+theorem incompatible_15184 (x2 x3 x5 x13 x19 x31 : ZMod 3)
+    (h73 : x2 + 2*x5 + x13 + x19 + x31 = 0)
+    (h181 : x2 + 2*x3 + 2*x13 = 0)
+    (h1153 : 2*x2 + 2*x3 + 2*x5 + x19 + x31 = 1)
+    : False := by
+  have h3 : (3 : ZMod 3) = 0 := by decide
+  have bad : (0 : ZMod 3) = 1 := by
+    linear_combination 2*h73 + 2*h181 + 1*h1153 - 2*x2*h3 - 2*x3*h3 - 2*x5*h3 - 2*x13*h3 - 1*x19*h3 - 1*x31*h3
+  exact zero_ne_one bad
+
+/-- Inconsistent cubic character rows for mask 15184_48 at order 14. -/
+theorem incompatible_15184_48 (x2 x3 x5 x13 x19 x31 : ZMod 3)
+    (h73 : x2 + 2*x5 + x13 + x19 + x31 = 1)
+    (h181 : x2 + 2*x3 + 2*x13 = 1)
+    (h1153 : 2*x2 + 2*x3 + 2*x5 + x19 + x31 = 0)
+    : False := by
+  have h3 : (3 : ZMod 3) = 0 := by decide
+  have bad : (0 : ZMod 3) = 1 := by
+    linear_combination 2*h73 + 2*h181 + 1*h1153 - 2*x2*h3 - 2*x3*h3 - 2*x5*h3 - 2*x13*h3 - 1*x19*h3 - 1*x31*h3 + 1*h3
+  exact zero_ne_one bad
 
 end PrimeComplete.BalancedTransition
