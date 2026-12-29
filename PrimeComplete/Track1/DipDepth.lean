@@ -55,12 +55,13 @@ theorem interval_floor {R n k m : ℕ} {κ C H : ℝ}
   linarith [log_product hm]
 
 theorem diagonal_from_30
-    (hx : TailEffectiveX1Z 36 (3/2) 1 35)
+    {κ C H : ℝ} (hκ : 0 < κ) (hC : 0 ≤ C)
+    (hx : TailEffectiveX1Z 36 κ C H)
     (prefix : ∀ x : ℕ, 0 < x →
       _root_.Track1.greatestPrimeFactor (x*(x+1)) ≤ orderPrime 36 →
       x*(x+1) < boundary 30)
     (sep : ∀ k : ℕ, 36 < k →
-      2*(1*(orderPrime k : ℝ)^(1/(3/2 : ℝ))+35) + Real.log 2 <
+      2*(C*(orderPrime k : ℝ)^(1/κ)+H) + Real.log 2 <
       Real.log (boundary k : ℝ))
     {n m : ℕ} (hn : 30 ≤ n) (hm : 0 < m)
     (lo : boundary n ≤ m*(m+1)) : n < level m := by
@@ -85,7 +86,7 @@ theorem diagonal_from_30
       Nat.nth_mem_of_infinite Nat.infinite_setOfPred_prime i
     exact hpr.pos
   by_cases h : 36 < n
-  · exact interval_floor (by norm_num) (by norm_num) hx hp cover (sep n h) hm lo
+  · exact interval_floor hκ hC hx hp cover (sep n h) hm lo
   · by_contra! he
     have hg : _root_.Track1.greatestPrimeFactor (m*(m+1)) ≤ orderPrime 36 := by
       rw [← level_prime hm]
