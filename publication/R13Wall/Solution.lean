@@ -90,4 +90,58 @@ theorem wall_catalogue (cert : R13) (hw : Wall) : starts = catalogue := by
 theorem diagonal_catalogue (cert : R13) (h : Diagonal) (pre : Prefix) : starts = catalogue := by
   exact wall_catalogue cert (diagonal_wall h pre)
 
+
+/-- Indices of smoothness cutoffs attained in the half-open interval. -/
+def levels (n : ℕ) : Set ℕ :=
+  {k | 0 < k ∧ ∃ m, Smooth k m ∧ P n ≤ m*(m+1) ∧ m*(m+1) < P (n+1)}
+
+noncomputable def A402105 (n : ℕ) : ℕ := sInf (levels n)
+
+theorem levels_nonempty (n : ℕ) (hn : 30 ≤ n) : (levels n).Nonempty := by
+  let a := Nat.sqrt (P n)
+  have hp : 0 < P n := Finset.prod_pos (fun i _ => (Nat.prime_nth_prime i).pos)
+  have hsq : a*a ≤ P n := Nat.sqrt_le _
+  have hu : P n < (a+1)*(a+1) := Nat.lt_succ_sqrt _
+  have ha : 1 ≤ a := by
+    by_contra hh
+    have hz : a = 0 := by omega
+    rw [hz] at hu
+    omega
+  have hlin : a ≤ a*a := by nlinarith
+  have hbig : 7 * P n ≤ P (n+1) := by
+    unfold P
+    rw [Finset.prod_range_succ, mul_comm 7]
+    exact Nat.mul_le_mul_left _ (by have := Nat.add_two_le_nth_prime n; omega)
+  let m := a+1
+  let k := m*(m+1)
+  have hk : 0 < k := Nat.mul_pos (Nat.succ_pos a) (Nat.succ_pos m)
+  refine ⟨k, hk, m, ⟨Nat.succ_pos a, ?_⟩, ?_, ?_⟩
+  · intro p _ hd
+    exact lt_of_le_of_lt (Nat.le_of_dvd hk hd)
+      (by have := Nat.add_two_le_nth_prime k; omega)
+  · unfold m
+    nlinarith
+  · unfold m
+    nlinarith
+
+theorem diagonal_iff : Diagonal ↔ ∀ n : ℕ, 30 ≤ n → n < A402105 n := by
+  constructor
+  · intro h n hn
+    have ht : A402105 n ∈ levels n := Nat.sInf_mem (levels_nonempty n hn)
+    obtain ⟨_, m, hm, lo, hi⟩ := ht
+    by_contra hle
+    apply h n m hn _ lo hi
+    refine ⟨hm.1, ?_⟩
+    intro p hp hd
+    exact (hm.2 p hp hd).trans_le
+      ((Nat.nth_strictMono Nat.infinite_setOfPred_prime).monotone (Nat.le_of_not_gt hle))
+  · intro h n m hn hm lo hi
+    have ht : n ∈ levels n := ⟨by omega, m, hm, lo, hi⟩
+    exact (not_le_of_gt (h n hn)) (Nat.sInf_le ht)
+
+theorem oeis_chain (h : ∀ n : ℕ, 30 ≤ n → n < A402105 n) (pre : Prefix) (cert : R13) :
+    Wall ∧ starts = catalogue := by
+  have hw := diagonal_wall (diagonal_iff.mpr h) pre
+  exact ⟨hw, wall_catalogue cert hw⟩
+
 end R13Wall
