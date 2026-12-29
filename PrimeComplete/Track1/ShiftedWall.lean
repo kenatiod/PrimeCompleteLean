@@ -61,7 +61,8 @@ theorem oneMultiplier {P M b : ℕ} (hM : M*(M+1) < P*2)
   have lt : k < 2 := by
     by_contra hn
     have := Nat.mul_le_mul_left P (show 2 ≤ k by omega)
-    omega
+    rw [← hk] at this
+    exact (not_le_of_gt hM) (le_trans this up)
   have pos : 0 < x*(x+1) := Nat.mul_pos hx (by omega)
   have eq : k = 1 := by
     by_contra hn
@@ -70,16 +71,18 @@ theorem oneMultiplier {P M b : ℕ} (hM : M*(M+1) < P*2)
     omega
   rw [eq, Nat.mul_one] at hk
   by_cases c : x ≤ b
-  · have := Nat.mul_le_mul c (Nat.succ_le_succ c)
-    omega
+  · have := Nat.mul_le_mul c (Nat.add_le_add_right c 1)
+    rw [hk] at this
+    exact (not_le_of_gt hl) this
   · have d : b+1 ≤ x := by omega
-    have := Nat.mul_le_mul d (Nat.succ_le_succ d)
-    omega
+    have := Nat.mul_le_mul d (Nat.add_le_add_right d 1)
+    rw [hk] at this
+    exact (not_le_of_gt hr) this
 
 /-- Numerical floor only. No claim here about enumeration of smooth twins. -/
 theorem floor29 : ∀ x : ℕ, 0 < x → x ≤ 19316158377073923834000 →
     ¬ 279734996817854936178276161872067809674997230 ∣ x*(x+1) :=
-  oneMultiplier (b := 16725280171580233835801) (by decide) (by decide) (by decide)
+  oneMultiplier (b := 16725280171580233835800) (by decide) (by decide) (by decide)
 
 #print axioms floor29
 
