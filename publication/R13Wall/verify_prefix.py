@@ -14,7 +14,11 @@ for r,p in enumerate(primes[:22],1):
     modulus *= p
     if r >= 14:
         floors[r] = min((v for v in roots if v),default=B+1)
-        print('CRT',r,len(roots)-1,'positive roots up to',B)
+        # Count whole periods, then the partial period (including residue zero).
+        blocks, rem = divmod(B,modulus)
+        count = blocks*(1 << r) + sum(a <= rem for a in roots) - 1
+        print('CRT',r,len(roots)-1,'positive least residues through min(B,P_r-1),',
+              count,'positive integer roots through B')
 assert roots == [0]
 
 def kernels(r):
@@ -66,3 +70,7 @@ if __name__ == '__main__':
         rows = [m for m,s in starts.items() if s <= r]
         print('level, count, bounded maximum, CRT floor',r,len(rows),max(rows),floors[r])
         assert max(rows) < floors[r]
+    for left,right,c in [(14,14,500000000000),(15,16,2000000000000),(17,21,3000000000000000)]:
+        top = max(m for m,s in starts.items() if s <= right)
+        assert top < c <= floors[left]
+        print('block',left,right,top,'<',c,'<=',floors[left])
