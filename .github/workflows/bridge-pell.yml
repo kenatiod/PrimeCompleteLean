@@ -3,6 +3,10 @@ on:
   push:
     branches: [publication/r13-wall-chain]
     paths:
+      - 'publication/Statements.lean'
+      - 'publication/Cap14.sha256'
+      - 'publication/bands.py'
+      - 'publication/R13Wall/**'
       - 'publication/Mask.lean'
       - 'publication/Bridge.lean'
       - 'publication/Constants.lean'
@@ -37,8 +41,21 @@ jobs:
           cp ../Constants.lean .
           lake env lean -o .lake/build/lib/lean/Constants.olean Constants.lean
           python3 ../full.py 14 4096 32
+          sha256sum -c ../Cap14.sha256
           for m in B14_*.lean Cap14.lean; do
             /usr/bin/time -f "$m elapsed=%e user=%U rss=%M" lake env lean -o ".lake/build/lib/lean/${m%.lean}.olean" "$m" 2>&1 | tee "$m.log"
             grep 'depends on axioms' "$m.log"
-            ! grep -E 'sorryAx|ofReduceBool|ofReduceNat' "$m.log"
+            if grep -E 'sorryAx|ofReduceBool|ofReduceNat' "$m.log"; then exit 1; fi
           done
+          lake env lean ../Statements.lean | tee Statements.txt
+          grep 'END_REVIEW' Statements.txt
+          if grep -E 'sorryAx|ofReduceBool|ofReduceNat' Statements.txt; then exit 1; fi
+      - uses: actions/upload-artifact@v4
+        with:
+          name: cap14-review
+          path: |
+            publication/Cap14.sha256
+            publication/Statements.lean
+            publication/R13Wall/Statements.txt
+            publication/R13Wall/Cap14.lean
+            publication/R13Wall/B14_*.lean
