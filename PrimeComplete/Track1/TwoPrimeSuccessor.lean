@@ -39,7 +39,9 @@ theorem forced_power {A B C a b d : ℕ} (p q : ℕ)
   have hsum : d ∣ a + A*k := by
     rw [ha]
     exact dvd_add (dvd_mul_of_dvd_left hA i) (dvd_mul_of_dvd_left hB j)
-  have hda : d ∣ a := (dvd_add_left (dvd_mul_of_dvd_left hA k)).mp hsum
+  have hda : d ∣ a := by
+    have hk : d ∣ A*k := dvd_mul_of_dvd_left hA k
+    simpa using Nat.dvd_sub hsum hk
   have hdb : d ∣ b := by rw [hb]; exact dvd_mul_of_dvd_left hC j
   obtain ⟨u,hu⟩ := hda
   obtain ⟨v,hv⟩ := hdb
@@ -52,7 +54,7 @@ theorem character_obstruction {M : Type*} [CommMonoid M] (χ : ℕ →* M)
     {n : ℕ} (hn : n ≠ 0) (hχ : χ n ≠ 1) :
     ∃ r ∈ n.primeFactorsList, χ r ≠ 1 := by
   by_contra h
-  push_neg at h
+  push Not at h
   have aux : ∀ l : List ℕ, (∀ r ∈ l, χ r = 1) → χ l.prod = 1 := by
     intro l
     induction l with
