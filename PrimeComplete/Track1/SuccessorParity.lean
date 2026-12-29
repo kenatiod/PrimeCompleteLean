@@ -42,7 +42,13 @@ theorem parity {p q y : ℕ} (r s t : ℕ)
   have c1 := reject_sound h1 h he
   have c2 := reject_sound h2 h he
   have c3 := reject_sound h3 h he
-  omega
+  have ha : a % 2 = 0 ∨ a % 2 = 1 := by omega
+  have hb : b % 2 = 0 ∨ b % 2 = 1 := by omega
+  rcases ha with ha | ha <;> rcases hb with hb | hb
+  · exact ⟨Nat.dvd_of_mod_eq_zero ha, Nat.dvd_of_mod_eq_zero hb⟩
+  · exact (c2 ha hb).elim
+  · exact (c1 ha hb).elim
+  · exact (c3 ha hb).elim
 
 theorem persist {p q y z : ℕ} (hyp : BothEven p q y) (h : y ≤ z) : BothEven p q z := by
   intro a b m hr he
