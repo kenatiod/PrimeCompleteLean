@@ -55,4 +55,18 @@ theorem concentration {d w r c z : ℕ}
   rw [he] at hd
   exact h.dvd_of_dvd_mul_left hd
 
+/-- The full Pell coefficient allows the extra factor two. -/
+theorem fullCubic {d q r a b c y : ℕ} (hc : Nat.Coprime q r)
+    (hq : d ∣ q) (hy : y = a*q^2+b*q*r+c*r^2) (hd : d ∣ y)
+    (hp : 0 < q) (hr : 0 < r) (hi : 0 < c)
+    (ha : c+2 ≤ a) (hb : 2*c+2 ≤ b) : d*(d+1)*(d+3) ≤ y := by
+  have dc := Nat.le_of_dvd hi (interior hc hq hy hd)
+  have dq := Nat.le_of_dvd hp hq
+  calc
+    d*(d+1)*(d+3) = (d+2)*d^2+(2*d+2)*d*1+d*1^2 := by ring
+    _ ≤ a*q^2+b*q*r+c*r^2 := by gcongr <;> omega
+    _ = y := hy.symm
+
+#print axioms fullCubic
+
 end PrimeComplete.PellMidpoint
