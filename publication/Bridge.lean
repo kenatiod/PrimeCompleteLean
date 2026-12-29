@@ -56,7 +56,7 @@ def ceilingX : ℕ := 355584333965474962616587
 
 theorem cap_of_region {ps : List ℕ} {r L : ℕ}
     (pr : ∀ p ∈ ps, Nat.Prime p) (prodEq : ps.prod = P r)
-    (bound : 4 * P 30 ≤ (ceilingX+1)^2)
+    (bound : 4 * P 30 ≤ (ceilingX+2)^2)
     (all : Region ps (ps.prod^160) (2*L) ceilingX 1 (2^ps.length)) :
     SmoothCap r L := by
   intro m sm hm
@@ -65,8 +65,8 @@ theorem cap_of_region {ps : List ℕ} {r L : ℕ}
   have mp := hm.1
   have high : 2*m+1 ≤ ceilingX := by
     by_contra h
-    have hl : ceilingX+1 ≤ 2*m+1 := by omega
-    nlinarith only [Nat.mul_le_mul hl hl, sm, bound]
+    have hl : ceilingX+2 ≤ 2*m+1 := by unfold ceilingX at h ⊢; omega
+    nlinarith only [Nat.mul_le_mul hl hl, Nat.succ_le_of_lt sm, bound]
   have size : m*(m+1) < 2^158 := by
     unfold ceilingX at high
     have le : m ≤ 177792166982737481308293 := by omega
