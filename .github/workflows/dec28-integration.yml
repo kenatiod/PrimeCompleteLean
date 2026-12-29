@@ -1,0 +1,40 @@
+name: Check December 28 Track 1 lemmas
+on:
+  push:
+    branches: ['proof/dec28-integration']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  combined:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: leanprover/lean-action@v1
+        with:
+          auto-config: false
+          use-mathlib-cache: true
+          build: false
+          test: false
+          lint: false
+      - name: Build the twelve modules and import them together
+        run: |
+          set -eu
+          export LEAN_NUM_THREADS=2
+          cat >/tmp/Combined.lean <<'EOF'
+          import PrimeComplete.Track1.BalancedTransition
+          import PrimeComplete.Track1.ExponentFaces
+          import PrimeComplete.Track1.ExponentRows
+          import PrimeComplete.Track1.ForcedSuccessor
+          import PrimeComplete.Track1.OrderDeficit
+          import PrimeComplete.Track1.PellCoefficient
+          import PrimeComplete.Track1.PellMidpoint
+          import PrimeComplete.Track1.PrimitiveRepair
+          import PrimeComplete.Track1.ShiftedWall
+          import PrimeComplete.Track1.TripleParity
+          import PrimeComplete.Track1.SuccessorParity
+          import PrimeComplete.Track1.TwoPrimeSuccessor
+          EOF
+          lake build PrimeComplete.Track1.BalancedTransition PrimeComplete.Track1.ExponentFaces PrimeComplete.Track1.ExponentRows PrimeComplete.Track1.ForcedSuccessor PrimeComplete.Track1.OrderDeficit PrimeComplete.Track1.PellCoefficient PrimeComplete.Track1.PellMidpoint PrimeComplete.Track1.PrimitiveRepair PrimeComplete.Track1.ShiftedWall PrimeComplete.Track1.TripleParity PrimeComplete.Track1.SuccessorParity PrimeComplete.Track1.TwoPrimeSuccessor
+          lake env lean /tmp/Combined.lean
