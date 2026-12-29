@@ -62,4 +62,23 @@ theorem oeis_chain (h : ∀ n : ℕ, 30 ≤ n → n < A402105 n) (pre : Prefix) 
     Wall ∧ starts = catalogue := by
   sorry
 
+
+/-- These obligations concern only products strictly below P 30. -/
+def Small (m : ℕ) : Prop := m*(m+1) < P 30
+def SmoothCap (r c : ℕ) : Prop := ∀ m, Small m → Smooth r m → m < c
+def RootFloor (r c : ℕ) : Prop := ∀ a, Small a → Root r a → c ≤ a
+
+def BlockInputs : Prop :=
+  (SmoothCap 14 500000000000 ∧ RootFloor 14 500000000000) ∧
+  (SmoothCap 16 2000000000000 ∧ RootFloor 15 2000000000000) ∧
+  (SmoothCap 21 3000000000000000 ∧ RootFloor 17 3000000000000000) ∧
+  (∀ a, Small a → Root 22 a → False)
+
+theorem prefix_of_blocks (h : BlockInputs) : Prefix := by
+  sorry
+
+theorem oeis_of_blocks (h : ∀ n : ℕ, 30 ≤ n → n < A402105 n)
+    (blocks : BlockInputs) (cert : R13) : Wall ∧ starts = catalogue := by
+  sorry
+
 end R13Wall
