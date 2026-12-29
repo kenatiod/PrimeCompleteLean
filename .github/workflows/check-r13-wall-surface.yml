@@ -3,7 +3,7 @@ on:
   push:
     branches: [publication/r13-wall-chain]
     paths:
-      - 'publication/R13Wall/*.lean'
+      - 'publication/R13Wall/**'
       - '.github/workflows/check-r13-wall-surface.yml'
 permissions:
   contents: read
