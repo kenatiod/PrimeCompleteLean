@@ -54,3 +54,24 @@ The actual largest prime factor of a can give a much earlier threshold. At L = 2
 ## The open step
 
 Period refinement is monotone at fixed support when all former tests are retained. Support growth at fixed period can introduce fresh faces and more general residue classes. An induction for the actual conjecture would have to control those new classes uniformly. These statements make no claim that the order-twelve computation is a Lean certificate.
+
+## Propagating a single required divisor
+
+The companion module `PrimeComplete/Track1/ForcedSuccessor.lean` proves `transfer` for two monoids, `forces_dvd` for natural numbers and 22 concrete `force_p_r_q` implications. If p has order d modulo r and p^d = 1 modulo q, then every return modulo r forces a return modulo q. Thus for m+1 = p^e, r dividing m forces q to divide m. Each triple works throughout the interval of cutoffs t with max(p,r) <= t < q. This is a limited cross-order induction for a fixed successor prime.
+
+The following table lists one witness per prime and order. Each entry has the form r -> q. Blank entries fall outside the support. The inequalities, primality checks and table coverage are elementary bookkeeping outside the Lean implications.
+
+| p | 9 | 10 | 11 | 12 |
+|---|---|---|---|---|
+| 2 | 11 → 31 | 11 → 31 | 29 → 43 | 29 → 43 |
+| 3 | 19 → 37 | 19 → 37 | 19 → 37 | 17 → 41 |
+| 5 | 7 → 31 | 7 → 31 | 23 → 67 | 23 → 67 |
+| 7 | 13 → 43 | 13 → 43 | 13 → 43 | 13 → 43 |
+| 11 | 13 → 37 | 13 → 37 | 13 → 37 | 29 → 43 |
+| 13 | 19 → 61 | 19 → 61 | 19 → 61 | 19 → 61 |
+| 17 | 5 → 29 | 11 → 71 | 11 → 71 | 11 → 71 |
+| 19 | 7 → 127 | 7 → 127 | 7 → 127 | 37 → 73 |
+| 23 | 5 → 53 | 5 → 53 | 31 → 41 | 31 → 41 |
+| 29 |  | 11 → 31 | 13 → 67 | 37 → 61 |
+| 31 |  |  | 13 → 37 | 7 → 331 |
+| 37 |  |  |  | 11 → 41 |
