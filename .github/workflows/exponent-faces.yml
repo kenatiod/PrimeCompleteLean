@@ -1,0 +1,25 @@
+name: Exponent face lemmas
+on:
+  push:
+    branches: ['proof/exponent-face-induction']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: leanprover/lean-action@v1
+        with:
+          auto-config: false
+          use-mathlib-cache: true
+          build: false
+          test: false
+          lint: false
+      - name: Check local gap and extension theorems
+        run: |
+          lake build PrimeComplete.Track1.ExponentFaces
+          printf '%s\n' 'import PrimeComplete.Track1.ExponentFaces' 'open PrimeComplete.ExponentFaces' '#print axioms resolved' '#print axioms extend_list' '#print axioms descend' > /tmp/CheckFaces.lean
+          lake env lean /tmp/CheckFaces.lean
