@@ -393,7 +393,10 @@ theorem farey_forces {D p q a b X Y : ℕ}
   subst Y
   have eq : a*b = b*X := by
     have sq : (b*X)*(b*X) ≤ (a*b)*(a*b) := by nlinarith only [aux]
-    nlinarith
+    apply le_antisymm big
+    by_contra hn
+    have hs := Nat.succ_le_of_lt (Nat.lt_of_not_ge hn)
+    nlinarith only [sq, Nat.mul_le_mul hs hs, Nat.zero_le (a*b)]
   exact Nat.eq_of_mul_eq_mul_left hb (by rw [← eq, mul_comm a b])
 
 structure Bracket where
