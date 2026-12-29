@@ -440,4 +440,67 @@ theorem brackets_sound {D Q l H X Y : ℕ} (pell : X*X = D*Y*Y+1)
     · exact ih _ rest (by omega)
 
 #print axioms brackets_sound
+
+
+/-- The positive primorial roots. -/
+def wallRoots (r : ℕ) : Set ℕ := {a | Root r a}
+
+/-- Cutoffs after which no consecutive smooth pair starts. -/
+def wallCutoffs (r : ℕ) : Set ℕ :=
+  {b | ∀ k : ℕ, b < k → ¬ Smooth r k}
+
+noncomputable def A118478 (r : ℕ) : ℕ := sInf (wallRoots r)
+
+/-- Use only with a nonempty cutoff set. The graph theorem below
+    includes an IsLeast certificate so the empty-set default cannot pass. -/
+noncomputable def A002072 (r : ℕ) : ℕ := sInf (wallCutoffs r)
+
+theorem wallRoots_nonempty (r : ℕ) : (wallRoots r).Nonempty := by
+  refine ⟨P r, ?_⟩
+  change Root r (P r)
+  refine ⟨?_, dvd_mul_right _ _⟩
+  unfold P
+  exact Finset.prod_pos (fun i _ => (Nat.prime_nth_prime i).pos)
+
+theorem least_wallRoot (r : ℕ) : IsLeast (wallRoots r) (A118478 r) := by
+  exact ⟨Nat.sInf_mem (wallRoots_nonempty r), fun _ ha => Nat.sInf_le ha⟩
+
+theorem least_wallCutoff (r : ℕ) (h : (wallCutoffs r).Nonempty) :
+    IsLeast (wallCutoffs r) (A002072 r) := by
+  exact ⟨Nat.sInf_mem h, fun _ hb => Nat.sInf_le hb⟩
+
+/-- The Wall itself supplies a cutoff, even without invoking Størmer. -/
+theorem wallAt_iff_least_comparison (r : ℕ) :
+    WallAt r ↔ IsLeast (wallCutoffs r) (A002072 r) ∧ A002072 r < A118478 r := by
+  have hr := least_wallRoot r
+  have root : Root r (A118478 r) := hr.1
+  constructor
+  · intro w
+    have cut : A118478 r - 1 ∈ wallCutoffs r := by
+      intro k hk hs
+      have hlt := w k (A118478 r) hs root
+      omega
+    have hc := least_wallCutoff r ⟨_, cut⟩
+    have hle : A002072 r ≤ A118478 r - 1 := hc.2 cut
+    have hp : 0 < A118478 r := root.1
+    exact ⟨hc, by omega⟩
+  · rintro ⟨hc, hlt⟩ m a hm ha
+    have bound : ∀ k : ℕ, A002072 r < k → ¬ Smooth r k := hc.1
+    have hle : m ≤ A002072 r := Nat.le_of_not_gt (fun h => bound m h hm)
+    have ha' : A118478 r ≤ a := hr.2 ha
+    exact lt_of_le_of_lt hle (lt_of_lt_of_le hlt ha')
+
+theorem wallAt_iff_oeis_comparison (r : ℕ) (h : (wallCutoffs r).Nonempty) :
+    WallAt r ↔ A118478 r > A002072 r := by
+  rw [wallAt_iff_least_comparison]
+  exact ⟨fun hc => hc.2, fun hlt => ⟨least_wallCutoff r h, hlt⟩⟩
+
+theorem oeis_extrema_of_blocks (h : ∀ n : ℕ, 30 ≤ n → n < A402105 n)
+    (blocks : BlockInputs) (cert : R13) :
+    (∀ r : ℕ, 14 ≤ r →
+      IsLeast (wallCutoffs r) (A002072 r) ∧ A118478 r > A002072 r) ∧
+    starts = catalogue := by
+  obtain ⟨hw, he⟩ := oeis_of_blocks h blocks cert
+  exact ⟨fun r hr => (wallAt_iff_least_comparison r).mp (hw r hr), he⟩
+
 end R13Wall
