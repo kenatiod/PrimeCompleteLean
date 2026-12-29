@@ -57,6 +57,20 @@ def make(d,b,rows):
         return ('single' if len(chain)==1 else 'chain'),chain,pts
     chain=cover(rows,b,True)
     return ('real' if pts else 'gap'),chain,pts
+def farey(d,b):
+    p,q=isqrt(d),1
+    a,t=p+1,1
+    y=1
+    rows=[]
+    while y<=H:
+        assert a*q-p*t==1 and p*p<d*q*q and d*t*t<a*a
+        assert t<=y<q+t
+        assert a*a!=d*t*t+1 or a<=2*L[b] or H<a or clean(a,b)
+        rows.append((p,q,a,t))
+        y=q+t
+        if (a+p)**2<d*y*y:p,q=a+p,y
+        else:a,t=a+p,y
+    return rows
 def run():
     stats={b:Counter() for b in L}
     mod={b:prod(P[:b]) for b in L}
@@ -70,7 +84,11 @@ def run():
             t=stats[b]
             t[kind]+=1
             t['points']+=len(pts)
-            if not c:t[kind+'_left']+=1
+            if not c:
+                t[kind+'_left']+=1
+                c=farey(d,b)
+                t['brackets']+=len(c)
+                kind='farey_'+kind
             else:
                 t['steps']+=len(c)
                 t['longest']=max(t['longest'],len(c))
