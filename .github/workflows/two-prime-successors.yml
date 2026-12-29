@@ -20,6 +20,6 @@ jobs:
           lint: false
       - name: Build and print axiom dependencies
         run: |
-          lake build PrimeComplete.Track1.TwoPrimeSuccessor
-          printf '%s\n' 'import PrimeComplete.Track1.TwoPrimeSuccessor' 'open PrimeComplete.TwoPrimeSuccessor' '#print axioms transfer_iff' '#print axioms forced_power' '#print axioms character_obstruction' '#print axioms split_square' > /tmp/TwoChecks.lean
+          lake build PrimeComplete.Track1.SuccessorParity
+          printf '%s\n' 'import PrimeComplete.Track1.SuccessorParity' 'open PrimeComplete.TwoPrimeSuccessor' '#print axioms transfer_iff' '#print axioms forced_power' '#print axioms character_obstruction' '#print axioms split_square' '#print axioms parity' '#print axioms even_31_37' > /tmp/TwoChecks.lean
           lake env lean /tmp/TwoChecks.lean
