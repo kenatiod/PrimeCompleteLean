@@ -99,7 +99,7 @@ theorem cap_of_region {ps : List ℕ} {r L : ℕ}
     exact Nat.mul_dvd_mul hd (show 2^2 ∣ ps.prod^2 from pow_dvd_pow_of_dvd two 2)
   have ylo : 1 ≤ 2*z := by
     by_contra h
-    rw [show z=0 by omega, mul_zero, mul_zero] at eq
+    rw [show z=0 by omega, mul_zero] at eq
     omega
   have yhi : 2*z ≤ ceilingX := by
     have lt : z < m+1 := by
