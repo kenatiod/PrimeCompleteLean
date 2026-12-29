@@ -1,0 +1,134 @@
+\documentclass[11pt,letterpaper]{article}
+\usepackage[margin=.94in,headheight=16pt]{geometry}
+\usepackage{amsmath,amssymb,booktabs,fancyhdr,xcolor,lmodern}
+\definecolor{sea}{HTML}{006B64}
+\pagestyle{fancy}\fancyhf{}\fancyhead[L]{\small\sffamily TRACK 1\quad / \quad A141399}
+\fancyhead[R]{\small\sffamily\color{sea}Experiment F\quad 28 December 2026}
+\fancyfoot[L]{\small\sffamily Balanced partitions\quad / \quad Research memorandum for review}
+\fancyfoot[R]{\thepage}
+\setlength{\parindent}{0pt}\setlength{\parskip}{6pt}\raggedbottom
+\newcommand{\subh}[1]{\par\medskip{\large\sffamily\bfseries\color{sea}#1}\par}
+\newcommand{\rad}{\operatorname{rad}}
+\newcommand{\lcm}{\operatorname{lcm}}
+\begin{document}
+{\LARGE\bfseries\sffamily Balanced partitions at 41 and 43\par}
+{\large Local compatibility and the first step across the Wall\par}
+Research memorandum for Ken Clements and reviewers
+
+\subh{1. Two distinct questions}
+Let $P_s$ be the product of the first $s$ primes, $A_s$ the least positive $m$ with $P_s\mid m(m+1)$, and $M_s$ the largest start of a consecutive pair of $p_s$-smooth integers. These are A118478 and A002072. The Wall comparison is $A_s>M_s$. A prime-complete pair of exact order $s$ needs both $P_s\mid m(m+1)$ and $p_s$-smoothness.
+
+\textbf{Computational theorem.} At order 13 no prime-complete pair has six primes on one side and seven on the other. At order 14 none has seven on each side. The simultaneous calculation uses no bound on $m$. These exclusions were known by other methods.
+
+Represent a partition by a mask whose bit $i-1$ assigns $p_i$ to $m$ if set and to $m+1$ otherwise. Each of the $\binom{13}6+\binom{13}7=3432$ partitions extends uniquely to a balanced partition at 14 by putting 43 on the smaller side. Removing 43 gives the inverse.
+
+\subh{2. What changes in the paired test}
+The table counts surviving partitions and exponent classes. The first row imposes the full opposite-side congruences before lifting. Subsequent rows include the auxiliary tests of Section 3.
+\begin{center}
+\begin{tabular}{lrrrr}\toprule
+&\multicolumn{2}{c}{Order 13}&\multicolumn{2}{c}{Order 14}\\
+Stage&Partitions&Classes&Partitions&Classes\\\midrule
+Opposite sides &2360&--&2487&--\\
+2&2244&7550&2267&7154\\
+6&2236&5592780&2251&7136410\\
+12&2219&2476695&2247&6063173\\
+24&1877&30128&2150&164015\\
+48&1&1&5&9\\
+144&0&0&0&0\\\bottomrule
+\end{tabular}
+\end{center}
+At period 24, 1,440 paired splits survive at both levels, 437 only at 13, 710 only at 14 and 845 at neither. The local obstruction is not monotone. A new base on one side changes the exponent space and the opposite-side conditions. Also 43 is an auxiliary prime at 13 and a support prime at 14. Omitting 43 at order 13 gives 1,959 surviving partitions at period 24 and one at 48, still fewer than at 14.
+
+\newpage
+\subh{3. Simultaneous exponent compatibility}
+Write $A$ and $B$ for the prime sets on the left and right, and $X=A^a=\prod_{p\in A}p^{a_p}$, $Y=B^b$. Necessarily
+\[
+ X\equiv-1\pmod{\prod B},\qquad
+ Y\equiv1\pmod{\prod A},\qquad Y-X=1.
+\]
+The first two congruences define an affine exponent lattice and a kernel lattice. At each new support prime the row products generate a cyclic subgroup. The prescribed residue must lie in its coset. The kernel index is the lcm of the orders of the row products. Successive triangular reduction gives bases. The audit checks the determinant ratio, row membership and the translation. For an insoluble left side it appends $-1$ as an additional base and checks that its exponent is forced even.
+
+At period $L$, the projection of $u+\Lambda$ has preimage $u+\Lambda+L\mathbb Z^n$. A triangular basis for this sum lets us lift each side separately, from the last coordinate to the first. Keep positive exponents at $p$ exact below $b_p=1+v_p(L)+[p=2]$ and otherwise use $b_p+((e-b_p)\bmod L)$. Every child maps to its previous representative because periods divide their successors and thresholds never decrease.
+
+At 2 and 3 test the gap modulo $p^{b_p}$. These moduli capture the unit periods and the nonunit powers exactly. At the other support primes the projected lattices already impose compatibility modulo the prime. At an auxiliary prime $q>p_s$ let $H_q$ be the nonzero $L$-th powers. For representatives $X_0,Y_0$ require
+\[
+ \exists u,v\in H_q:\qquad Y_0v-X_0u=1\pmod q .
+\]
+All primes through 2500 with $q\le8\gcd(L,q-1)^2$ are considered. Any true exponent vector must survive every test. Different auxiliary tests may use different local multipliers. Only the common exponent representatives carry information between tests.
+
+\subh{4. A failure of the earlier face prediction}
+The order-13 class at period 48 has mask 1882. Taking each exponent modulo 48 in the range 0 through 47 recovers $812889,812890$, missing 19, 29, 31 and 41. At order 14 the nine classes are different. Even after permitting every zero residue to be deleted, the two products each have at least 114 decimal digits. The archived maximum at 14 has twelve digits. Thus none represents a face of a known smooth pair. The prediction that all late survivors come from earlier solutions fails here.
+
+\newpage
+\subh{5. Short closing proofs}
+Each surviving class at 48 has exponents $e_p=v_p+48t_p$, with the visibly small exponents fixed. For a prime $q$ in the certificate let $H$ consist of the nonzero 48th powers modulo $q$. Its order is divisible by 3. Write $g$ for the least nonidentity cube root of unity modulo $q$ and define the additive character coordinate $\chi$ by
+\[
+ h^{|H|/3}=g^{\chi(h)},\qquad \chi(h)\in\mathbb F_3 .
+\]
+Enumerate all $u,v\in H$ with $Y_0v-X_0u=1\bmod q$. If $\chi(u)$ is constant on these pairs, it gives one equation on the left corrections with coefficients $\chi(p^{48})$. A constant $\chi(v)$ gives a right equation. At support primes 19 or 37 one product vanishes, so only the opposite product is used.
+
+\begin{center}\small
+\begin{tabular}{rrrll}\toprule
+Order&Mask&Classes&Side&Primes in the contradiction\\\midrule
+13&1882&1&Left&19, 73, 397, 577\\
+14&5788&1&Left&73, 181, 1153\\
+14&10915&2&Right&577, 1009, 1153, 1873\\
+14&13540&2&Right&19, 73, 541\\
+14&13764&2&Left&37, 541, 1657\\
+14&15184&2&Right&73, 181, 1153\\\bottomrule
+\end{tabular}
+\end{center}
+For mask 5788 put $C=2t_5+t_{19}+t_{29}+t_{31}$ and $D=t_{11}+t_{41}$. The equations in the order shown are
+\[
+ C+2D=2,\qquad 2D=2,\qquad C+D=0
+ \quad\text{in }\mathbb F_3.
+\]
+The first two imply $C=0$ and $D=1$, contradicting the third. The full certificate records every coefficient, right-hand side and combination weight. Each combination has zero coefficients and right-hand side 1.
+
+\textbf{Interpretation.} These equations identify a shared arithmetic obstruction at the last stage of this sieve. They do not suffice by themselves to exclude the initial population. The earlier conditions reduce the population to the ten classes on which these short arguments work. The common period of closure does not establish a period bound for higher orders.
+\newpage
+\subh{6. Why 43 closes the size window}
+Let $x$ be a least nonnegative root of $x(x+1)=0\bmod P_s$. For $q=p_{s+1}$ all children are $x+P_st$, where $0\le t<q$ and
+\[
+ t\equiv-(x+c)P_s^{-1}\bmod q,\qquad c\in\{0,1\}.
+\]
+Here $c=0$ assigns $q$ to the left, $c=1$ to the right. When $M_{s+1}<P_s$, any positive child at most $M_{s+1}$ must have $t=0$. Thus the Wall at the next level is equivalent to
+\[
+ \{x:0<x\le M_{s+1},\ P_s\mid x(x+1),\ x\bmod q\in\{0,q-1\}\}=\varnothing.
+\]
+In particular one must check up to the \emph{new} smooth ceiling, even when the old level already satisfies the Wall.
+
+\begin{center}\small
+\begin{tabular}{rrrrr}\toprule
+$s$&$A_s$&$M_s$&Balanced floor&Roots $\le M_s$\\\midrule
+12&1306238010&3463199999&10092745299&4\\
+13&11182598504&63927525375&11182598504&3\\
+14&715041747420&421138799639&1550315431664&0\\
+15&51913478860880&1109496723125&51913478860880&0\\\bottomrule
+\end{tabular}
+\end{center}
+
+At order 13 the two balanced starts under the ceiling are 11182598504 and 48493818009. The first has outside prime 233 on the right. The second has outside factors 2621 and 983 on the left and right respectively. The third root, 62577182954, is unbalanced.
+
+For the transition to 14 the new ceiling admits 20 positive old roots, 11 near-balanced. None has residue 0 or 42 modulo 43. The first qualifying root is the 29th positive old root, 715041747420, with residue 42. This proves the comparison numerically once the smooth maximum is supplied. At the next transition just one old root fits under the new ceiling. Its residue modulo 47 is 20, so it fails.
+
+\textbf{Limits.} This is a finite explanation. At any new prime, a different old root may occupy an allowed residue. A general induction must control the distribution of old roots below a changing ceiling or bound the growth of that ceiling relative to a previous floor.
+
+\newpage
+\subh{7. Checks and provenance}
+The main sieve caches right-side lifts and uses masks of allowable residues. A second evaluation reverses the cached side, partitions residues explicitly into orbits under multiplication by $L$-th powers, and carries out triangular elimination without reducing intermediate coordinates modulo $L$. Both use the same supplied projected lattices and period chain. The two evaluations agree on all 41,184 stage records and every late vector. The lattice audit and final character audit are separate Python calculations. All 27 known prime-complete pairs of orders 2--8 survive to period 144, including $633555,633556$.
+
+The file of 1,930 starts through level 16 supplies the small smooth records. The larger comparison uses cumulative maxima from the earlier smooth-pair archive. For the CRT calculation the program splits the primes into two blocks, forms the two lists of subset sums of the CRT idempotents, and queries both possible wraparound intervals. A root is one less than a sum modulo $P_s$. The zero root is excluded. The balanced comparison at 13 and 14 also uses an exhaustive independent calculation $x=A(-A^{-1}\bmod B)$ with $A,B$ now denoting the products on the two sides.
+
+\textbf{Look-ahead result.} For each $15\le s\le42$ the computed floor $A_s$ already exceeds the cumulative archived maximum through $s+1$. In this range the next step needs no test at the new prime to exclude starts below that archived threshold. This comparison does not assert that every archived maximum is exhaustive.
+
+\textbf{Logical dependencies.} The gap-one sieve takes neither an archive nor a size bound as input. The CRT calculation takes the smooth maxima as inputs only when comparing sizes. The extra look-ahead calculation uses archived records as thresholds and does not establish completeness of the underlying smooth enumeration.
+
+\textbf{Lean scope.} The module BalancedTransition passed its Lean build. It proves the CRT digit identity, the recursive lower-bound checker, exact floor claims with witnesses at orders 13 and 14, the bounded exclusion at 14 and the final linear contradictions over $\mathbb F_3$. The smooth maxima, lattice basis computations, sieve enumeration and derivation of the character equations from modular tests are outside the formalization. A proof of a linear contradiction assumes the stated equations.
+
+\subh{Data references}
+OEIS A118478, smallest positive $m$ with $P_s\mid m(m+1)$, and A002072, largest start of a consecutive $p_s$-smooth pair. The finite values in Section 6 agree with these entries. The underlying records of exact level are tabulated in A145606.
+
+\medskip
+Review files include the per-mask ledgers, all period-48 survivors, cubic certificates, masks and CRT roots, matched lifts, and scripts for regeneration.
+\end{document}
