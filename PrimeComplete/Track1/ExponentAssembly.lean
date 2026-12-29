@@ -117,4 +117,19 @@ theorem density_357 :
     (2/3 : ℝ)*(4/5)*(6/7) = 16/35 ∧
     (51/50 : ℝ)*(16/35) < 1/2 := by norm_num
 
+
+/-- Analytic input W is the log mass of primes admitting the *same*
+    signed sixth-power residue. No equidistribution is assumed here. -/
+theorem sixth_budget {M R W H B t K : ℝ} (ht : 0 ≤ t)
+    (radical : R ≤ M/6 + H - B/6 + W)
+    (abc : M ≤ t*R+K) (gap : t < 6) :
+    M ≤ (t*(H-B/6+W)+K)/(1-t/6) := by
+  apply (le_div_iff₀ (by linarith : 0 < 1-t/6)).mpr
+  linarith [mul_le_mul_of_nonneg_left radical ht]
+
+theorem sixth_constants :
+    (1/3 : ℝ)/(1-1/6) = 2/5 ∧
+    ((51/50 : ℝ)/3)/(1-(51/50)/6) = 34/83 ∧
+    (34/83 : ℝ) < 1/2 := by norm_num
+
 end PrimeComplete.ExponentAssembly
