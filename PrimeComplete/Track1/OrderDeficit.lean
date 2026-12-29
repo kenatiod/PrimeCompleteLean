@@ -76,3 +76,39 @@ theorem surplus (K R : Finset ℕ) (u : ℕ) (h : 2 * R.card < K.card) :
   omega
 
 end PrimeComplete.OrderDeficit
+
+namespace PrimeComplete.OrderOverlap
+
+/-- The common rows of two sets of n independent local coordinates
+have room for b different orders when 2n >= |R| + b. -/
+theorem common_rows (A B R : Finset ℕ) (n b : ℕ)
+    (ha : A ⊆ R) (hb : B ⊆ R) (ca : A.card = n) (cb : B.card = n)
+    (room : R.card + b ≤ 2*n) : b ≤ (A ∩ B).card := by
+  have hu : (A ∪ B).card ≤ R.card := by
+    apply Finset.card_le_card
+    intro z hz
+    rcases Finset.mem_union.mp hz with h | h
+    · exact ha h
+    · exact hb h
+  have := Finset.card_union_add_card_inter A B
+  omega
+
+/-- Abstract final step. A simultaneous prescription on any at most
+|K| common rows suffices to cover all of K. -/
+theorem joint_cover {X : Type*} (K A B R : Finset ℕ) (n : ℕ)
+    (value : X → ℕ → ℕ)
+    (ha : A ⊆ R) (hb : B ⊆ R) (ca : A.card = n) (cb : B.card = n)
+    (room : R.card + K.card ≤ 2*n)
+    (realize : ∀ f : (↥K) → (↥(A ∩ B : Finset ℕ)), Function.Injective f →
+      ∃ x : X, ∀ k : (↥K), value x (f k).val = k.val) :
+    ∃ x : X, K ⊆ R.image (value x) := by
+  have h : Fintype.card (↥K) ≤ Fintype.card (↥(A ∩ B : Finset ℕ)) := by
+    simpa using common_rows A B R n K.card ha hb ca cb room
+  obtain ⟨f⟩ := Function.Embedding.nonempty_of_card_le h
+  obtain ⟨x,hx⟩ := realize f f.injective
+  refine ⟨x, ?_⟩
+  intro k hk
+  let i : (↥K) := ⟨k,hk⟩
+  exact Finset.mem_image.mpr ⟨(f i).val, ha (Finset.mem_inter.mp (f i).property).1, hx i⟩
+
+end PrimeComplete.OrderOverlap
