@@ -46,13 +46,13 @@ theorem below_boundary {L R W a E t T : ℝ} (ht : 0 ≤ t)
   apply lt_of_mul_lt_mul_right _ gap.le
   linarith
 
-/-- The numerical density comparison for a prime index divisor p ≥ 5. -/
-theorem prime_margin {p : ℝ} (hp : 5 ≤ p) :
-    2 * (1 / (p-1)) < 1 - 2/p := by
+/-- Two residue classes for Pell ranks, with p at least seven. -/
+theorem prime_margin {p : ℝ} (hp : 7 ≤ p) :
+    2 * (2 / (p-1)) < 1 - 2/p := by
   have h : 0 < p-1 := by linarith
   have h' : 0 < p := by linarith
   field_simp
-  nlinarith [mul_nonneg (show 0 ≤ p-5 by linarith) h'.le]
+  nlinarith [mul_nonneg (show 0 ≤ p-7 by linarith) h'.le]
 
 /-- The two lower indices j/4 and j/9 leave the progression sets
     of combined upper density 1/8, with positive slack. -/
@@ -92,6 +92,7 @@ theorem mixed_constants :
     (1/8 : ℝ) = (3/7)*(1-17/24) ∧
     (1/12 : ℝ) = (3/11)*(1-25/36) := by norm_num
 
+/-- Auxiliary classification when 5 is also absent. -/
 theorem residual_indices (j : ℕ) (hj : 0 < j)
     (small : ∀ p : ℕ, p.Prime → p ∣ j → p < 5)
     (a : ¬16 ∣ j) (b : ¬27 ∣ j) (c : ¬24 ∣ j) (d : ¬36 ∣ j) :
@@ -136,5 +137,43 @@ theorem cyclotomic_margin {d f : ℝ} (hf : 1 < f) (hd : 0 < d)
   have hf0 : 0 < f := by linarith
   field_simp
   nlinarith
+
+/-- The two-class Pell calculation at index 7 sets the uniform constant.
+The one-class perfect-power calculation has a different density. -/
+theorem corrected_constants :
+    (1/3 : ℝ) / (1-2/7) = 7/15 ∧
+    ((51/50 : ℝ)/3) / (1-(51/50)*(2/7)) = 119/248 ∧
+    (119/248 : ℝ) < 1/2 ∧
+    (1/2 : ℝ) / (1-2/5) = 5/6 ∧
+    (1/4 : ℝ) / (1-1/2) = 1/2 := by norm_num
+
+/-- Allow 5 as a prime factor. The extra cuts at 20, 25 and 45
+leave only 5, 10, 15 and 30 among the multiples of 5. -/
+theorem pell_residual_indices (j : ℕ) (hj : 0 < j)
+    (small : ∀ p : ℕ, p.Prime → p ∣ j → p < 7)
+    (a : ¬16 ∣ j) (b : ¬27 ∣ j) (c : ¬24 ∣ j) (d : ¬36 ∣ j)
+    (e : ¬20 ∣ j) (f : ¬25 ∣ j) (g : ¬45 ∣ j) :
+    j = 1 ∨ j = 2 ∨ j = 3 ∨ j = 4 ∨ j = 5 ∨ j = 6 ∨ j = 8 ∨
+    j = 9 ∨ j = 10 ∨ j = 12 ∨ j = 15 ∨ j = 18 ∨ j = 30 := by
+  have aux : ∀ n : ℕ, n ∣ j → ¬ 5 ∣ n →
+      ∀ p : ℕ, p.Prime → p ∣ n → p < 5 := by
+    intro n hn h5 p hp hd
+    have h := small p hp (dvd_trans hd hn)
+    have h6 : p ≠ 6 := by
+      intro eq
+      subst p
+      exact (by decide : ¬ Nat.Prime 6) hp
+    have hne : p ≠ 5 := by
+      intro eq
+      subst p
+      exact h5 hd
+    omega
+  by_cases h : 5 ∣ j
+  · obtain ⟨k,rfl⟩ := h
+    have t := predecessor_exponents k (by omega)
+      (aux k (dvd_mul_left _ _) (by omega)) (by omega) (by omega)
+    omega
+  · have t := residual_indices j hj (aux j (dvd_refl _) h) a b c d
+    omega
 
 end PrimeComplete.RankEnvelope
