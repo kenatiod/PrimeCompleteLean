@@ -22,3 +22,20 @@ def rows : List (ℕ × List Step) := [
 theorem checked : batch ({prod(P)}^160) {H} {2*L[21]} rows = true := by decide +kernel
 #print axioms checked
 ''')
+
+g=[]
+for d in kernels(21):
+    if d==1 or d>64:continue
+    c=farey(d,21)
+    g.append((d,c))
+    if len(g)==N:break
+assert len(g)==N
+print("farey",len(g),sum(len(c) for _,c in g))
+# Separate declarations avoid deep reduction of the outer list.
+with open('farey.lean','w') as f:
+    print('import Solution\nopen R13Wall\nset_option maxHeartbeats 0\nset_option maxRecDepth 16384',file=f)
+    for i,(d,c) in enumerate(g):
+        row=','.join('⟨%d,%d,%d,%d⟩'%s for s in c)
+        print(f'def r{i} : List Bracket := [{row}]',file=f)
+        print(f'theorem checked{i} : brackets {d} ({prod(P)}^160) {2*L[21]} {H} 1 r{i} = true := by decide +kernel',file=f)
+    print('#print axioms checked31',file=f)
