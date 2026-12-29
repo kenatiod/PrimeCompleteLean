@@ -94,4 +94,20 @@ theorem diagonal_from_30
       exact (Nat.nth_strictMono Nat.infinite_setOfPred_prime).monotone (by omega)
     exact (not_lt_of_ge lo) (cover m hm hg)
 
+/-- Compatibility of a measured start with a separation test at another prime.
+The log data and root values are parameters, so no rounding enters the lemma. -/
+theorem slope_constraint {C a b H L T : ℝ}
+    (witness : L ≤ C*b + H) (separate : 2*(C*a + H) + Real.log 2 < T) :
+    2*L + Real.log 2 - T < 2*C*(b-a) := by
+  linarith
+
+/-- Coarse enclosures for the 383-smooth witness and the 157 cutoff
+already contradict the unit slope. The numerical inputs are explicit. -/
+theorem unit_slope_obstruction {a b H L T : ℝ}
+    (ha : 29 ≤ a) (hb : b ≤ 53) (hl : 96 ≤ L) (ht : T ≤ 143)
+    (witness : L ≤ b + H) (separate : 2*(a + H) + Real.log 2 < T) :
+    False := by
+  have hlog : 0 < Real.log 2 := Real.log_pos (by norm_num)
+  linarith
+
 end PrimeComplete.DipDepth
