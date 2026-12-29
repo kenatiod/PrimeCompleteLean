@@ -52,4 +52,35 @@ theorem squareChannel {S : ℕ → Prop} {u p B C : ℕ} (hu : 1 < u)
     · have := one (u-1) (by omega) (left d) (by rw [e]; exact mid h)
       omega
 
+/-- A one-multiplier certificate requiring only two adjacent products. -/
+theorem oneMultiplier {P M b : ℕ} (hM : M*(M+1) < P*2)
+    (hl : b*(b+1) < P) (hr : P < (b+1)*(b+2)) :
+    ∀ x : ℕ, 0 < x → x ≤ M → ¬ P ∣ x*(x+1) := by
+  rintro x hx h ⟨k,hk⟩
+  have up := Nat.mul_le_mul h (Nat.succ_le_succ h)
+  have lt : k < 2 := by
+    by_contra hn
+    have := Nat.mul_le_mul_left P (show 2 ≤ k by omega)
+    omega
+  have pos : 0 < x*(x+1) := Nat.mul_pos hx (by omega)
+  have eq : k = 1 := by
+    by_contra hn
+    have z : k = 0 := by omega
+    rw [z, Nat.mul_zero] at hk
+    omega
+  rw [eq, Nat.mul_one] at hk
+  by_cases c : x ≤ b
+  · have := Nat.mul_le_mul c (Nat.succ_le_succ c)
+    omega
+  · have d : b+1 ≤ x := by omega
+    have := Nat.mul_le_mul d (Nat.succ_le_succ d)
+    omega
+
+/-- Numerical floor only. No claim here about enumeration of smooth twins. -/
+theorem floor29 : ∀ x : ℕ, 0 < x → x ≤ 19316158377073923834000 →
+    ¬ 279734996817854936178276161872067809674997230 ∣ x*(x+1) :=
+  oneMultiplier (b := 16725280171580233835801) (by decide) (by decide) (by decide)
+
+#print axioms floor29
+
 end PrimeComplete.ShiftedWall
