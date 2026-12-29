@@ -1,0 +1,41 @@
+name: Contiguous Pell kernel replay
+on:
+  push:
+    branches: [publication/r13-wall-chain]
+    paths:
+      - 'publication/Mask.lean'
+      - 'publication/scale.py'
+      - '.github/workflows/scale-pell.yml'
+concurrency:
+  group: scale-pell-${{ github.ref }}
+  cancel-in-progress: true
+permissions:
+  contents: read
+jobs:
+  scale:
+    runs-on: ubuntu-latest
+    timeout-minutes: 75
+    steps:
+      - uses: actions/checkout@v4
+      - uses: leanprover/lean-action@v1
+        with:
+          lake-package-directory: publication/R13Wall
+          build: false
+          test: false
+          lint: false
+      - working-directory: publication/R13Wall
+        shell: bash
+        run: |
+          set -euo pipefail
+          lake build Solution
+          cp ../Mask.lean .
+          lake env lean -o .lake/build/lib/lean/Mask.olean Mask.lean
+          python3 ../scale.py
+          echo 'import Mask' > baseline.lean
+          for n in baseline B21_1_256 B21_1_1024 B21_1_4096 B21_1_16384 B14_1_256; do
+            /usr/bin/time -f "$n elapsed=%e user=%U rss=%M" lake env lean "$n.lean" | tee "$n.log"
+            if [[ "$n" != baseline ]]; then
+              grep -F 'depends on axioms' "$n.log"
+              ! grep -E 'sorryAx|ofReduceBool|ofReduceNat' "$n.log"
+            fi
+          done
