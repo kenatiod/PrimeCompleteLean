@@ -130,7 +130,7 @@ theorem diagonal_iff : Diagonal ↔ ∀ n : ℕ, 30 ≤ n → n < A402105 n := b
     have ht : A402105 n ∈ levels n := Nat.sInf_mem (levels_nonempty n hn)
     obtain ⟨_, m, hm, lo, hi⟩ := ht
     by_contra hle
-    apply h n m hn _ lo hi
+    refine h n m hn ?_ lo hi
     refine ⟨hm.1, ?_⟩
     intro p hp hd
     exact (hm.2 p hp hd).trans_le
@@ -143,5 +143,55 @@ theorem oeis_chain (h : ∀ n : ℕ, 30 ≤ n → n < A402105 n) (pre : Prefix) 
     Wall ∧ starts = catalogue := by
   have hw := diagonal_wall (diagonal_iff.mpr h) pre
   exact ⟨hw, wall_catalogue cert hw⟩
+
+
+/-- These obligations concern only products strictly below P 30. -/
+def Small (m : ℕ) : Prop := m*(m+1) < P 30
+def SmoothCap (r c : ℕ) : Prop := ∀ m, Small m → Smooth r m → m < c
+def RootFloor (r c : ℕ) : Prop := ∀ a, Small a → Root r a → c ≤ a
+
+def BlockInputs : Prop :=
+  (SmoothCap 14 500000000000 ∧ RootFloor 14 500000000000) ∧
+  (SmoothCap 16 2000000000000 ∧ RootFloor 15 2000000000000) ∧
+  (SmoothCap 21 3000000000000000 ∧ RootFloor 17 3000000000000000) ∧
+  (∀ a, Small a → Root 22 a → False)
+
+theorem root_down {s r a : ℕ} (hs : s ≤ r) (ha : Root r a) : Root s a := by
+  refine ⟨ha.1, dvd_trans ?_ ha.2⟩
+  clear ha
+  induction r, hs using Nat.le_induction with
+  | base => exact dvd_refl _
+  | succ k _ ih =>
+    unfold P
+    rw [Finset.prod_range_succ]
+    exact dvd_mul_of_dvd_left ih _
+
+theorem cap_block {l r u c m a : ℕ}
+    (hl : l ≤ r) (hu : r ≤ u) (hc : SmoothCap u c) (hf : RootFloor l c)
+    (hm : Smooth r m) (ha : Root r a) (sm : Small m) (sa : Small a) : m < a := by
+  have hh : Smooth u m := by
+    refine ⟨hm.1, ?_⟩
+    intro p hp hd
+    exact (hm.2 p hp hd).trans_le
+      ((Nat.nth_strictMono Nat.infinite_setOfPred_prime).monotone hu)
+  exact (hc m sm hh).trans_le (hf a sa (root_down hl ha))
+
+theorem prefix_of_blocks (h : BlockInputs) : Prefix := by
+  obtain ⟨b₁,b₂,b₃,stop⟩ := h
+  intro r m a hr _ hm ha sm
+  by_contra hn
+  have he := Nat.le_of_not_gt hn
+  have sa : Small a := lt_of_le_of_lt (Nat.mul_le_mul he (Nat.succ_le_succ he)) sm
+  by_cases h14 : r ≤ 14
+  · exact hn (cap_block (by omega) h14 b₁.1 b₁.2 hm ha sm sa)
+  by_cases h16 : r ≤ 16
+  · exact hn (cap_block (by omega) h16 b₂.1 b₂.2 hm ha sm sa)
+  by_cases h21 : r ≤ 21
+  · exact hn (cap_block (by omega) h21 b₃.1 b₃.2 hm ha sm sa)
+  exact stop a sa (root_down (by omega) ha)
+
+theorem oeis_of_blocks (h : ∀ n : ℕ, 30 ≤ n → n < A402105 n)
+    (blocks : BlockInputs) (cert : R13) : Wall ∧ starts = catalogue := by
+  exact oeis_chain h (prefix_of_blocks blocks) cert
 
 end R13Wall
