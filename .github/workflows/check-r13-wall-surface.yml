@@ -31,4 +31,8 @@ jobs:
           lake env lean Audit.lean | tee audit.log
           grep -F 'depends on axioms' audit.log
           ! grep -E 'sorryAx|ofReduceBool|ofReduceNat' audit.log
+          python3 ../pilot.py
+          for kind in single chain gap real; do
+            /usr/bin/time -f "$kind elapsed=%e user=%U maxRSS=%M" lake env lean "$kind.lean"
+          done
           python3 verify_prefix.py
