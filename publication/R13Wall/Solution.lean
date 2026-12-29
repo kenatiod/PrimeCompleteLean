@@ -362,4 +362,79 @@ theorem batch_sound {Q H l : ℕ} {rs : List (ℕ × List Step)}
   covers_sound pell odd smooth high l r.2 (List.all_eq_true.mp ok r mem) low
 
 #print axioms batch_sound
+
+/-- A Farey bracket in the denominator variable. The strict upper case
+forces Y ≥ q+b. Equality with the upper fraction forces the actual point. -/
+theorem farey_forces {D p q a b X Y : ℕ}
+    (hq : 0 < q) (hb : 0 < b) (det : a*q = p*b + 1)
+    (lower : p*p < D*q*q) (upper : D*b*b < a*a)
+    (hy : b ≤ Y) (lim : Y < q+b)
+    (pell : X*X = D*Y*Y+1) : X = a ∧ Y = b := by
+  have yp := hb.trans_le hy
+  have small : p*Y < q*X := by
+    by_contra hn
+    have le := Nat.le_of_not_gt hn
+    nlinarith only [Nat.mul_le_mul le le,
+      Nat.mul_lt_mul_of_pos_right lower (Nat.mul_pos yp yp),
+      congrArg (fun z => q*q*z) pell, Nat.zero_le (q*q)]
+  have aux : b*X*b*X + Y*Y ≤ a*Y*a*Y + b*b := by
+    nlinarith only [Nat.mul_le_mul_right (Y*Y) (Nat.succ_le_of_lt upper),
+      congrArg (fun z => b*b*z) pell]
+  have big : a*Y ≤ b*X := by
+    by_contra hn
+    have h1 := Nat.succ_le_of_lt (Nat.lt_of_not_ge hn)
+    have h2 := Nat.succ_le_of_lt small
+    nlinarith only [Nat.mul_le_mul_right q h1, Nat.mul_le_mul_right b h2,
+      congrArg (fun z => z*Y) det, lim]
+  have yb : Y = b := by
+    have sq : Y*Y ≤ b*b := by nlinarith only [aux, Nat.mul_le_mul big big]
+    nlinarith
+  refine ⟨?_, yb⟩
+  subst Y
+  have eq : a*b = b*X := by
+    have sq : (b*X)*(b*X) ≤ (a*b)*(a*b) := by nlinarith only [aux]
+    nlinarith
+  exact Nat.eq_of_mul_eq_mul_left hb (by rw [← eq, mul_comm a b])
+
+structure Bracket where
+  p : ℕ
+  q : ℕ
+  a : ℕ
+  b : ℕ
+
+def bracketOK (D Q l H y : ℕ) (s : Bracket) : Bool :=
+  decide (0 < s.q ∧ 0 < s.b ∧ s.a*s.q = s.p*s.b + 1 ∧
+    s.p*s.p < D*s.q*s.q ∧ D*s.b*s.b < s.a*s.a ∧
+    s.b ≤ y ∧ y < s.q+s.b ∧
+    (s.a*s.a ≠ D*s.b*s.b+1 ∨ s.a ≤ l ∨ H < s.a ∨
+      s.a % 2 ≠ 1 ∨ ¬ (s.a*s.a-1 ∣ Q)))
+
+def brackets (D Q l H : ℕ) : ℕ → List Bracket → Bool
+  | y, [] => decide (H < y)
+  | y, s::ss => bracketOK D Q l H y s && brackets D Q l H (s.q+s.b) ss
+
+theorem brackets_sound {D Q l H X Y : ℕ} (pell : X*X = D*Y*Y+1)
+    (odd : X % 2 = 1) (smooth : X*X-1 ∣ Q) (low : l < X) (high : X ≤ H)
+    (yh : Y ≤ H) (y : ℕ) (ss : List Bracket)
+    (ok : brackets D Q l H y ss = true) (yl : y ≤ Y) : False := by
+  induction ss generalizing y with
+  | nil =>
+    simp only [brackets, decide_eq_true_eq] at ok
+    omega
+  | cons s ss ih =>
+    simp only [brackets, Bool.and_eq_true, bracketOK, decide_eq_true_eq] at ok
+    obtain ⟨⟨hq,hb,det,hl,hu,hb',_,hx⟩,rest⟩ := ok
+    by_cases ht : Y < s.q+s.b
+    · obtain ⟨hx',hy'⟩ := farey_forces hq hb det hl hu (hb'.trans yl) ht pell
+      subst X
+      subst Y
+      rcases hx with h|h|h|h|h
+      · exact h pell
+      · omega
+      · omega
+      · exact h odd
+      · exact h smooth
+    · exact ih _ rest (by omega)
+
+#print axioms brackets_sound
 end R13Wall
